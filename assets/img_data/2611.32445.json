@@ -1,0 +1,228 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/main_teaser_v4.png",
+                "caption": "",
+                "position": 352
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/method_v4.png",
+                "caption": "Figure 2:Method overview.M2R renders each agent’s view from the initial frame and renderings of a shared scene mesh.\nAs agent A explores, it stores generated keys and values in a surface memory, indexed by the mesh surfaces they depict.\nWhen agent B encounters the same surfaces, it retrieves and renders them as agent A saw them (a).\nWe train our renderer on rollouts that revisit earlier views.\nWith a one-chunk window, it must render each revisit from the memory it wrote, supervised by a frozen teacher that sees the full past (b).",
+                "position": 422
+            }
+        ]
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3Preliminaries",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/surface_cells_v2.png",
+                "caption": "Figure 3:Surface memory.We assign each pixelppto the cellccthat contains its surface point𝐱⁡(p)\\mathbf{x}(p)in the object’s coordinate frame (top).\nAfter each chunk, we record the token that best covers each visible cell, keeping only the first and latest (bottom left).\nWhen we revisit the lantern after it has moved, each new tokeniireads the past tokens that most of its pixels point to (bottom right).",
+                "position": 501
+            }
+        ]
+    },
+    {
+        "header": "4Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/moving_bin_v3.png",
+                "caption": "Figure 4:Moving objects.A bin is seen at A (A1) and then moved to B while the camera looks away.\nGEN3C[67]indexes its 3D cache by world position, which leaves the bin’s appearance at A and nothing at B (top), and thus still renders the bin at A and none at B when the camera looks back (A2).\nAs we define cells in each object’s frame, the bin keeps its cells (bottom), and M2R renders it at B and no longer at A.",
+                "position": 552
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/gallery_scannetpp_v1_compact.png",
+                "caption": "Figure 5:Static environments.We show a ScanNet++ rollout that returns to the input view (A) and revisits a generated view (B).\nLyra 2.0 and SolarWM H3 fail to preserve the input view (bottom rows), and AgentGarten alters the monitor by the window (right insets).\nAlthough trained only on synthetic data, M2R is the only method to preserve both views.",
+                "position": 937
+            }
+        ]
+    },
+    {
+        "header": "5Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x1.png",
+                "caption": "Figure 6:Dynamic environments.We show two rollouts in MutableWorlds in which a drawer is reopened (top) and a lamp is moved while out of view (bottom).\nAgentGarten and Code World Model replace the cup in the drawer with a loaf (top insets) and fail to preserve the lamp across visits.\nM2R is the only method to preserve appearance when drawers reopen and when objects move.",
+                "position": 1158
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x2.png",
+                "caption": "",
+                "position": 1160
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/gallery_multiagent_v1_wide.png",
+                "caption": "Figure 8:Multiple agents.We show a rollout in MutableWorlds in which two agents look from the same viewpoint (A) and meet twice (B).\nAgentGarten and Code World Model show agent 2 a different building (A2) and fail to preserve agent 2 across meetings (B).\nM2R is the only method to share appearance between agents.",
+                "position": 1275
+            }
+        ]
+    },
+    {
+        "header": "6Conclusion",
+        "images": []
+    },
+    {
+        "header": "Acknowledgments",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AVideos",
+        "images": []
+    },
+    {
+        "header": "Appendix BAdditional Diagnostics",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/frustum_moved_v2.png",
+                "caption": "Figure A1:Moved object under frustum retrieval.A crate is seen at A and moved to B while the camera looks away.\nAs the frames that show the crate at A share no view with B, frustum retrieval invents the crate’s appearance there and draws it green.\nM2R keeps the crate’s tokens in cells that move with the crate (Eq.1), and thus draws the wooden crate at B.",
+                "position": 3223
+            }
+        ]
+    },
+    {
+        "header": "Appendix CGeometry Conditioning",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/sup_rendered.png",
+                "caption": "Figure A2:Proxy video.We show training videos (left) and their proxy videos (right) for four episodes, each rendered without and with agents.\nThe proxy videos carry the geometry of each view but none of its appearance, and show each agent as a box (the numbers mark the same agent in both views).",
+                "position": 3381
+            }
+        ]
+    },
+    {
+        "header": "Appendix DSurface Memory",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/renderer_arch_v2.png",
+                "caption": "Figure A4:Renderer architecture.We build our renderer on Cosmos3-Nano and train only its video tower.\nEach video token receives the embeddings of its timestep, keyboard controls, and mesh render, and the text tokens are a fixed prefix.\nThe same network runs with bidirectional attention in the first stage, with a causal mask in teacher forcing and Causal CD, and with an autoregressive key-value cache in Self Forcing and memory distillation.\nIn these two stages, only the noisy chunk runs through the network, while the sink and window tokens (and the memory tokens in memory distillation) enter as a key-value cache that we commit from a clean pass.\nThe cached keys of the sink and the window already carry their timestep and rotary position, whereas memory tokens are stored without rotary position, which we apply whenever they are read (AppendixD).",
+                "position": 3600
+            }
+        ]
+    },
+    {
+        "header": "Appendix ETraining and Inference",
+        "images": []
+    },
+    {
+        "header": "Appendix FFastVAE",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/fastvae_arch_v1.png",
+                "caption": "Figure A7:FastVAE.The encoder maps each chunk of eight frames to two latents in the latent space of the Wan 2.2 VAE, and the decoder maps them back to frames.\nSwin Transformer blocks attend inside shifted windows to the current and the previous latent, whose keys and values are cached, so both networks run chunk by chunk.TableA6lists the number of blocksNNand the widths of each decoder size.",
+                "position": 3849
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/fastvae_recon_v0.png",
+                "caption": "",
+                "position": 3856
+            }
+        ]
+    },
+    {
+        "header": "Appendix GAdditional Details on Evaluation",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/bad_trajectory_v1.png",
+                "caption": "Figure A9:Excluded trajectories.We show two of the 14 ScanNet++ trajectories that we exclude, as the mesh render and the scan rendered with its colors (GT), before, while, and after the camera is behind a wall.\nBehind the wall, the view shows the back of the wall or nothing.",
+                "position": 4279
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/mesh_repair_v1.png",
+                "caption": "Figure A10:Mesh repair.We render two ScanNet++ scenes at the same pose from the scanned mesh (left) and from the mesh repaired by an LLM agent (right).\nThe repair closes the holes in the floor and the furniture.",
+                "position": 4670
+            }
+        ]
+    },
+    {
+        "header": "Appendix HLimitations",
+        "images": []
+    },
+    {
+        "header": "Appendix ISocietal Impact",
+        "images": []
+    },
+    {
+        "header": "Appendix JAdditional Qualitative Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x3.png",
+                "caption": "Figure A11:ScanNet++.We show two rollouts in the layout ofFig.5, in an office with a painting (top) and in a kitchen that the camera revisits from a different angle (bottom).\nAgentGarten repaints the painting between the two visits (top insets), and SolarWM H3 stays far back from it.\nAgentGarten’s revisit shows another part of the kitchen, and GEN3C does not return to the input view (bottom).\nM2R follows the camera and keeps both views in both rollouts.",
+                "position": 4924
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x4.png",
+                "caption": "",
+                "position": 4926
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x5.png",
+                "caption": "Figure A12:Replica.We show two rollouts in the layout ofFig.5, in an apartment with stairs (top) and along a wall with a painting (bottom).\nOn these short loops, most methods keep the revisited view, and they differ mainly in how they follow the given geometry and return to the input view.\nSolarWM H3 and Lyra 2.0 draw rooms that differ from the given geometry, and a rug appears in AgentGarten’s return (top insets).\nAgentGarten draws a dark screen where the other methods draw a painting (bottom).\nM2R follows the geometry and keeps both views.",
+                "position": 4932
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x6.png",
+                "caption": "",
+                "position": 4934
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x7.png",
+                "caption": "Figure A13:HSSD.We show a drawer that is reopened after 41 s (top) and a vase that is moved from a counter (A) into a fridge (B) while the camera looks away (bottom), in the layout ofFig.6.\nCode World Model and AgentGarten change the contents of the drawer and keep the vase on the counter or draw a darker one, while M2R preserves both.\nThe frame at the bottom left is the reference render at the first visit.",
+                "position": 4941
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x8.png",
+                "caption": "",
+                "position": 4943
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x9.png",
+                "caption": "",
+                "position": 4947
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x10.png",
+                "caption": "",
+                "position": 4947
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x11.png",
+                "caption": "Figure A15:Multiple agents.We show two rollouts in the layout ofFig.8, in a woodland campsite (top) and on a street (bottom), with an input view (the box marks the other agent) and both agents’ paths (agent 2’s dashed).\nAgentGarten and Code World Model show each agent a different place, and AgentGarten also draws another person or a signpost at the first meeting.\nCode World Model keeps the other agent, and M2R keeps both the place and the other agent.",
+                "position": 4951
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x12.png",
+                "caption": "",
+                "position": 4953
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x13.png",
+                "caption": "",
+                "position": 4957
+            },
+            {
+                "img": "https://arxiv.org/html/2611.32445/2611.32445v1/x14.png",
+                "caption": "",
+                "position": 4957
+            }
+        ]
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
