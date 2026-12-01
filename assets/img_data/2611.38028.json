@@ -1,0 +1,187 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/TERZI_teaser_6.png",
+                "caption": "",
+                "position": 325
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/pipeline.png",
+                "caption": "Figure 2:Overview of TERZI.The imageII, the bodyBBestimated by an HMR method and, a garment maskMM(only for the masked model) are encoded by a frozen DINOv3 into tokens that serve as cross-attention context in every block of two flow-matching DiTs, which generate the garmentGGaroundBB.Stage 1generates the structure latentzssz_{\\text{ss}}, which the frozen structure decoder turns into the active cells the garment occupies.Stage 2generates the structured latentzslatz_{\\text{slat}}on these cells, which the frozen shape decoder turns into the garment mesh.\nBody and garment are separate meshes by construction.Training vs. inference:during training, each ground-truth garment is placed in the image-aligned cube and encoded by the frozen encoders intozssz_{\\text{ss}}andzslatz_{\\text{slat}}, the denoising targets of the two stages. Training data is mixed to enable retargeting (seeFig.3). A later fine-tuning stage trains the Stage 2 DiT with a penetration loss on the decoded garment. At inference, both latents are generated from noise and only the decoders are used. No penetration fix is needed during inference.",
+                "position": 516
+            }
+        ]
+    },
+    {
+        "header": "3Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/train_mix.png",
+                "caption": "Figure 3:Data mix.Each training example takes its target garment and body renders from a framettof a BEDLAM2.0 sequence.\nThe image comes either from the same frame (aligned) or from another framet′t^{\\prime}of the same sequence (non-aligned).\nThis makes the model take only the garment from the image, not the pose, so the garment can be transferred to different poses.",
+                "position": 645
+            },
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/ftpen.png",
+                "caption": "Figure 4:Penetration fine-tuning.Left:a garmentzzsampled from the model is noised toxτx_{\\tau}and passed to the trained DiT (θ\\theta) and a frozen copy (θ0\\theta_{0}).\nThe anchor lossℒanchor=‖v−v0‖2\\mathcal{L}_{\\text{anchor}}=\\|v-v_{0}\\|^{2}keeps the trained prediction close to the pre-trained one.\nThe trained velocityvvalso gives a one-step estimatex^0\\hat{x}_{0}, which the frozen decoder turns into a garment on the body;ℒpen\\mathcal{L}_{\\text{pen}}penalizes the body poking through it.\nDiT is updated, withℒ=ℒanchor+λ​ℒpen\\mathcal{L}=\\mathcal{L}_{\\text{anchor}}+\\lambda\\,\\mathcal{L}_{\\text{pen}}.Right:the sample before and after fine-tuning (red: body poking through the garment).",
+                "position": 650
+            }
+        ]
+    },
+    {
+        "header": "4Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/lead_examples.png",
+                "caption": "Figure 5:Qualitative comparison on 4D-DRESS[43].Garments are colored by distance to the scan’s garments (0–5 cm); the body is shown in gray. The protocol here is the segmentation protocol, and per-sample CD and NC are given below each result.",
+                "position": 870
+            },
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/wild_examples_2.png",
+                "caption": "Figure 6:In-the-wild garment normalson RICH[12](left) and 3DPW[41](right).\nFor each example, the first row shows each method’s output rendered as normals in its own image space, next to the Sapiens2 pseudo-ground-truth (GT) normals; the second row shows the angular error to the pseudo ground truth on the pixels that are clothing in the pseudo ground truth and garment in the prediction. Numbers: mean error and share of pixels below22.5∘22.5^{\\circ}.",
+                "position": 958
+            }
+        ]
+    },
+    {
+        "header": "5Conclusion",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Contents",
+        "images": []
+    },
+    {
+        "header": "6Training Details",
+        "images": []
+    },
+    {
+        "header": "7Collision-Aware Fine-Tuning",
+        "images": []
+    },
+    {
+        "header": "8Layer Resolve",
+        "images": []
+    },
+    {
+        "header": "9Evaluation Protocol",
+        "images": []
+    },
+    {
+        "header": "10Additional Benchmarks",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/lead_examples_more.png",
+                "caption": "Figure 7:Additional qualitative comparison on 4D-DRESS[43], as inFig.5.\nGarments are colored by distance to the scan’s garments (0–5 cm); the body and non-garment parts are shown in gray.\nPer-sample CD and NC are given below each result.",
+                "position": 2546
+            },
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/lead_examples_close.png",
+                "caption": "Figure 8:Qualitative comparison on CloSe[1], as inFig.5.\nGarments are colored by distance to the scan’s garments (0–5 cm); the body and non-garment parts are shown in gray.\nPer-sample CD and NC are given below each result.",
+                "position": 2551
+            }
+        ]
+    },
+    {
+        "header": "11In-the-Wild Evaluation",
+        "images": []
+    },
+    {
+        "header": "12Run Time",
+        "images": []
+    },
+    {
+        "header": "13Ablations",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/body_error_trellis.png",
+                "caption": "Figure 9:A joint model generates implausible bodies, and its garments inherit them.An RGB-only model trained on the same data (the union teacher ofTab.13) generates body and garment together; TERZI conditions on an estimated parametric body.\nThe joint model’s bodies can be anatomically impossible: a forearm bent the wrong way with fused fingers (top); garment folds baked into the torso with detached details (bottom).\nIts garments are less accurate in every case, whereas our method dresses a valid parametric body.\nGarments are coloured by their distance to the scan’s garments (0–5 cm); numbers give body Chamfer distance, and garment Chamfer distance with normal consistency.\nRight: the same window on each body.",
+                "position": 2932
+            }
+        ]
+    },
+    {
+        "header": "14Robustness to Truncation",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/occlusion.png",
+                "caption": "Figure 10:Truncated inputs on 4D-DRESS[43].Part of the person is out of frame (black).\nOur method still generates a complete garment on the given body, whereas the single-surface methods HumanNOVA[11]and TRELLIS.2[45], which must also infer the body, produce fragmented or collapsed surfaces.\nCD and NC are given below each result.",
+                "position": 3533
+            }
+        ]
+    },
+    {
+        "header": "15Per-Garment Generation",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/pergarment.png",
+                "caption": "Figure 11:Per-garment generation from garment maskson 4D-DRESS[43].\nA mask selects the garment and the same model generates it; garments generated separately (outer, upper, lower) combine on one body after layer resolve.\nGiven the full-outfit mask, the model instead generates the whole outfit at once.\nMasks are taken from the scan’s garment labels in the input crop, with one run per mask.",
+                "position": 3548
+            }
+        ]
+    },
+    {
+        "header": "16Layered Garment Evaluation",
+        "images": []
+    },
+    {
+        "header": "17Garment Retargeting",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/transfer_v5_trellis.png",
+                "caption": "Figure 12:Garment retargetingacross poses and body shapes. Keeping the source image and garment mask fixed, our method generates the garments on target bodies with (a) a new pose, (b) a new body shape, and (c) both. All results use the same trained model.",
+                "position": 3748
+            }
+        ]
+    },
+    {
+        "header": "18Garment Animation",
+        "images": []
+    },
+    {
+        "header": "19Statistical Significance",
+        "images": []
+    },
+    {
+        "header": "20Qualitative Animation Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/drapenet_trellis_images_1.png",
+                "caption": "Figure 13:Animation on 4D-DRESS[43].The garment is read from the source image and generated directly on the body of the target frame (Direct); the baselines repose the A-pose garment with DrapeNet[7], HOOD[8], or LBS applied per garment or to the whole outfit.\nGarments are colored by distance to the target scan (0–5 cm); CD and NC are given below each result.\nHOOD is run on inner outfits only, since it does not handle open outerwear.∗HOOD failure on this frame (more than 5% of the garment ends up over 10 cm from the body); such frames are excluded fromTab.22and are shown here only for illustration.",
+                "position": 4358
+            }
+        ]
+    },
+    {
+        "header": "21Video Reconstruction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.38028/2611.38028v1/video_figure.png",
+                "caption": "Figure 14:Reconstruction from video, frame by frame.\nTop: input frames at the given time stepstt.\nMiddle: our garments on the estimated body.\nBottom: the garments alone.\nEach frame is generated independently, without temporal smoothing.",
+                "position": 4384
+            }
+        ]
+    },
+    {
+        "header": "22Texturing",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]

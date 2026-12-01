@@ -1,0 +1,116 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig1_teaser.png",
+                "caption": "",
+                "position": 242
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig3_method.png",
+                "caption": "Figure 2:Overview of Ref-Renderer.(a)Geometry flow specifies cross-frame scene evolution alongside an opening frame, text prompt, and instance asset bank.(b)Each asset is encoded once and bound to a single visible anchor by mapping its token coordinates into native 3D rotary positional embedding (RoPE) space; dashed paths indicate optional inference-time latent downsampling that preserves anchor location and extent.(c)Unmodified joint self-attention fuses geometry, context, bound assets, and noisy video tokens to render the clip (token grids and block sizes are schematic).",
+                "position": 282
+            }
+        ]
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3Ref-Renderer",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig_why_decouple.png",
+                "caption": "Figure 3:Video canvas versus decoupled asset bank.(a)Canvas warps reference crops into projected 2D boxes across all frames1​…​T1\\dots Tand encodes the full clip (32,25632{,}256appearance tokens).(b)Ref-Renderer caches each asset once and binds it via single-frame RoPE (852852tokens on average,38×38\\timesfewer and independent of duration;Eq.5).",
+                "position": 391
+            }
+        ]
+    },
+    {
+        "header": "4Training Data Construction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig4_data_pipeline.png",
+                "caption": "Figure 4:Training-data construction from real videos.(a)After aesthetic filtering, a vision–language model (VLM) proposes object concepts from sampled frames.(b)SAM3 tracks instances across the clip, followed by temporal repair, deduplication, and support filtering.(c)Cleaned tracks branch into reference assets and anchors (via Hampel-filtered mask-area selection and VLM quality screening) and shared geometry flow (via ViPE depth, PCA ellipse fitting, and Hilbert depth-to-RGB rasterization), with the source clip retained as the supervision target.",
+                "position": 425
+            }
+        ]
+    },
+    {
+        "header": "5Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig_baselines.png",
+                "caption": "Figure 5:Ref-Renderer preserves reference identity as out-of-view objects enter the scene.On two real clips, each row shows a zoom centered on the object’s ground-truth location (red box), first as it enters the view and then after entry; the geometry flow is cropped identically.†Methods without reference-image input; Cosmos additionally receives dense source depth.",
+                "position": 537
+            },
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig6_canvas.png",
+                "caption": "Figure 6:Per-frame canvas warping versus single-frame asset binding.Both models receive the same opening frame (neither device in view), geometry flow, prompt, and two reference assets, supplied either as a warped per-frame video raster (Canvas,32,25632{,}256appearance tokens) or as independent gray-canvas assets (Ref-Renderer,1,3201{,}320tokens). As the camera crosses the doorway (2.5​s2.5\\,\\text{s}) and settles in the editing bay (4.0​s4.0\\,\\text{s}), Canvas exhibits ghosting under depth parallax, pasted 2D silhouettes, and warped support edges on the maple workbench and foreground camera stand, whereas Ref-Renderer preserves coherent 3D support geometry, warm directional shading, and grounded contact shadows.",
+                "position": 540
+            },
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig_swap_col.png",
+                "caption": "Figure 7:Reference swap under fixed geometry.Holding the opening frame (0.0​s0.0\\,\\text{s}, neither pitcher in view), geometry flow, prompt, and seed fixed, we swap only the smoke-celadon (AA) and ivory grass-motif (BB) references assigned to two ceramic pitchers on the stone bench. Crops (dashed box at4.2​s4.2\\,\\text{s}) show entry (1.8​s1.8\\,\\text{s}) and clean identity exchange (4.2​s4.2\\,\\text{s}) at the same 3D positions.",
+                "position": 690
+            }
+        ]
+    },
+    {
+        "header": "6Conclusion",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AImplementation and Training Details",
+        "images": []
+    },
+    {
+        "header": "Appendix BEvaluation Protocol and Extended Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig7_budget.png",
+                "caption": "Figure S1:Elastic latent readout (asset LoD) across inference-time token budgets.Corresponding frames generated from a single checkpoint using100%100\\%,50%50\\%, and25%25\\%of the full reference-token grid area. The left column shows the reference asset and scene context (white box marks the zoom region). Spatial placement remains stable across LoD budgets, while lampshade saturation softens at lower token densities.",
+                "position": 1426
+            }
+        ]
+    },
+    {
+        "header": "Appendix CAdditional Qualitative Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig5_world.png",
+                "caption": "Figure S2:Qualitative world rendering across real and authored scenes.Seven videos generated by Ref-Renderer at the full reference budget, showing input assets and time-ordered frames. The top two rows use held-out real-video clips (four and one reference assets). The bottom five rows use authored 3D scenes with six, four, eight, six, and six reference assets: an analog film studio, a ceramic studio, a collector’s gallery, a twilight inn reception and chess lounge, and a rainy florist shop.",
+                "position": 1437
+            },
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig_worlds_more.png",
+                "caption": "Figure S3:Additional world renderings across real and authored scenes.Full-budget Ref-Renderer outputs showing reference assets on neutral-gray canvases and four time-ordered frames as off-screen targets enter under camera rotation and translation. The top three rows use held-out Sekai and RealEstate10K clips (a mosque colonnade, a waterside mill, and a sunlit kitchen); the bottom four rows use multi-asset authored 3D scenes with six, six, four, and two reference assets (a listening room, a lakeside boathouse workshop, a sculpture gallery, and a sunlit study).",
+                "position": 1440
+            },
+            {
+                "img": "https://arxiv.org/html/2611.41277/2611.41277v1/fig_baselines_supp.png",
+                "caption": "Figure S4:Additional baseline comparisons on four real-video clips.Following the main-paper format, each row shows a zoom centered on the object’s ground-truth location (red box), as it enters the view and after entry, with an identically cropped geometry flow.†Methods without reference-image input; Cosmos additionally receives dense source depth. In the wooden stool clip, Lyra2 loses the street scene.",
+                "position": 1443
+            }
+        ]
+    },
+    {
+        "header": "Appendix DLimitations",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
