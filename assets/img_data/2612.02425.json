@@ -1,0 +1,173 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/vae_architecture/fig_vae_arch_legend_flipped.png",
+                "caption": "Figure 1:The KV-cache VAE.Top:the frozen model answers a question, denoted by the promptqq, and writes reasoning tokensy0y_{0}toyt+ky_{t+k}. Every token leaves a key-value entry, and the firstttentries after the prompt form the stateStS_{t}(blue).Middle:the trainable encoder attends over every entry ofStS_{t}and returns the\nposterior meanztz_{t}; the decoder broadcastsztz_{t}back to every position to\nreconstruct a cacheS^t\\hat{S}_{t}(hatched).Bottom:the same frozen\nmodel is run fromS^t\\hat{S}_{t}on the trace’s own nextkktokens\n(teacher forcing), and the cache it writes is compared with the true\ncontinuation cache (orange). Training minimizes a KL term onztz_{t}(ℒKL\\mathcal{L}_{\\text{KL}}), the reconstruction error (ℒrecon\\mathcal{L}_{\\text{recon}}),\nand a continuation error (ℒcont\\mathcal{L}_{\\text{cont}}) which encodes the part ofStS_{t}that the trajectory carries forward.",
+                "position": 363
+            }
+        ]
+    },
+    {
+        "header": "3Methods",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/fig_kv_step_math.png",
+                "caption": "Figure 2:StateStS_{t}(Eq.1) and transition (Eq.2) of a trajectory in our dynamical system visualized.",
+                "position": 411
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/fig_align_tracking_chance_paper_legspace.png",
+                "caption": "Figure 3:How token perturbations displace the reasoning state.Traces are perturbed by splicing in6464tokens from various sources. Thexx-axis is reasoning tokens since the perturbation window began.(a)Alignmentata_{t}of each latent step with the local\nerror gradient (Eq.10). Lower temperature tokens descend the gradient, while content-irrelevant tokens move orthogonal to the gradient.(b)Distance to the nearest unperturbed trajectories at matched depth, relative to the matched control (Eq.13);11means indistinguishable from an unperturbed trace. Noise from the policy’s own\nvocabulary is forgotten within a few hundred tokens while wrong-problem reasoning and random tokens leave the state permanently displaced.",
+                "position": 676
+            }
+        ]
+    },
+    {
+        "header": "4Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/token_scan/fig_b_meancos.png",
+                "caption": "Figure 4:Phrases that most consistently move the state up or down gradients.For each phrase, the average direction of the latent step is compared to the local gradient, across problems. Most steps go downhill and the phraseso, i thinkis near average. Checking phrases go uphill, committing phrases downhill. Shown are a few of the phrases with the largest average effect in either direction.",
+                "position": 748
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/token_scan_ss_causal2.png",
+                "caption": "Figure 5:Inserted phrases move the state in the same way as when the model writes them.Sentence starters with a consistent effect on one set of problems are inserted at random sentence starts in held-out problems. Both axes are relative to a random sentence starter from the same trace. The sign is preserved for 44/47, 15/19 and 15/19 phrases. All flips are weakly descending phrases (which are boxed and labeled in the figure).",
+                "position": 765
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/speed_example/fig_speed_example_3d_stack_depthfloor_prob004.png",
+                "caption": "Figure 6:Four fields for a single problem, over the top two PCA components (43%43\\%variance) of the latent stateztz_{t}. Bottom to top: (i) tokens generatedtt; (ii) error rate when the answer is forced,1616resamples; (iii) latent speedvtv_{t}; (iv) hidden-state speedvthv^{h}_{t}. Latent speed is smooth and correlated with error,ρ⁡(vt,Et)=+0.75\\rho(v_{t},E_{t})=+0.75, and with depth,ρ⁡(vt,t)=−0.96\\rho(v_{t},t)=-0.96. Using the hidden-state as a latent, the speed is correlated with neither,ρ⁡(vth,Et)=−0.22\\rho(v^{h}_{t},E_{t})=-0.22,ρ⁡(vth,t)=+0.28\\rho(v^{h}_{t},t)=+0.28(same fig in its own coordinates, Fig.18).",
+                "position": 773
+            }
+        ]
+    },
+    {
+        "header": "5Conclusion",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AKV-cache VAE: full training and evaluation recipe",
+        "images": []
+    },
+    {
+        "header": "Appendix BAnalysis Setup",
+        "images": []
+    },
+    {
+        "header": "Appendix CCausal intervention algorithms and results",
+        "images": []
+    },
+    {
+        "header": "Appendix DDirection: the policy sets the direction of the flow",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/picto_V3_well_tikz.png",
+                "caption": "Figure 7:Visualization of separating depth from the gradient.",
+                "position": 2810
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/fig_final_injection_rowlabels.png",
+                "caption": "Figure 8:Token injection across models and tasks.(a)Alignmentata_{t}of each latent step with−∇E^-\\nabla\\hat{E}. Grey shows the 95th percentile of the same control aligned with random directions in the 32-PC subspace (1000 draws); curves above (or below) it are aligned (or anti-aligned) with−∇E^-\\nabla\\hat{E}more than chance.(b)Distance to the nearest unperturbed trajectories at matched depth, relative to the matched control (Eq.13). For StateBench, different problem instances reuse the same vocabulary of proper nouns and logical terms, resulting in substantial structural overlap between reasoning traces. This makes the injected trajectories appear more similar to the temperature-20, top-50 control than in other tasks. For reference of a real different problem, we therefore include adashed pinkline showing the effect of injecting MATH-500 reasoning tokens indicating an irreversibly corrupted reasoning state.",
+                "position": 2866
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/fig_decomp_local_picto.png",
+                "caption": "Figure 9:Alignmentata_{t}in the perturbation window split into its\ndepth part (gold) and beyond-depth part (blue) as specified in Equation19. The two bars sum toata_{t}shown as a black diamond with 95% CIs.\nAs expected, the depth part during the perturbation window increases, as more tokens are being sampled with each step. However, as you sample off-policy tokens, the total alignment goes below zero, because the residual part (blue bars) go up the error gradient and are larger than the depth direction.",
+                "position": 3275
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/beyond_depth_alignment.png",
+                "caption": "Figure 10:Off-policy steps stop descending but recover once on-policy steps resume.Beyond-depth component of alignment (Equation19) during the perturbation window (left) and after (right). 95% CIs over problems, for each model and dataset are indicated. During the window, the model’s own tokens keep descending along the part of−∇E^-\\nabla\\hat{E}that depth does not explain, while off-policy tokens fall to zero or below. Alignment falls with sampling temperature, most sharply at temperature 20. Once the model resumes low temperature sampling, the beyond-depth alignment of every arm returns above zero.",
+                "position": 3281
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/beyond_depth_5x2.png",
+                "caption": "Figure 11:Off-policy alignment breakdown.Alternate visualization of Figure10separated by model and dataset.",
+                "position": 3284
+            }
+        ]
+    },
+    {
+        "header": "Appendix EToken scan: exploration and exploitation",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/token_scan_individual.png",
+                "caption": "Figure 12:Phrases with largest consistent effects across models.Histograms of the standardized effect of every phrase (dashed: mean), with the four strongest consistent climbers and descenders labeled. Some wording is domain-specific such as ”which matches option” in GPQA, or ”starting from” in the state tracking task.",
+                "position": 3293
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/shared_token_scan.png",
+                "caption": "Figure 13:Phrases with consistent effects across all models and datasets.Shown are the five climbing and five descending phrases with the largest mean effect, among those with the same sign in≥75%\\geq 75\\%of problems across all settings. Effect is comparable across settings by standardized by standard deviation within each setting. These qualitative examples show that committing phrases descend and re-planning phrases climb across models and tasks.",
+                "position": 3296
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/token_scan/appendix/fig_token_scan.png",
+                "caption": "Figure 14:Token scan: exploration and exploitation.Token and phrase associations with latent step direction.",
+                "position": 3299
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/token_scan/appendix/fig_token_scatter.png",
+                "caption": "",
+                "position": 3303
+            }
+        ]
+    },
+    {
+        "header": "Appendix FReasoning Phrase Causal Effects.",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/token_scan_causal_r1.png",
+                "caption": "Figure 16:Randomly inserted phrases move the state in R1-1.5B the same way as when the model writes them.Any phrase with a consistent effect on one set of problems are inserted at random positions in held-out problems. Both axes are relative to a random sentence starter from the same trace. The sign is preserved for 41/45 phrases.",
+                "position": 3323
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/rebuttal/token_scan_ss_causal3.png",
+                "caption": "Figure 17:Inserted phrases move the state in the same way as when the model writes them.Sentence starters with a consistent effect on one set of problems are inserted at random sentence starts in held-out problems. Both axes are relative to a random sentence starter from the same trace. The sign is preserved for 44/47, 15/19 and 15/19 phrases (Cohen’sκ=0.85,0.60,0.59\\kappa=0.85,0.60,0.59). All flips are weakly descending phrases (which are boxed and labeled in the figure).",
+                "position": 3326
+            }
+        ]
+    },
+    {
+        "header": "Appendix GSpeed: the flow slows with depth, not with the landscape",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/speed_example/fig_speed_example_3d_twin_stack_prob004.png",
+                "caption": "Figure 18:Latent speed from the KV-VAE encoder compared with speed computed from hidden states.In this example, the hidden-state representation matches the error manifold less closely than the KV-VAE representation.",
+                "position": 3383
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/iclr2026_draft/fig3_depth_breadth_triple.png",
+                "caption": "Figure 19:Two-axis test-time scaling.Residual speed and best-of-BBerror,1−pass​@​B1-\\mathrm{pass}@B, across reasoning depth and sampling breadth. Level sets\ncompare how the two quantities vary with depth and breadth.",
+                "position": 3386
+            },
+            {
+                "img": "https://arxiv.org/html/2612.02425/2612.02425v1/figures/iclr2026_draft/fig6_landscape_modes_r1_raw.png",
+                "caption": "Figure 20:Four landscape modes: task landscape (top) vs internal\nlandscape (bottom), over the same states.Columnjjis one problem. The\nequilibrium claim is that the two rows should look alike. Note column (a): the\ntask landscape is featureless—nothing is ever correct anywhere—yet the\nresidual reports a confident, well-organized gradient. It is reporting depth,\nand depth is meaningless there.",
+                "position": 3391
+            }
+        ]
+    },
+    {
+        "header": "Appendix HRL training Setup",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]

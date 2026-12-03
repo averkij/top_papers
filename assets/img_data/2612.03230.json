@@ -1,0 +1,351 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/assets/ETRI_logo.png",
+                "caption": "",
+                "position": 297
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/assets/cmlab_logo.png",
+                "caption": "",
+                "position": 297
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/Fig1_crop_v1.png",
+                "caption": "Figure 1:Spatio-temporal Level-of-Detail without storing the details.(a)Store-and-Selectmethods pre-store Gaussians of different\nresolutions and select one level at render time, so storage grows with\nlevels and switching can cause temporal inconsistency.\n(b)Render-then-Enhancemethods enhance rendered 4DGS frames\nwith 2D super-resolution or frame interpolation, which lacks geometric\nconsistency and requires future frames along an unpredictable viewpoint,\npreventing real-time interaction.\n(c) STLoD-GS stores only a compact hybrid implicit-explicit 4DGS and\ndensifies it at test time only when a view is magnified in space or\ntime. Lightweight networks split static implicit Gaussians into finer\nchildren and relocate dynamic explicit Gaussians to unobserved times,rather than storing them in advance.\n(d) Unders:14→1,t:12→1s{:}\\tfrac{1}{4}{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1, STLoD-GS faithfully reconstructs the unobserved\nnovel view with TTD in dynamic (blue) and static (orange) regions.\nAdditional results for continuous zoom and slow motion are available on ourproject page.",
+                "position": 309
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Works",
+        "images": []
+    },
+    {
+        "header": "3Preliminary",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/Fig2_crop_v2.4.png",
+                "caption": "Figure 2:Overview of STLoD-GS.(a) Initial points are labeled dynamic or static from image cues, and slowly moving static points are corrected to dynamic in warm-up. (b) Dynamic regions are explicit Gaussians with velocity and lifespan[46], and static regions are implicit anchors decoded per view[34]. (c) Both are rendered and trained jointly. (d) On the frozen model, a child generatorGG, one MLP shared by all parents, splits static parents into finer children only in magnified views. It learns where to split from a lower-resolution auxiliary model and how to split by reproducing the training frames. (e) A temporal relocatorRR, likewise shared and trained on displacements from dense correspondences[9], moves dynamic Gaussians to unobserved times and hands them over between consecutive observations. Children and relocated Gaussians are computed at test time and never stored, so storage holds only the base model and the two shared MLPs.",
+                "position": 436
+            }
+        ]
+    },
+    {
+        "header": "4Proposed Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/Fig3_crop_v2.png",
+                "caption": "Figure 3:Design considerations.(a) Spatial LoD control. (a1) Large, sparse Gaussians keep the storage light but lose detail at close range. (a2) Small, dense Gaussians keep detail but make storage heavy. (a3) Our proposed test-time densification adds finer Gaussians only when the camera zooms in, giving good detail with light storage.(b) Temporal LoD controlfor𝒢1\\mathcal{G}_{1}observed attat_{a}andtbt_{b}. (b1) Ideal fit:𝒢1\\mathcal{G}_{1}alone moves between observations. (b2) Overfitting:𝒢1\\mathcal{G}_{1}is switched off and another Gaussian𝒢2\\mathcal{G}_{2}on, leaving ghosting artifacts at unobserved times. (b3) Our proposed test-time relocation moves𝒢1\\mathcal{G}_{1}forward and𝒢2\\mathcal{G}_{2}backward and hands them over smoothly.",
+                "position": 466
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/Fig4_crop_v2.png",
+                "caption": "Figure 4:Test-time spatio-temporal LoD controlunders:12→1,t:12→1s{:}\\tfrac{1}{2}{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1. (a) Spatial and temporal LoD actindependentlyon disjoint parts of the frozen model. (b)GGsplits only static implicit Gaussians magnified in the view and blends the children with their parents. (c)RRrelocates only dynamic explicit Gaussians that vanish or appear between captured frames and blends them.",
+                "position": 527
+            }
+        ]
+    },
+    {
+        "header": "5Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/qual/nv_skatingq_f0011_skate.jpg",
+                "caption": "Figure 5:Qualitative comparison of spatio-temporal LoDon spatio-temporally unobserved views unders:14→1,t:12→1s{:}\\tfrac{1}{4}{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1. To our knowledge, this is the first work to address this setting for real-time novel view synthesis. See supplementary videos (Suppl.8).",
+                "position": 994
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/qual/yoga20q_f0495_books.jpg",
+                "caption": "",
+                "position": 1007
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/qual/broom20q_f0567_motion.jpg",
+                "caption": "",
+                "position": 1013
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/beyond/corgi_shirt_x4.jpg",
+                "caption": "Figure 6:Beyond the observed resolution.All methods are trained at the observed resolution and rendered ats:1→4,t:1→1s{:}1{\\to}4,\\,t{:}1{\\to}1.",
+                "position": 1191
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/beyond/broom_person_x4.jpg",
+                "caption": "",
+                "position": 1214
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/beyond/vru_gz_crowd_x4.jpg",
+                "caption": "",
+                "position": 1220
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/beyond/vru_dg_player3_x4.jpg",
+                "caption": "",
+                "position": 1226
+            }
+        ]
+    },
+    {
+        "header": "6Conclusion",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "7Notation",
+        "images": []
+    },
+    {
+        "header": "8Project Page",
+        "images": []
+    },
+    {
+        "header": "9Implementation Details",
+        "images": []
+    },
+    {
+        "header": "10Detailed Method Descriptions",
+        "images": []
+    },
+    {
+        "header": "11Dataset Specifications",
+        "images": []
+    },
+    {
+        "header": "12Further Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/skating.jpg",
+                "caption": "Figure 7:Subjective quality comparisonon Skating, Truck, Playground, Basketball, Corgi, Bike, Broom, and Bartender. Numbers below each crop give the PSNR / LPIPS of each model over 60 frames of the held-out view at the observed resolution and its storage in MB. The corresponding video comparisons are available on ourproject page.",
+                "position": 2937
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/truck.jpg",
+                "caption": "",
+                "position": 2990
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/playground.jpg",
+                "caption": "",
+                "position": 3016
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/basketball.jpg",
+                "caption": "",
+                "position": 3042
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/corgi.jpg",
+                "caption": "",
+                "position": 3068
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/bike.jpg",
+                "caption": "",
+                "position": 3094
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/broom.jpg",
+                "caption": "",
+                "position": 3120
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/sweeper.jpg",
+                "caption": "",
+                "position": 3146
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_qual/bartender.jpg",
+                "caption": "",
+                "position": 3172
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_clipgstream/skating_gt_20.jpg",
+                "caption": "Figure 8:Behavior of ClipGStream[29]at unobserved framesunders:1→1,t:12→1s{:}1{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1on NVIDIA Skating. The test view at an observed frame and at the following unobserved frame, cropped around the skater.",
+                "position": 3645
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_clipgstream/skating_cgs_20.jpg",
+                "caption": "",
+                "position": 3652
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_clipgstream/skating_gt_21.jpg",
+                "caption": "",
+                "position": 3653
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_clipgstream/skating_cgs_21.jpg",
+                "caption": "",
+                "position": 3654
+            }
+        ]
+    },
+    {
+        "header": "13Further Ablation Studies",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_4dgs.jpg",
+                "caption": "Figure 9:Limitation on fully dynamic objects.Baseball (Custom) unders:14→1,t:12→1s{:}\\tfrac{1}{4}{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1,4×4\\timeszoom of the test view at an unobserved frame. Static regions are refined by spatial TTD, but the moving bat (yellow box) is represented by explicit Gaussians only and stays blurry.",
+                "position": 4523
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_stg.jpg",
+                "caption": "",
+                "position": 4527
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_ex4dgs.jpg",
+                "caption": "",
+                "position": 4528
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_modec_gs.jpg",
+                "caption": "",
+                "position": 4529
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_freetimegs.jpg",
+                "caption": "",
+                "position": 4530
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_localdygs.jpg",
+                "caption": "",
+                "position": 4538
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_morel.jpg",
+                "caption": "",
+                "position": 4539
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_ours_wo_ttd.jpg",
+                "caption": "",
+                "position": 4540
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_ours.jpg",
+                "caption": "",
+                "position": 4541
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_limit/baseball277_gt.jpg",
+                "caption": "",
+                "position": 4542
+            }
+        ]
+    },
+    {
+        "header": "14Observations on Temporal Metrics",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tof/balloon1_gt_146.jpg",
+                "caption": "Figure 10:Balloon1 (NVIDIA)unders:14→1,t:12→1s{:}\\tfrac{1}{4}{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1at two consecutive frames of the test view. MoRel[20]blurs the fast-moving striped balloon, which lowers its tOF, while STLoD-GS keeps the stripes sharp.",
+                "position": 4593
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tof/balloon1_morel_146.jpg",
+                "caption": "",
+                "position": 4606
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tof/balloon1_ours_146.jpg",
+                "caption": "",
+                "position": 4607
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tof/balloon1_gt_147.jpg",
+                "caption": "",
+                "position": 4613
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tof/balloon1_morel_147.jpg",
+                "caption": "",
+                "position": 4614
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tof/balloon1_ours_147.jpg",
+                "caption": "",
+                "position": 4615
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef257_gt.jpg",
+                "caption": "Figure 11:LocalDyGS and Ex4DGS on DyNeRFunders:14→1,t:12→1s{:}\\tfrac{1}{4}{\\to}1,\\,t{:}\\tfrac{1}{2}{\\to}1.4×4\\timeszoom crops of the test view at unobserved frames of Cut Roasted Beef (frames 257 and 95) and Cook Spinach (frame 187), with the PSNR and tLP of each crop. LocalDyGS and Ex4DGS blur the face and glasses, yet often obtain a lower tLP than ours.",
+                "position": 4626
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef257_localdygs.jpg",
+                "caption": "",
+                "position": 4635
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef257_ex4dgs.jpg",
+                "caption": "",
+                "position": 4636
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef257_ours.jpg",
+                "caption": "",
+                "position": 4637
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef95_gt.jpg",
+                "caption": "",
+                "position": 4644
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef95_localdygs.jpg",
+                "caption": "",
+                "position": 4645
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef95_ex4dgs.jpg",
+                "caption": "",
+                "position": 4646
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/beef95_ours.jpg",
+                "caption": "",
+                "position": 4647
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/spinach187_gt.jpg",
+                "caption": "",
+                "position": 4654
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/spinach187_localdygs.jpg",
+                "caption": "",
+                "position": 4655
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/spinach187_ex4dgs.jpg",
+                "caption": "",
+                "position": 4656
+            },
+            {
+                "img": "https://arxiv.org/html/2612.03230/2612.03230v1/fig/supp_tlp/spinach187_ours.jpg",
+                "caption": "",
+                "position": 4657
+            }
+        ]
+    },
+    {
+        "header": "15Limitations",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
