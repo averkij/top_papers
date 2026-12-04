@@ -1,0 +1,996 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/ScaleTok-Figure-1-stacked.png",
+                "caption": "Figure 1:How should latent token budgets scale with image resolution?Each configuration usesa single tokenizer trained jointly across all four geometries.\n(a) The top and bottom plots compare allocation rules at256×512256\\times 512and512×512512\\times 512, respectively, with 256 text-token positions.\nFixed allocation keeps the visual budget constant, while square-root and linear allocation scale it with image area at different rates.\nAt512×512512\\times 512, square-root allocation approaches linear reconstruction fidelity with half the visual tokens, reducing estimated DiT-XL FLOPs per denoising step by 53% while yielding comparable gFID (1.73 vs. 1.84).\nParentheses below the lower plot report the corresponding GFLOPs.\n(b) Matched crops of the bird’s head (5×5\\times) and lemur’s tail (4×4\\times) show that square-root allocation preserves fine detail comparable to linear allocation.\n(c) Holding the class name fixed, increasing text-token capacity from 128 to 256 positions through padding improves rFID under fixed and square-root allocation but worsens it under linear allocation.\nThis interaction is consistent with a register-like role for the additional positions, which do not enter the DiT sequence.",
+                "position": 296
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/framework.png",
+                "caption": "Figure 2:A single tokenizer for variable geometries and token budgets.(a) Image patches, text tokens, andKρK_{\\rho}learnable latent tokens interact through joint attention in the ViT encoder. Only the resulting latent sequence crosses the visual bottleneck; the decoder receives fresh text tokens and spatial queries for the requested output geometry. (b) CAPE first crops a factorized master coordinate grid to match the aspect ratio, then resizes it with bilinear interpolation. This crop-first construction changes spatial coverage without stretching either coordinate axis, allowing the same encoder and decoder to serve every evaluated geometry.",
+                "position": 440
+            }
+        ]
+    },
+    {
+        "header": "4Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/rec-qualitative.png",
+                "caption": "Figure 3:ScaleTok reconstructions across image geometries.For each allocation rule, a single tokenizer is trained jointly across all four geometries.\nBoth rules preserve fine detail across image shapes, with square-root allocation using fewer visual tokens above the base resolution. The top row shows square geometries while bottom row shows rectangular geometries. Each pair shows the input (left) and its reconstruction (right).",
+                "position": 530
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/gen-qualitative.png",
+                "caption": "Figure 4:Class-conditional generation samples with DiT-XL on ImageNet-1K.At512×512512\\times 512, DiT-XL achieves comparable gFID with square-root allocation (1.733 at 512 latent tokens) and linear allocation (1.843 at 1024 latent tokens). Each column compares the same class across different tokenizers.",
+                "position": 1014
+            }
+        ]
+    },
+    {
+        "header": "5Discussion and Conclusion",
+        "images": []
+    },
+    {
+        "header": "LLM Usage Statement",
+        "images": []
+    },
+    {
+        "header": "Acknowledgements",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AImplementation Details",
+        "images": []
+    },
+    {
+        "header": "Appendix BBroader Impact",
+        "images": []
+    },
+    {
+        "header": "Appendix CAdditional Quantitative Results",
+        "images": []
+    },
+    {
+        "header": "Appendix DComputational Cost",
+        "images": []
+    },
+    {
+        "header": "Appendix EAdditional Qualitative Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/original/class_45_seashore_ocean_waves_cand04_psnr23.1_orig__1_.jpg",
+                "caption": "Figure 5:Additional square-image reconstructions under fixed allocation.A single tokenizer handles both resolutions as part of joint training across all four geometries. Each pair shows the input (left) and its reconstruction (right). The visual budgetKKis shown above each column group.",
+                "position": 5060
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/reconstruction/class_45_seashore_ocean_waves_cand04_psnr23.1_rec.jpg",
+                "caption": "",
+                "position": 5078
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/original/class_30_hummingbird_cand01_psnr21.6_orig.jpg",
+                "caption": "",
+                "position": 5079
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/reconstruction/class_30_hummingbird_cand01_psnr21.6_rec.jpg",
+                "caption": "",
+                "position": 5080
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/original/class_47_daisy_flower_field_cand04_psnr18.6_orig.jpg",
+                "caption": "",
+                "position": 5082
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/reconstruction/class_47_daisy_flower_field_cand04_psnr18.6_rec.jpg",
+                "caption": "",
+                "position": 5083
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/original/class_08_Labrador_retriever_cand01_psnr26.3_orig.jpg",
+                "caption": "",
+                "position": 5084
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/reconstruction/class_08_Labrador_retriever_cand01_psnr26.3_rec.jpg",
+                "caption": "",
+                "position": 5085
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/original/class_26_scarlet_macaw_cand01_psnr21.4_orig.jpg",
+                "caption": "",
+                "position": 5087
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/reconstruction/class_26_scarlet_macaw_cand01_psnr21.4_rec.jpg",
+                "caption": "",
+                "position": 5088
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/original/class_34_white_stork_cand03_psnr23.4_orig.jpg",
+                "caption": "",
+                "position": 5089
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/reconstruction/class_34_white_stork_cand03_psnr23.4_rec.jpg",
+                "caption": "",
+                "position": 5090
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/original/class_33_goose_cand02_psnr19.8_orig.jpg",
+                "caption": "",
+                "position": 5092
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/reconstruction/class_33_goose_cand02_psnr19.8_rec.jpg",
+                "caption": "",
+                "position": 5093
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/original/class_44_lakeside_mountain_view_cand04_psnr21.3_orig.jpg",
+                "caption": "",
+                "position": 5094
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/reconstruction/class_44_lakeside_mountain_view_cand04_psnr21.3_rec.jpg",
+                "caption": "",
+                "position": 5095
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/original/class_05_Pembroke_Welsh_corgi_cand02_psnr23.3_orig.jpg",
+                "caption": "",
+                "position": 5097
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x256/reconstruction/class_05_Pembroke_Welsh_corgi_cand02_psnr23.3_rec.jpg",
+                "caption": "",
+                "position": 5098
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/original/class_18_red_fox_cand04_psnr23.6_orig.jpg",
+                "caption": "",
+                "position": 5099
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x512/reconstruction/class_18_red_fox_cand04_psnr23.6_rec.jpg",
+                "caption": "",
+                "position": 5100
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/original/03_03_Siberian_husky_cand01.jpg",
+                "caption": "Figure 6:Additional rectangular-image reconstructions under fixed allocation.A single tokenizer handles both orientations as part of joint training across all four geometries. Each pair shows the input (left) and its reconstruction (right), with the original aspect ratio preserved. The visual budgetKKis shown above each group.",
+                "position": 5105
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/reconstruction/03_03_Siberian_husky_cand01.jpg",
+                "caption": "",
+                "position": 5122
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/original/10_10_Shetland_sheepdog_cand03.jpg",
+                "caption": "",
+                "position": 5123
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/reconstruction/10_10_Shetland_sheepdog_cand03.jpg",
+                "caption": "",
+                "position": 5124
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/original/28_28_toucan_cand05.jpg",
+                "caption": "",
+                "position": 5126
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/reconstruction/28_28_toucan_cand05.jpg",
+                "caption": "",
+                "position": 5127
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/original/30_30_hummingbird_cand01.jpg",
+                "caption": "",
+                "position": 5128
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_256x512/reconstruction/30_30_hummingbird_cand01.jpg",
+                "caption": "",
+                "position": 5129
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/original/26_26_scarlet_macaw_cand04.jpg",
+                "caption": "",
+                "position": 5138
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/reconstruction/26_26_scarlet_macaw_cand04.jpg",
+                "caption": "",
+                "position": 5139
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/original/42_42_volcano_caldera_cand05.jpg",
+                "caption": "",
+                "position": 5140
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/reconstruction/42_42_volcano_caldera_cand05.jpg",
+                "caption": "",
+                "position": 5141
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/original/37_37_loggerhead_sea_turtle_cand05.jpg",
+                "caption": "",
+                "position": 5143
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/reconstruction/37_37_loggerhead_sea_turtle_cand05.jpg",
+                "caption": "",
+                "position": 5144
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/original/04_04_Samoyed_dog_cand03.jpg",
+                "caption": "",
+                "position": 5145
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_fixed_512x256/reconstruction/04_04_Samoyed_dog_cand03.jpg",
+                "caption": "",
+                "position": 5146
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/original/cand_11_lion.jpg",
+                "caption": "Figure 7:Additional square-image reconstructions under square-root allocation.A single tokenizer handles both resolutions as part of joint training across all four geometries. Each pair shows the input (left) and its reconstruction (right). The visual budgetKKis shown above each column group.",
+                "position": 5151
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/reconstruction/cand_11_lion.jpg",
+                "caption": "",
+                "position": 5169
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/original/cand_01_golden_retriever.jpg",
+                "caption": "",
+                "position": 5170
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/reconstruction/cand_01_golden_retriever.jpg",
+                "caption": "",
+                "position": 5171
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/original/cand_15_African_elephant.jpg",
+                "caption": "",
+                "position": 5173
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/reconstruction/cand_15_African_elephant.jpg",
+                "caption": "",
+                "position": 5174
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/original/cand_29_flamingo.jpg",
+                "caption": "",
+                "position": 5175
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/reconstruction/cand_29_flamingo.jpg",
+                "caption": "",
+                "position": 5176
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/original/cand_26_scarlet_macaw.jpg",
+                "caption": "",
+                "position": 5178
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/reconstruction/cand_26_scarlet_macaw.jpg",
+                "caption": "",
+                "position": 5179
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/original/cand_31_bald_eagle.jpg",
+                "caption": "",
+                "position": 5180
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/reconstruction/cand_31_bald_eagle.jpg",
+                "caption": "",
+                "position": 5181
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/original/cand_03_Siberian_husky.jpg",
+                "caption": "",
+                "position": 5183
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x256/reconstruction/cand_03_Siberian_husky.jpg",
+                "caption": "",
+                "position": 5184
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/original/cand_38_clownfish.jpg",
+                "caption": "",
+                "position": 5185
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x512/reconstruction/cand_38_clownfish.jpg",
+                "caption": "",
+                "position": 5186
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/original/cand_17_Arctic_fox.jpg",
+                "caption": "Figure 8:Additional rectangular-image reconstructions under square-root allocation.A single tokenizer handles both orientations as part of joint training across all four geometries. Each pair shows the input (left) and its reconstruction (right), with the original aspect ratio preserved. The visual budgetKKis shown above each group.",
+                "position": 5191
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/reconstruction/cand_17_Arctic_fox.jpg",
+                "caption": "",
+                "position": 5208
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/original/cand_41_alpine_mountain_peak.jpg",
+                "caption": "",
+                "position": 5209
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/reconstruction/cand_41_alpine_mountain_peak.jpg",
+                "caption": "",
+                "position": 5210
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/original/cand_50_yellow_lady_slipper_orchid.jpg",
+                "caption": "",
+                "position": 5212
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/reconstruction/cand_50_yellow_lady_slipper_orchid.jpg",
+                "caption": "",
+                "position": 5213
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/original/cand_24_hippopotamus.jpg",
+                "caption": "",
+                "position": 5214
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_256x512/reconstruction/cand_24_hippopotamus.jpg",
+                "caption": "",
+                "position": 5215
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/original/cand_01_golden_retriever.jpg",
+                "caption": "",
+                "position": 5224
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/reconstruction/cand_01_golden_retriever.jpg",
+                "caption": "",
+                "position": 5225
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/original/cand_43_coastal_lighthouse.jpg",
+                "caption": "",
+                "position": 5226
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/reconstruction/cand_43_coastal_lighthouse.jpg",
+                "caption": "",
+                "position": 5227
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/original/cand_31_bald_eagle.jpg",
+                "caption": "",
+                "position": 5229
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/reconstruction/cand_31_bald_eagle.jpg",
+                "caption": "",
+                "position": 5230
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/original/cand_35_goldfinch.jpg",
+                "caption": "",
+                "position": 5231
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_sqrt_512x256/reconstruction/cand_35_goldfinch.jpg",
+                "caption": "",
+                "position": 5232
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x256/original/07_07_boxer_dog_cand02.jpg",
+                "caption": "Figure 9:Additional square-image reconstructions under linear allocation.A single tokenizer handles both resolutions as part of joint training across all four geometries. Each pair shows the input (left) and its reconstruction (right). The visual budgetKKis shown above each column group.",
+                "position": 5237
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x256/reconstruction/07_07_boxer_dog_cand02.jpg",
+                "caption": "",
+                "position": 5255
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/original/02_02_German_shepherd_cand01.jpg",
+                "caption": "",
+                "position": 5256
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/reconstruction/02_02_German_shepherd_cand01.jpg",
+                "caption": "",
+                "position": 5257
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x256/original/16_16_giant_panda_cand02.jpg",
+                "caption": "",
+                "position": 5259
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x256/reconstruction/16_16_giant_panda_cand02.jpg",
+                "caption": "",
+                "position": 5260
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/original/05_05_Pembroke_Welsh_corgi_cand03.jpg",
+                "caption": "",
+                "position": 5261
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/reconstruction/05_05_Pembroke_Welsh_corgi_cand03.jpg",
+                "caption": "",
+                "position": 5262
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x256/original/44_44_lakeside_mountain_view_cand01.jpg",
+                "caption": "",
+                "position": 5264
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/original/40_40_tree_frog_cand05.jpg",
+                "caption": "",
+                "position": 5266
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/reconstruction/40_40_tree_frog_cand05.jpg",
+                "caption": "",
+                "position": 5267
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x256/original/38_38_clownfish_cand05.jpg",
+                "caption": "",
+                "position": 5269
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/original/46_46_valley_canyon_cand02.jpg",
+                "caption": "",
+                "position": 5271
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x512/reconstruction/46_46_valley_canyon_cand02.jpg",
+                "caption": "",
+                "position": 5272
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/original/03_03_Siberian_husky_cand04.jpg",
+                "caption": "Figure 10:Additional rectangular-image reconstructions under linear allocation.A single tokenizer handles both orientations as part of joint training across all four geometries. Each pair shows the input (left) and its reconstruction (right), with the original aspect ratio preserved. The visual budgetKKis shown above each group.",
+                "position": 5277
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/reconstruction/03_03_Siberian_husky_cand04.jpg",
+                "caption": "",
+                "position": 5294
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/original/41_41_alpine_mountain_peak_cand01.jpg",
+                "caption": "",
+                "position": 5295
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/reconstruction/41_41_alpine_mountain_peak_cand01.jpg",
+                "caption": "",
+                "position": 5296
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/original/33_33_goose_cand04.jpg",
+                "caption": "",
+                "position": 5298
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/reconstruction/33_33_goose_cand04.jpg",
+                "caption": "",
+                "position": 5299
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/original/42_42_volcano_caldera_cand03.jpg",
+                "caption": "",
+                "position": 5300
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_256x512/reconstruction/42_42_volcano_caldera_cand03.jpg",
+                "caption": "",
+                "position": 5301
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/original/04_04_Samoyed_dog_cand01.jpg",
+                "caption": "",
+                "position": 5310
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/reconstruction/04_04_Samoyed_dog_cand01.jpg",
+                "caption": "",
+                "position": 5311
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/original/35_35_goldfinch_cand01.jpg",
+                "caption": "",
+                "position": 5312
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/reconstruction/35_35_goldfinch_cand01.jpg",
+                "caption": "",
+                "position": 5313
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/original/41_41_alpine_mountain_peak_cand02.jpg",
+                "caption": "",
+                "position": 5315
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/reconstruction/41_41_alpine_mountain_peak_cand02.jpg",
+                "caption": "",
+                "position": 5316
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/original/07_07_boxer_dog_cand02.jpg",
+                "caption": "",
+                "position": 5317
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_reconstruction/register_linear_512x256/reconstruction/07_07_boxer_dog_cand02.jpg",
+                "caption": "",
+                "position": 5318
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/lorikeet/class_0090_lorikeet_sample_01.jpg",
+                "caption": "Figure 11:Additional class-conditional generation samples at512×512512\\times 512.Each column compares one sample from each tokenizer for the same ImageNet class using DiT-XL. ScaleTok-Caption is our dense-caption tokenizer variant.",
+                "position": 5330
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/cabbage/class_0936_cabbage_sample_01.jpg",
+                "caption": "",
+                "position": 5378
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/mushroom/class_0947_mushroom_sample_01.jpg",
+                "caption": "",
+                "position": 5381
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/leopard/class_0288_leopard_sample_00.jpg",
+                "caption": "",
+                "position": 5384
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/great_white_shark/class_0002_great_white_shark_sample_01.jpg",
+                "caption": "",
+                "position": 5387
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/small_white_butterfly/class_0324_small_white_butterfly_sample_00.jpg",
+                "caption": "",
+                "position": 5390
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/promontory/class_0976_promontory_sample_01.jpg",
+                "caption": "",
+                "position": 5393
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/lorikeet/class_0090_lorikeet_sample_03.jpg",
+                "caption": "",
+                "position": 5403
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/cabbage/class_0936_cabbage_sample_03.jpg",
+                "caption": "",
+                "position": 5406
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/mushroom/class_0947_mushroom_sample_01.jpg",
+                "caption": "",
+                "position": 5409
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/leopard/class_0288_leopard_sample_00.jpg",
+                "caption": "",
+                "position": 5412
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/great_white_shark/class_0002_great_white_shark_sample_01.jpg",
+                "caption": "",
+                "position": 5415
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/small_white_butterfly/class_0324_small_white_butterfly_sample_01.jpg",
+                "caption": "",
+                "position": 5418
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/promontory/class_0976_promontory_sample_02.jpg",
+                "caption": "",
+                "position": 5421
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/lorikeet/class_0090_lorikeet_sample_01.jpg",
+                "caption": "",
+                "position": 5431
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/cabbage/class_0936_cabbage_sample_02.jpg",
+                "caption": "",
+                "position": 5434
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/mushroom/class_0947_mushroom_sample_01.jpg",
+                "caption": "",
+                "position": 5437
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/leopard/class_0288_leopard_sample_00.jpg",
+                "caption": "",
+                "position": 5440
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/great_white_shark/class_0002_great_white_shark_sample_01.jpg",
+                "caption": "",
+                "position": 5443
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/small_white_butterfly/class_0324_small_white_butterfly_sample_01.jpg",
+                "caption": "",
+                "position": 5446
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/promontory/class_0976_promontory_sample_02.jpg",
+                "caption": "",
+                "position": 5449
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/lorikeet/class_0090_lorikeet_sample_01.jpg",
+                "caption": "",
+                "position": 5459
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/cabbage/class_0936_cabbage_sample_01.jpg",
+                "caption": "",
+                "position": 5462
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/mushroom/class_0947_mushroom_sample_01.jpg",
+                "caption": "",
+                "position": 5465
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/leopard/class_0288_leopard_sample_00.jpg",
+                "caption": "",
+                "position": 5468
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/great_white_shark/class_0002_great_white_shark_sample_01.jpg",
+                "caption": "",
+                "position": 5471
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/small_white_butterfly/class_0324_small_white_butterfly_sample_02.jpg",
+                "caption": "",
+                "position": 5474
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/promontory/class_0976_promontory_sample_02__1_.jpg",
+                "caption": "",
+                "position": 5477
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/coyote/class_0272_coyote_sample_00.jpg",
+                "caption": "Figure 12:Additional class-conditional generation samples at512×512512\\times 512.Each column compares one sample from each tokenizer for the same ImageNet class using DiT-XL. ScaleTok-Caption is our dense-caption tokenizer variant.",
+                "position": 5483
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/great_dane/class_0246_great_dane_sample_00.jpg",
+                "caption": "",
+                "position": 5530
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/samoyed/class_0258_samoyed_sample_01.jpg",
+                "caption": "",
+                "position": 5533
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/geyser/class_0974_geyser_sample_02.jpg",
+                "caption": "",
+                "position": 5536
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/spotted_salamander/class_0028_spotted_salamander_sample_00__1_.jpg",
+                "caption": "",
+                "position": 5539
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/mountain/class_0970_mountain_sample_00.jpg",
+                "caption": "",
+                "position": 5542
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/magpie/class_0018_magpie_sample_01.jpg",
+                "caption": "",
+                "position": 5545
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/coyote/class_0272_coyote_sample_00.jpg",
+                "caption": "",
+                "position": 5555
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/great_dane/class_0246_great_dane_sample_00.jpg",
+                "caption": "",
+                "position": 5558
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/samoyed/class_0258_samoyed_sample_01.jpg",
+                "caption": "",
+                "position": 5561
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/geyser/class_0974_geyser_sample_01.jpg",
+                "caption": "",
+                "position": 5564
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/spotted_salamander/class_0028_spotted_salamander_sample_00.jpg",
+                "caption": "",
+                "position": 5567
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/mountain/class_0970_mountain_sample_00.jpg",
+                "caption": "",
+                "position": 5570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/magpie/class_0018_magpie_sample_00.jpg",
+                "caption": "",
+                "position": 5573
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/coyote/class_0272_coyote_sample_00.jpg",
+                "caption": "",
+                "position": 5583
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/great_dane/class_0246_great_dane_sample_00.jpg",
+                "caption": "",
+                "position": 5586
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/samoyed/class_0258_samoyed_sample_03.jpg",
+                "caption": "",
+                "position": 5589
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/geyser/class_0974_geyser_sample_01.jpg",
+                "caption": "",
+                "position": 5592
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/spotted_salamander/class_0028_spotted_salamander_sample_00.jpg",
+                "caption": "",
+                "position": 5595
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/mountain/class_0970_mountain_sample_00.jpg",
+                "caption": "",
+                "position": 5598
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/magpie/class_0018_magpie_sample_00.jpg",
+                "caption": "",
+                "position": 5601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/coyote/class_0272_coyote_sample_01.jpg",
+                "caption": "",
+                "position": 5611
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/great_dane/class_0246_great_dane_sample_00__1_.jpg",
+                "caption": "",
+                "position": 5614
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/samoyed/class_0258_samoyed_sample_01.jpg",
+                "caption": "",
+                "position": 5617
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/geyser/class_0974_geyser_sample_01.jpg",
+                "caption": "",
+                "position": 5620
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/spotted_salamander/class_0028_spotted_salamander_sample_00.jpg",
+                "caption": "",
+                "position": 5623
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/mountain/class_0970_mountain_sample_00.jpg",
+                "caption": "",
+                "position": 5626
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/magpie/class_0018_magpie_sample_00.jpg",
+                "caption": "",
+                "position": 5629
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/leopard/class_0288_leopard_sample_01.jpg",
+                "caption": "Figure 13:Additional class-conditional generation samples at512×512512\\times 512.Each column compares one sample from each tokenizer for the same ImageNet class using DiT-XL. ScaleTok-Caption is our dense-caption tokenizer variant.",
+                "position": 5635
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/small_white_butterfly/class_0324_small_white_butterfly_sample_01.jpg",
+                "caption": "",
+                "position": 5683
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/coyote/class_0272_coyote_sample_02.jpg",
+                "caption": "",
+                "position": 5686
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/great_dane/class_0246_great_dane_sample_01.jpg",
+                "caption": "",
+                "position": 5689
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/spotted_salamander/class_0028_spotted_salamander_sample_01.jpg",
+                "caption": "",
+                "position": 5692
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/mountain/class_0970_mountain_sample_01.jpg",
+                "caption": "",
+                "position": 5695
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/sdvae/magpie/class_0018_magpie_sample_02.jpg",
+                "caption": "",
+                "position": 5698
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/leopard/class_0288_leopard_sample_01.jpg",
+                "caption": "",
+                "position": 5708
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/small_white_butterfly/class_0324_small_white_butterfly_sample_02.jpg",
+                "caption": "",
+                "position": 5711
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/coyote/class_0272_coyote_sample_01.jpg",
+                "caption": "",
+                "position": 5714
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/great_dane/class_0246_great_dane_sample_01.jpg",
+                "caption": "",
+                "position": 5717
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/spotted_salamander/class_0028_spotted_salamander_sample_01.jpg",
+                "caption": "",
+                "position": 5720
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/mountain/class_0970_mountain_sample_01.jpg",
+                "caption": "",
+                "position": 5723
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/textok/magpie/class_0018_magpie_sample_01.jpg",
+                "caption": "",
+                "position": 5726
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/leopard/class_0288_leopard_sample_01.jpg",
+                "caption": "",
+                "position": 5736
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/small_white_butterfly/class_0324_small_white_butterfly_sample_02.jpg",
+                "caption": "",
+                "position": 5739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/coyote/class_0272_coyote_sample_01.jpg",
+                "caption": "",
+                "position": 5742
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/great_dane/class_0246_great_dane_sample_01.jpg",
+                "caption": "",
+                "position": 5745
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/spotted_salamander/class_0028_spotted_salamander_sample_01.jpg",
+                "caption": "",
+                "position": 5748
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/mountain/class_0970_mountain_sample_01.jpg",
+                "caption": "",
+                "position": 5751
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_linear/magpie/class_0018_magpie_sample_01.jpg",
+                "caption": "",
+                "position": 5754
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/leopard/class_0288_leopard_sample_01.jpg",
+                "caption": "",
+                "position": 5764
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/small_white_butterfly/class_0324_small_white_butterfly_sample_03.jpg",
+                "caption": "",
+                "position": 5767
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/coyote/class_0272_coyote_sample_02.jpg",
+                "caption": "",
+                "position": 5770
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/great_dane/class_0246_great_dane_sample_01.jpg",
+                "caption": "",
+                "position": 5773
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/spotted_salamander/class_0028_spotted_salamander_sample_01.jpg",
+                "caption": "",
+                "position": 5776
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/mountain/class_0970_mountain_sample_01.jpg",
+                "caption": "",
+                "position": 5779
+            },
+            {
+                "img": "https://arxiv.org/html/2612.06314/2612.06314v1/images_generated/512p/ScaleTok_sqrt/magpie/class_0018_magpie_sample_01.jpg",
+                "caption": "",
+                "position": 5782
+            }
+        ]
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
