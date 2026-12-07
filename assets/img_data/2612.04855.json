@@ -1,0 +1,292 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/blip3d_teaser.png",
+                "caption": "Figure 1:BLIP-3D asset showcase.A curated gallery of image-to-3D outputs spanning stylized characters, architecture, vehicles, and objects with varied surface materials, rendered with physically based lighting. The neon sign is a title element, not a generated asset.",
+                "position": 328
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Design Space",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/blip3d_arch_stagewise.png",
+                "caption": "Figure 2:BLIP-3D architecture:one conditioning interface serves text, single-image, and multi-view input. (a) Training: frozen Qwen3-VL and DINOv3 encoders turn the input into condition tokensh⁡(c)h(c), with a trained connector mapping the Qwen3-VL states to the token width. Three stream DiTs denoise the structure, geometry, and material latents in sequence; geometry lives on the voxels of the structure, and material on the geometry. Every block of every stream readsh⁡(c)h(c)through cross-attention and is modulated by its stream’s timestep. The frozen VAE decoders turn the latents into the asset. (b) Inference: the same weights serve text, single-image, and multi-view input, and the material stream also textures a given mesh.",
+                "position": 500
+            }
+        ]
+    },
+    {
+        "header": "3Data",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/blip3d_data_v9.png",
+                "caption": "Figure 3:Data pipeline:two pipelines build BLIP3D-Real and BLIP3D-Synthetic. (a) Real assets from four sources pass an aesthetic filter, TRELLIS.2 processing, a render–material audit, and captioning; all 1.43M assets train the structure and geometry streams, and the 1.03M with PBR materials also supervise the material stream. Bottom: examples for each filter, with real assets and scores. (b) BLIP3D-Synthetic covers rare concepts: generated images that pass a vision-language QC are reconstructed into 3D and used only with text conditions. Bottom: generated images from each concept tier and QC rejections with the judge’s reason.",
+                "position": 548
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/blip3d_gallery_v2.png",
+                "caption": "Figure 4:Training assets:the real collections cover detailed everyday objects, and BLIP3D-Synthetic covers rare concepts. (a) High-quality real assets from the final training pool, shown with their own conditioning renders. (b) Synthetic assets: each tile shows the reconstructed 3D asset and, inset, the generated image it was reconstructed from; labels give the concept and its tier.",
+                "position": 551
+            }
+        ]
+    },
+    {
+        "header": "4Analysis",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_backbone.png",
+                "caption": "Figure 5:Shared backbone:images and text use one set of heads, and images add a few heads that read DINOv3. (a) Images enter through both encoders, captions through Qwen3-VL alone. (b) Guidance lost with 20 heads switched off, for image (blue) and text (orange);n=60n=60objects at three noise levels, 95% intervals.",
+                "position": 795
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_backbone.png",
+                "caption": "Figure 5:Shared backbone:images and text use one set of heads, and images add a few heads that read DINOv3. (a) Images enter through both encoders, captions through Qwen3-VL alone. (b) Guidance lost with 20 heads switched off, for image (blue) and text (orange);n=60n=60objects at three noise levels, 95% intervals.",
+                "position": 798
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/cvpr/noun_seg_body.png",
+                "caption": "Figure 6:Text attention in 3D:BLIP-3D attends to each named object separately (top), and each color word to its own noun’s region (bottom). More in Fig.18,20.",
+                "position": 801
+            }
+        ]
+    },
+    {
+        "header": "5Main Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_image_to_3d.png",
+                "caption": "Figure 7:Image-to-3D on complex assets:BLIP-3D reproduces intricate structure and separates the PBR channels. Each method receives the boxed input image. For each method we show a large normal map (geometry) and a2×22\\times 2grid of the shaded render, base color, metallic, and roughness; TRELLIS outputs no PBR channels. Inputs are text-to-image renders of intricate objects, not benchmark cases. All methods use their released sampler settings and seed 0, and each result is rotated to face the input view.",
+                "position": 1078
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_text_to_3d_hard.png",
+                "caption": "Figure 8:Text-to-3D on compositional prompts:BLIP-3D binds colors, counts, and parts to the correct components. Each method receives the prompt on the left; we show the shaded render with the normal map inset (seed 0 for every method). Examples include the book order, the traffic-light colors, the tree growing out of the boot, and the bronze fish on a rough granite basin.",
+                "position": 1169
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_multiview.png",
+                "caption": "Figure 9:Multi-view examples:with four views, the model follows the back of the object instead of inventing one. Left: the four input views; the outlined back view is both an input and the ground-truth reference. All outputs are rendered from the back camera; TRELLIS multi-image is shown for reference. Objects are held out and selected for front–back asymmetry.",
+                "position": 1217
+            }
+        ]
+    },
+    {
+        "header": "6Downstream: Simulation-Ready Assets",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0000_original.jpg",
+                "caption": "Figure 10:BLIP-3D in a MolmoSpaces scene:generated materials and objects drop into simulation without changing its physics. Top two rows: the FloorPlan1 kitchen and a close-up of its counter, retextured in three styles; BLIP-3D generates new PBR materials on each object’s original mesh from a style-edited image, so geometry and physics are unchanged. Bottom row: the same scripted pick-and-place with the original assets and with BLIP-3D assets generated from images; contacts and object motion are simulated in MuJoCo. All frames are path-traced with Blender Cycles.",
+                "position": 1244
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0000_retex_steel.jpg",
+                "caption": "",
+                "position": 1254
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0000_retex_farmhouse.jpg",
+                "caption": "",
+                "position": 1255
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0000_retex_black.jpg",
+                "caption": "",
+                "position": 1256
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0285_original.jpg",
+                "caption": "",
+                "position": 1258
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0285_retex_steel.jpg",
+                "caption": "",
+                "position": 1259
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0285_retex_farmhouse.jpg",
+                "caption": "",
+                "position": 1260
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/room_f0285_retex_black.jpg",
+                "caption": "",
+                "position": 1261
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/robot_f00200_before.jpg",
+                "caption": "",
+                "position": 1268
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/robot_f00200_after.jpg",
+                "caption": "",
+                "position": 1269
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/robot_f00330_before.jpg",
+                "caption": "",
+                "position": 1270
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/robot_f00330_after.jpg",
+                "caption": "",
+                "position": 1271
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_reference.jpg",
+                "caption": "Figure 11:Image-to-scene agent:BLIP-3D serves as the asset backend that rebuilds a room from one photo. Top: a reference photo and the Blender scene rebuilt from it by LEGO-Anything, with every object generated by BLIP-3D from a crop of the photo. Bottom: individual generated assets.",
+                "position": 1283
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_scene.jpg",
+                "caption": "",
+                "position": 1290
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_monitor.jpg",
+                "caption": "",
+                "position": 1299
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_laptop.jpg",
+                "caption": "",
+                "position": 1300
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_plant.jpg",
+                "caption": "",
+                "position": 1301
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_trays.jpg",
+                "caption": "",
+                "position": 1302
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_copier.jpg",
+                "caption": "",
+                "position": 1303
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_files.jpg",
+                "caption": "",
+                "position": 1304
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_console.jpg",
+                "caption": "",
+                "position": 1305
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/downstream/lego_asset_tv.jpg",
+                "caption": "",
+                "position": 1306
+            }
+        ]
+    },
+    {
+        "header": "7Related Work",
+        "images": []
+    },
+    {
+        "header": "8Conclusion",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix ADetails of the Model",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/blip3d_arch_v10f.png",
+                "caption": "Figure 12:Joint variant:one DiT with joint stream attention replaces the three cascaded streams. (a) Training: frozen Qwen3-VL and DINOv3 encoders supply condition tokens, which every one of the 30 DiT blocks reads through its own cross-attention layer, after a joint stream attention over the tokens of all three streams. Per-stream AdaLN injects each stream’s own timestep (tS≤tG≤tMt_{S}\\leq t_{G}\\leq t_{M}); all three latents are denoised in the same pass, unlike the cascade of Figure2. The frozen VAE decoders turn the clean latents into the asset. (b) Inference: the same weights serve text, single-image, and multi-view input, and can texture a given mesh.",
+                "position": 2392
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/blip3d_async_v9.png",
+                "caption": "Figure 13:Asynchronous timestep schedule:structure leads, geometry follows, and material finishes last. A vertical slice fixes the noise levels of all three streams in one training example. The right panel shows four training cases; clean streams provide context and noisy streams receive the flow-matching loss.",
+                "position": 2395
+            }
+        ]
+    },
+    {
+        "header": "Appendix BDetails of Training",
+        "images": []
+    },
+    {
+        "header": "Appendix CDetails of the Data",
+        "images": []
+    },
+    {
+        "header": "Appendix DDetails of the Evaluation",
+        "images": []
+    },
+    {
+        "header": "Appendix EDetails of the Analysis",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_noise_stage.png",
+                "caption": "Figure 14:Encoders by noise level:DINOv3 leads at high noise and Qwen3-VL at low noise. Change in the image guidance when one encoder’s tokens are removed, as a fraction of the guidance itself (‖g−g∖e‖/‖g‖\\|g-g_{\\setminus e}\\|/\\|g\\|), on reference latents of blip3d-val200 noised tott(n=200n=200; bands: 95% intervals). Shading marks the encoder that the step depends on more.",
+                "position": 2811
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_attention_write.png",
+                "caption": "Figure 15:Attention vs. write:attention mass understates the content tokens. Share of the cross-attention that each kind of condition token receives (attention) and share of what the heads write into the latent tokens (write: attention weight times the norm of the projected value), averaged over heads, blocks, noise levels, and 200 objects. (a) Image input: image tokens of DINOv3 and Qwen3-VL against the prompt-template tokens. (b) Text input: caption words against the template.",
+                "position": 2848
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_head_usage.png",
+                "caption": "Figure 16:Head usage:images and captions use the same heads. Each point is one of the 360 cross-attention heads of a stream; the axes give the head’s output norm under an object’s image and under its caption, each divided by its mean over heads (log scale;n=200n=200). Blue: heads used at least twice as much under the image, which take most of their input from DINOv3 tokens (medians in each panel). The dashed line marks equal use.",
+                "position": 2882
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_caption_retrieval.png",
+                "caption": "Figure 17:Caption retrieval:a caption’s guidance identifies its own object. (a) Cosine between the guidance of the image of objectii(rows) and the guidance of the caption of objectjj(columns), computed on the noised latent of objectiiand averaged overt∈{0.9,0.6,0.3}t\\in\\{0.9,0.6,0.3\\}; each row is standardized so that its best match stands out, and the diagonal is the object’s own caption. (b) How often the best-matching caption is the object’s own (64 objects; dashed line: chance).",
+                "position": 2910
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_noun_segmentation.png",
+                "caption": "Figure 18:Noun localization:BLIP-3D attends to each named object separately. Structure-stream cross-attention to the two nouns of each prompt, painted onto the generated occupancy: a voxel takes the color of the noun it attends to more (teal: first noun, coral: second noun, grey: no preference). TRELLIS-text attends to all voxels alike and often fuses both objects into one shape. Eight prompts drawn at random from the 100.",
+                "position": 2920
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_part_binding.png",
+                "caption": "Figure 19:Part binding:BLIP-3D binds each color to its part rather than to a prior. Each prompt is shown with its color-swapped twin; one render per asset, seed 0. Check marks are the verdicts of the Qwen3.6-27B judge, which names the colors of the part and of the body from four renders. Six of the 40 pairs, drawn at random.",
+                "position": 2990
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_part_colour_attention.png",
+                "caption": "Figure 20:Color-word attention:in both models each color word attends to the region of its own noun. For each prompt, the generated asset and the material-stream attention painted onto its occupancy, for the two nouns and for the two color words (teal: the object’s word, coral: the part’s word, grey: neither); check marks are the verdicts of the Qwen3.6-27B judge on both colors. Eight of the 33 prompts that, by this judge, BLIP-3D renders correctly and TRELLIS-text does not: TRELLIS-text attends to the right part and still paints it the wrong color.",
+                "position": 2993
+            },
+            {
+                "img": "https://arxiv.org/html/2612.04855/2612.04855v1/figures/fig_modality_text_image_align.png",
+                "caption": "Figure 21:Caption–image alignment:captions push the generator toward their own object. (a) Cosine between the image guidance and the caption guidance on the same noised latent, for the object’s own caption (orange) and for another object’s caption (grey);n=200n=200, bars mark medians. (b) The same comparison inside the network: cosine between the changes that the image and the caption cause in the residual stream after each block, own caption minus another object’s caption, averaged over noise levels.",
+                "position": 2996
+            }
+        ]
+    },
+    {
+        "header": "Appendix FDetails of the Ablations",
+        "images": []
+    },
+    {
+        "header": "Appendix GDetails of the Main Results",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
