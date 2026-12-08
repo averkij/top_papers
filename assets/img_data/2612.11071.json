@@ -1,0 +1,122 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure1_agent.png",
+                "caption": "Figure 1:Overview of LynnReal-Omni 2.0.(1)Omni-Agent(Omni-Director, 27B) strengthens visual localization, storyboarding, code-to-video white-box drafting, and diffusion tool calling, while shared text-encoder alignment adapts Omni-Director directly as the DiT’s text encoder for single-laptop deployment. (2)Omni-Base(32B) andOmni-Flash(27B) unify multimodal inputs in a single audiovisual DiT with stable scaling, unified distillation, and bidirectional streaming. (3)Omni-Refinerlifts 756p drafts to native 1080p in one forward pass while repairing white-box, pose, hand, and general structural artifacts. (4) Closed-loopLLM + DiTlong-form film production: Omni-Director plans multi-scene storyboards, prepares reference assets and white-box proxies, invokes Omni-Base and Omni-Refiner to render each shot, and reviews continuity across cuts (illustrated by a 2-minute, 4-scene short film with consistent cast, prop state, and camera transitions).",
+                "position": 337
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3Data Processing",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure2_data.png",
+                "caption": "Figure 2:LynnReal-Omni 2.0 multimodal data processing and native-1080p repair pair pipeline.Top: six-stage source-linked audiovisual curation pipeline selecting approximately 190 TB of high-quality multimodal training data. Bottom left: 2.0 aligned control streams (body/hand pose, white-box 3D proxies, diarized audio) and Omni-Agent SFT/RLOO trajectories. Bottom right: construction of 12,000 registered 48-frame native-1080p repair pairs(y,Y,p,M)(y,Y,p,M)gated by edge/texture detail above 720p.",
+                "position": 433
+            }
+        ]
+    },
+    {
+        "header": "4Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure3_dit.png",
+                "caption": "Figure 3:Unified multimodal DiT architecture, bounding-box supervision, and few-step distillation.(a) Native multimodal task packing with binary loss masks and positive rotary offsetΔ>0\\Delta>0for aligned controls. (b) Shared 50-block DiT trained with masked flow matching, inverse-CFG (w=3w=3), T2V anchor, and paired Reference-DINO bounding-box loss. (c) Unified few-step distillation combining TDM and on-policy motion-region DMD bounding-box loss under a T2V-dominant schedule. (d) Bounded-history streaming continuation and 42-block 3-step Omni-Flash acceleration.",
+                "position": 802
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure4_refine.png",
+                "caption": "Figure 4:Omni-Refiner: native one-step 1080p second-pass refinement.(A) Inference lifts a 30-step 756p draft through a frozen VAE and a learned latent upsampler to the native 1080p latent grid, then predicts the clean 1080p endpoint in a single DiT forward pass att=0t=0, repairing faceted low-poly hand, pose, and structural artifacts. (B) Dual-path training on 12,000 registered 48-frame pairs combines global full-latent supervision with gated severe-defect bounding-box and adjacent-frame temporal region losses.",
+                "position": 908
+            }
+        ]
+    },
+    {
+        "header": "5Efficient Deployment: Flash and Shared-Encoder Laptop Paths",
+        "images": []
+    },
+    {
+        "header": "6Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure9_edit_sharpening.png",
+                "caption": "Figure 5:Video editing texture and sharpening comparison (Original vs. LynnReal-Omni 1.0 vs. LynnReal-Omni 2.0).LynnReal-Omni 2.0 inserts the requested camel (top) and perched bird (bottom) while eliminating the harsh over-sharpening and background texture drift observed in LynnReal-Omni 1.0.",
+                "position": 1379
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure7_video_editing.png",
+                "caption": "Figure 6:Matched FiVE video editing comparisonsfor object addition (bear scene) and removal (girl-and-dog scene).",
+                "position": 1382
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure5_gallery.png",
+                "caption": "Figure 7:Qualitative multimodal generation.Top: mixed-reference generation combining two subject portraits, a background plate, and an aligned pose sequence. Bottom: synchronized audiovisual generation with aligned output waveform.",
+                "position": 1613
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure6_whitebox_comparison.png",
+                "caption": "Figure 8:Eight-model white-box 3D control comparison att=1.8t=1.8s.Under an identical white-box guide, LynnReal-Omni 2.0 tracks the exact flight trajectory with natural dusk lighting and faithful costumes, avoiding the proxy leakage of Seedance 2.0 and LTX-2.5 as well as the over-saturation of VACE.",
+                "position": 1616
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure10_mixed_comparison.png",
+                "caption": "Figure 9:Six-model mixed-reference plus aligned-pose comparison att=2.6t=2.6s.Given two subject images, a desert tank scene, and the synchronized current-frame human pose, LynnReal-Omni 2.0 preserves subject identities, lighting, and exact pose action while eliminating the neon skeleton pose leakage seen in Seedance 2.0.",
+                "position": 1619
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure11_lowlevel_restoration.png",
+                "caption": "Figure 10:Native 1080p denoising and deblurring with our 8-step DMD distilled LoRA.Maintaining frame-aligned conditioning across all 8 steps removes heavy sensor noise (top two rows) and motion/defocus blur (bottom two rows) while preserving exact spatial layout and fine texture, gaining +6.74 dB average Y-PSNR over dropping reference after step 4.",
+                "position": 1705
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure12_streaming_120s.png",
+                "caption": "Figure 11:120-second native 768p bidirectional streaming rollout.Six chronological checkpoints (0:000{:}00–1:581{:}58) pairing the input pose reference (top) with our continuous streaming generation (bottom). Bounded three-tier history combined with simulated error-bank anti-drift training prevents identity, lighting, and background drift over 2,880 frames.",
+                "position": 1718
+            },
+            {
+                "img": "https://arxiv.org/html/2612.11071/2612.11071v1/figure13_stereo_immersive.png",
+                "caption": "Figure 12:Immersive stereoscopic video generation via our 2B stereo diffusion model.Each row shows the monocular left-eye input (left), the synthesized right-eye view (middle), and the resulting red-cyan stereo anaglyph (right) across four diverse depth and occlusion scenes, demonstrating coherent binocular parallax and clean disocclusion completion.",
+                "position": 1728
+            }
+        ]
+    },
+    {
+        "header": "7Discussion and Conclusion",
+        "images": []
+    },
+    {
+        "header": "8Contributors",
+        "images": []
+    },
+    {
+        "header": "Appendix AGuidance and task mixture diagnostics",
+        "images": []
+    },
+    {
+        "header": "Appendix BLight-VAE and inference ablations",
+        "images": []
+    },
+    {
+        "header": "Appendix CModel release and additional evaluations",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
