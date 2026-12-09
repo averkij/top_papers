@@ -47,3 +47,33 @@ This project is licensed under the MIT License. Feel free to use and modify it a
 
 ---
 Enjoy exploring the world of machine learning papers with our unique, creatively generated reviews! Stay tuned and keep learning! 💾🛠️🧠
+
+### GitHub Pages payload
+
+The review workflows still generate and commit the same files, including their
+caches and logs. The separate **Publish HFDay to GitHub Pages** workflow stages
+only tracked files, excluding the two processing caches and logs. It resizes
+JPEG covers under `assets/pdf/title_img/` and backgrounds under `img/` to at
+most 640 pixels on their longest edge when the result is smaller. It never rewrites the checkout, and all published archive
+and image paths stay the same.
+
+To validate or stage locally from a complete checkout:
+
+```sh
+python -m pip install Pillow==13.0.0
+python -m unittest discover -s tests -v
+python scripts/build_pages.py --output /tmp/hfday-pages
+```
+
+Choose a new output directory outside the checkout. Before switching the live
+site, run the workflow on a feature branch with **Run workflow** to check the
+artifact without deploying it (the workflow must already exist on the default
+branch for this trigger). Deployments are restricted to `main`.
+
+For the one-time cutover, merge the workflow, select **GitHub Actions** under
+**Settings → Pages → Build and deployment → Source**, keep the existing custom
+domain, and run **Publish HFDay to GitHub Pages** on `main`. Verify the homepage,
+an archived page and their covers on the custom domain. Subsequent successful
+scheduled and requested-review workflows trigger publication. Switching the
+source back to the previous branch/folder is the rollback; the generator's
+output is unaffected.
