@@ -1,0 +1,122 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/method.png",
+                "caption": "Figure 2:RobotDLSS framework.Input frames from any number of cameras and reference images are encoded into tokens; G-buffers, instance\nmasks and camera parameters are optional inputs (dotted boxes). Each of theNNbackbone blocks attends within each view,\nacross views, and to the references, with the attention scores modulated by camera rays and instances. The\noutput features condition FLUX.2 through token-wise AdaLN to render each view in one step, and earlier\noutputs are read back as anchor tokens for temporal stability.",
+                "position": 551
+            }
+        ]
+    },
+    {
+        "header": "3RobotDLSS Framework",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/temporal.png",
+                "caption": "Figure 3:One-step rendering head.Noiseϵ\\epsilonand the VAE latent of𝐒tv\\mathbf{S}^{v}_{t}are concatenated into\nFLUX tokens. In each block, we project the backbone featureffinto token-wise AdaLN parameters, and add\na cross-attention that reads the anchor tokenshiah_{i}^{a}. We mark extended modules inyellowand new modules inred.",
+                "position": 644
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/sim_pairs.png",
+                "caption": "Figure 4:Training-pair synthesis in simulation.Each scene is rendered with identical geometry by different\nengines: a fast rasterized render serves as the source and a Blender render as the target. Blender renders from additional cameras serve as references.",
+                "position": 981
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/augmentation.png",
+                "caption": "Figure 5:Augmentation visualization.Sim-like augmentation paints each instance with its mean color and shades it with random lights. Joint recolor augmentation recolors the target and all references while keeping the source unchanged.",
+                "position": 985
+            }
+        ]
+    },
+    {
+        "header": "4Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/compare.png",
+                "caption": "Figure 6:Qualitative comparison.Each row renders one simulated frame (first column) with every method; the last column is the real frame. Rows 1, 2, and 4 are from our Franka recordings, row 3 is a dexterous hand from HRDexDB[51], row 5 is the bimanual setup of DuoBench[37], and row 6 is the Google Robot environment of SIMPLER[48]. The last two rows have no pixel-aligned real frame and show a real image of the target domain. In row 4, our milk box differs due to a pose-tracking error.",
+                "position": 1011
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/policy_render.png",
+                "caption": "Figure 7:Sim-to-real policy learning.Existing workflows train on simulator renders (left); we train on their RobotDLSS renders (right), and deploy our policies on a real robot.",
+                "position": 1036
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/r2s_eval.png",
+                "caption": "Figure 8:Real-to-sim policy evaluation.Policies trained on real data are tested in simulation. Visual matching pastes sim robots and objects on real photos and tunes their textures by hand; we render the frame by RobotDLSS with the real photos as references.",
+                "position": 1166
+            }
+        ]
+    },
+    {
+        "header": "5Conclusion",
+        "images": []
+    },
+    {
+        "header": "LLM Usage Statement",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AMethod Details",
+        "images": []
+    },
+    {
+        "header": "Appendix BBenchmark and Metrics",
+        "images": []
+    },
+    {
+        "header": "Appendix CReal-Robot Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/regrasp_demo.png",
+                "caption": "Figure A1:Demonstration of regrasping after missed grasps.π0.5\\pi_{0.5}trained on RobotDLSS data, stack task: the gripper closes\non nothing three times (a, b), re-opens, lifts, re-aims, grasps the block (c), carries it to the tower (d) and stacks it\n(e). (f) Gripper path of the whole episode. Bottom: gripper height and state over time; letters mark the keyframes.",
+                "position": 3296
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/failure_cases_a.png",
+                "caption": "Figure A2:Real-robot failure patterns (1–3).(1) No recovery after a missed grasp (DP): the gripper closes beside\nthe block and carries the empty gripper toward the tower. (2) Failure to localize the block (policies trained on\nray-traced data). (3) Placement off the tower: the block is released over the back edge and tips off.",
+                "position": 3301
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/failure_cases_b.png",
+                "caption": "Figure A3:Real-robot failure patterns (4–5).(4) Flip: closing too low grasps the block instead of pressing it\nwith a closed gripper. (5) Rotate: the wrist turns although the grasp missed.",
+                "position": 3306
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/molmobot_data.png",
+                "caption": "Figure A4:Training data of the MolmoBot experiment.One simulated episode at two time steps (left), the references of its two appearances (middle), and the RobotDLSS renders (right). The scene and object references are generated from the first simulated frame by an image-editing model; the robot reference is a real photo (red border).",
+                "position": 3418
+            },
+            {
+                "img": "https://arxiv.org/html/2612.14021/2612.14021v1/molmobot_failures.png",
+                "caption": "Figure A5:Failure analysis of MolmoBot pick-and-place.Simulator and RobotDLSS name the training images of the two policies. (a) Outcome of the 30 runs per policy, with one primary cause per failure. (b) Successes per object. (c–e) The three decision errors of the policy trained on simulator renders (top) and the policy trained on RobotDLSS data on the same layout (bottom); in (d), the arrows mark the swinging of the held lemon between the two bowls. (f) The two failure causes shared by both policies.",
+                "position": 3421
+            }
+        ]
+    },
+    {
+        "header": "Appendix DAblations",
+        "images": []
+    },
+    {
+        "header": "Appendix ELimitations",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
