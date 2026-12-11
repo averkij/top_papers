@@ -1,0 +1,161 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3GeoFix",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/overview.png",
+                "caption": "Figure 2:Method overview.GeoFixuses a frozen geometric foundation model𝐳⁡(⋅)\\mathbf{z}(\\cdot)[22](Sec.3.4) to encode three types of inputs: (i) the sparse-view 3DGS renderRR, (ii)MMtraining view referencesIkI_{k}, and (iii) the warpWW, a reprojection of allKKtraining views into the target camera, leveraging their predicted depthsd∗d^{*}. We also enhance the warp with fivereliability maps, mapped by a learned patch embedding whose output is added to the warp’s tokens. The latents of the referencesIkI_{k}and the warpWWform the conditioning𝒞\\mathcal{C}. Our one-step refinervθv_{\\theta}maps the render latent𝐱0=𝐳⁡(R)\\mathbf{x}_{0}=\\mathbf{z}(R)to the clean target latent𝐱^1\\hat{\\mathbf{x}}_{1}. Finally, an adapted RGB decoder𝒟ψ\\mathcal{D}_{\\psi}returns the restored target viewY^\\hat{Y}. We train in three stages: (1) the refiner with a latent lossℒlat\\mathcal{L}_{\\text{lat}}(Sec.3.5), (2) the refiner with an added pixel lossℒpix\\mathcal{L}_{\\text{pix}}back-propagated through the frozen decoder, and (3) the decoder, adapted to the refiner’s latents (Sec.3.6).",
+                "position": 445
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/warp_construction.png",
+                "caption": "Figure 3:Warping training views to the target camera.\nFor every target pixel, the warpWWcollects the colors of the training views that see the same surface point. It is built in four steps, shown here for two training views (a) and one test target, visualized in the target camera.\n(b) each training view’s DA3 depth map is projected into the target, so each target pixel gets one depthcandidateper view,\n(c) empty-space test: candidates that another view sees through are removed,\n(d) the nearest remaining candidate gives the surface depthd⋆d^{\\star}and the surface point𝐗⋆\\mathbf{X}^{\\star},\n(e) visibility test: a training view is kept only if it sees𝐗⋆\\mathbf{X}^{\\star}(pink: pixels where𝐗⋆\\mathbf{X}^{\\star}is occluded from viewkk).\n(h) The colors of the views that pass are blended with per-view weightsωk\\omega_{k}(bottom row) intoWW.\n(f) The target’s ground-truth image.\n(g) The warp inside boxes 1 and 2 of (f), without each test and with both. Without the empty-space test, wrong candidates leave floating fragments (box 1). Without the visibility test, views that cannot see the floor paint the pedestal onto it (box 2).\n(i, j) Top views of the two tests. In (i),qqsees throughkk’s candidatedkd_{k}, which is removed.\nIn (j),𝐗⋆\\mathbf{X}^{\\star}is visible fromkkand occluded fromqq, whose color is discarded.",
+                "position": 830
+            }
+        ]
+    },
+    {
+        "header": "4Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/qual_best.jpg",
+                "caption": "Figure 4:Qualitative comparison.The top two rows are from our DL3DV[23]test split and the bottom two are from datasets unseen in training, nuScenes and RealEstate10K.\nWhere the render contains almost nothing (top row), Difix3D+ and SyncFix invent a distorted chair.GeoFix(8 references) rebuilds it from the warp.\nContent missing from the render but seen by training views, such as the night window in the second row, is recovered byGeoFixand painted over by the baselines.\nWhen the render is destroyed (third row), both baselines reproduce their reference views, which show the overpass from another position.GeoFix’s warp accurately maps the true scene to the target camera, where the sky is open. In the fourth row, the baselines paint the window over with wall, while our method recovers the window accurately.",
+                "position": 923
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/zs_failure_main.jpg",
+                "caption": "Figure 5:Zero-shot failure cases.Top, Mip-NeRF 360:GeoFixpaints inaccurate waffle-like texture onto the wall, where SyncFix correctly paints a smooth wall.\nBottom, Mip-NeRF 360:GeoFixbeats SyncFix in PSNR but generates inaccurate texture for the foliage.",
+                "position": 1158
+            }
+        ]
+    },
+    {
+        "header": "5Limitations and Conclusion",
+        "images": []
+    },
+    {
+        "header": "Acknowledgements",
+        "images": []
+    },
+    {
+        "header": "LLM Usage Statement",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AImplementation Details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/supp_cues.jpg",
+                "caption": "Figure S1:The chooser’s inputsfor one test view. The top row shows the render, the ground truth, the warp before hole filling and the target depthd⋆d^{\\star}. The other maps are the 23 features of the view with the largest total weight, each normalized to the range in brackets.",
+                "position": 2200
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/supp_side.jpg",
+                "caption": "Figure S2:The five reliability mapsfor the view ofFig.S1. The warp is shown at the top left.",
+                "position": 2239
+            }
+        ]
+    },
+    {
+        "header": "Appendix BEvaluation Data",
+        "images": []
+    },
+    {
+        "header": "Appendix CEvaluation Protocol, Baselines and Metrics",
+        "images": []
+    },
+    {
+        "header": "Appendix DAdditional Results on the DL3DV Test Set",
+        "images": []
+    },
+    {
+        "header": "Appendix EAdditional Experiments",
+        "images": []
+    },
+    {
+        "header": "Appendix FAdditional Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/supp_unobs.jpg",
+                "caption": "Figure S4:Where no training view sees the target.These are the three test views with the largest gain over SyncFix on unobserved pixels, among views with 25–75% observed pixels. The left column tints the unobserved pixels of the ground truth, and the other columns show the boxed region at full resolution. The labels give the PSNR on unobserved pixels.",
+                "position": 3105
+            }
+        ]
+    },
+    {
+        "header": "Appendix GZero-Shot Evaluation",
+        "images": []
+    },
+    {
+        "header": "Appendix HControl Experiments",
+        "images": []
+    },
+    {
+        "header": "Appendix IAdditional Ablations and Analyses",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/warp_figure.jpg",
+                "caption": "Figure S5:Benefit of conditioning on training-view warpson test views. The labels give PSNR (dB) / LPIPS, and reddish purple marks pixels that no training view sees.",
+                "position": 3689
+            }
+        ]
+    },
+    {
+        "header": "Appendix JFailure Analysis",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/zs_dtu_failure.jpg",
+                "caption": "Figure S6:Zero-shot failure on DTU(Sec.G.3). The labels give PSNR / LPIPS.",
+                "position": 3946
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/failures.jpg",
+                "caption": "Figure S7:Failure cases.These are the test views where SyncFix beatsGeoFixby the most PSNR, one per scene. The boxes are enlarged below each row for the boxed region, and the labels give PSNR / LPIPS.",
+                "position": 4048
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/failure_probe_2scenes.jpg",
+                "caption": "Figure S8:Does the failure go away with the right view?We add one photograph that sees the boxed region as an extra reference and warp source. It is neither a training view nor within 10 frames of the target. The labels give PSNR / LPIPS of the image and inside the box.",
+                "position": 4051
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/zs_gws_default_vs_normalized_zoom_2scenes.jpg",
+                "caption": "Figure S9:Default vs. normalized camera encoding on GenWildSplat renderswith the same weights (Sec.J.1). In the top rows, the default encoding collapses into token noise, and the normalized one removes the collapse. In the bottom rows, the default does not collapse, and the normalized one is as good or better. The labels give PSNR / LPIPS.",
+                "position": 4054
+            },
+            {
+                "img": "https://arxiv.org/html/2612.08438/2612.08438v2/fig/waffle_origin.jpg",
+                "caption": "Figure S10:Where the texture comes from.For three test views, we show the308×308308{\\times}308pixel crop with the least warp coverage. Decoding the ground truth’s latent (second column) gives no waffle texture artifact. Decoding the refined latent (third column) does, where no training view sees the scene (fourth column, white where covered).",
+                "position": 4057
+            }
+        ]
+    },
+    {
+        "header": "Appendix KData Use and Societal Impact",
+        "images": []
+    },
+    {
+        "header": "Supplementary Material References",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]

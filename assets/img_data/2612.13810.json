@@ -1,0 +1,98 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/overview-v19.png",
+                "caption": "",
+                "position": 298
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/architecture-io-v2.png",
+                "caption": "Figure 2:Functional architecture and cross-tier information flow of Apexio.Expanding Figure1into explicit module interfaces across three tiers: an on-demandCognitiontier (Router, Cognition-Sys2 with Memory and optional Human / Agent Collaboration, and Cognition-Sys1), an always-on≥15\\geq 15HzPerception–Actiontier (goal-blind Perception, goal-conditioned Action, goal-isolated Prediction, and Event Trigger), and a≥100\\geq 100HzExecutiontier (whole-body compliant control and Reflex Trigger). Arrows separate top-down delegation and commands (green), bottom-up event and reflex escalation (red), sensory/context flow (gray), and consequence prediction and verification (blue).",
+                "position": 397
+            },
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/architecture-v13.png",
+                "caption": "Figure 3:Hy-Embodied-Apexio-1.0 instantiation of the cognition tier and PerAction core.Concrete realization of Figure2detailing the token-level PerAction MoT core and its 1.0 interfaces.Top:The Trigger Router forwards direct instructions to Cognition-Sys1 or packages Event Context for Cognition-Sys2 (with Memory) to delegate a language Subgoal, which Cognition-Sys1 grounds over three current camera views into cached goal tokensGtG_{t}.Bottom:The always-on PerAction core unifies a goal-blind Perception Expert over observation tokensOtO_{t}(frozen DINOv3 ViT featuresvtv_{t}and projected proprioceptionsts_{t}), a goal-conditioned Action Expert that denoisesAtτA_{t}^{\\tau}into action chunksa^t:t+H\\hat{a}_{t:t+H}via intent queriesQQ(supervised only during training by a Query Decoder) while estimating progressρ^t\\hat{\\rho}_{t}, and a goal-isolated Prediction Expert that takes clean action tokensAtA_{t}and denoisesOt+HτO_{t+H}^{\\tau}into predicted consequencesO^t+H\\hat{O}_{t+H}. Deviations from realized observationsOt+HO_{t+H}or high progress escalate via the Trigger Router; the snowflake icon denotes the frozen visual encoder.",
+                "position": 431
+            }
+        ]
+    },
+    {
+        "header": "4Data and Training",
+        "images": []
+    },
+    {
+        "header": "5Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/prediction-mechanism.png",
+                "caption": "Figure 6:Inside the goal-isolated Prediction Expert on real tea-room trials.(a)Qualitative 1-step (H=15H=15,1.01.0s) visual feature predictions across four regimes: normal manipulation (right wrist,6×86\\times 8patches), normal navigation (head camera,12×1612\\times 16patches), stationary standby (a=0a=0) upon human entry, and an execution anomaly during return navigation (bystander leaning near the right arm, triggering a safetyholdatstate_err=16.9=16.9). Each row fits one shared 3-D principal component analysis (PCA) basis across(vt,v^t+H,vt+H)(v_{t},\\hat{v}_{t+H},v_{t+H})and overlays per-patch cosine error (1−cos1-\\cos) onRGBt+H\\mathrm{RGB}_{t+H}under a shared color scale for the static copy baseline and the Prediction Expert; corner badges report feature MSE and top-10% patch cosine error (vis_err).(b)Action counterfactuals on the same observationoto_{t}(Row 2) under the executed actionareala_{\\mathrm{real}}, a stationary hold actiona=0a=0, and the SE(3)-reversed actionareva_{\\mathrm{rev}}, alongside the goal-isolation zero-leakage check (maximum output difference of0.00.0across extremeGtG_{t}perturbations).(c)Quantitative counterfactual causality across 533 real-robot execution windows (all-camera visual cosine distance and actuated kinematic state MSE on a log scale; dashed lines mark the static copy baseline).",
+                "position": 1056
+            },
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/tearoom-subtasks.png",
+                "caption": "Figure 8:Real-robot subtasks on AgiBot G2.Each column shows the head-camera view of a successful Hy-Embodied-Apexio-1.0 trial with its language instruction, with arrows sketching the commanded motion and dashed outlines marking target placements and the stain, above the success rates (%,↑\\uparrow) over 40 trials per skill (20 daytime + 20 nighttime) under identical initial pose perturbations (single-skill instructions routed directly to Cognition-Sys1). The right column gives category averages, together with wrist-camera views duringWipe stainand recorded base trajectories of the same navigation trials (numbered as in the column headings).",
+                "position": 1413
+            }
+        ]
+    },
+    {
+        "header": "6Conclusion",
+        "images": []
+    },
+    {
+        "header": "7Authors",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AImplementation Details and Training Recipes",
+        "images": []
+    },
+    {
+        "header": "Appendix BPrediction Expert Diagnostics",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/prediction-steps-tradeoff.png",
+                "caption": "Figure 11:Flow-denoising step trade-off between 1-step MMSE scoring and multi-step visual sharpness.(a)Head-camera (12×1612\\times 16patches) latent predictions decoded offline via a frozen RAEv2 (dinov3l-k7) decoder across 1, 4, and 10 flow steps for Stage 1 zero-shot manipulation (wipe_stains,15.115.1cm sweep) and matched Stage 2 navigation (navigate_to_sink, same window as Figure6a Row 2); corner badges report head feature MSE (M) and mean patchL2L_{2}feature norm (∥v∥\\lVert v\\rVert).(b)Mean head feature MSE (top) and patch feature norm∥v∥2\\lVert v\\rVert_{2}against the ground-truth norm (31.531.5, dotted line; bottom) aggregated over the 6 curated manipulation and 5 curated navigation windows across 1, 4, and 10 steps.",
+                "position": 3106
+            },
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/prediction-raev2-zeroshot.png",
+                "caption": "Figure 12:Offline frozen-RAEv2 pixel decoding of Stage 1 zero-shot and matched Stage 2 predictions on unseen tea-room scenes (H=15H=15,1.01.0s).Five representative head-camera windows compare inputRGBt\\mathrm{RGB}_{t}, realizedRGBt+H\\mathrm{RGB}_{t+H}, ground-truth decoded upper boundRAEv2⁡(vt+H)\\mathrm{RAEv2}(v_{t+H}), Stage 1 zero-shot predictions (1-step MMSE and 10-step flow), and matched Stage 2 predictions (10-step flow). Corner badges report head feature MSE (M, with ratio to static copy), top-10% patch cosine error (v), and upper-bound SSIM/LPIPS vs. rawRGBt+H\\mathrm{RGB}_{t+H}. Cyan dashed boxes mark identical active arm/object motion regions of interest (ROIs) across columns in Rows 1–3. Stage 1 transfers zero-shot bimanual arm kinematics onto the unseen AgiBot G2 robot and tea-room scene (Rows 1–2), whereas Stage 2 sharpens scene-specific object contact (Row 3), activates mobile-base ego-motion via slot[77,80)(Row 4), and stabilizes multi-step rollout on out-of-distribution standby views (Row 5).",
+                "position": 3274
+            },
+            {
+                "img": "https://arxiv.org/html/2612.13810/2612.13810v1/prediction-raev2-counterfactual.png",
+                "caption": "Figure 13:Same-frame pixel-space action counterfactuals under Common Random Numbers (10-step flow + frozen RAEv2).(a)Zero-shot Stage 1 manipulation anchor (wipe_stains, unseen scene and robot): varying only the committed right-arm EEF chunk sweeps the decoded arm alongareala_{\\mathrm{real}}, holds it static ata=0a=0, retracts it under SE(3)-reversedareva_{\\mathrm{rev}}, or swings it across the workspace under synthetic±18\\pm 18cm lateral actions (purple badges), while keeping the marble wall and sink static (localized viridis shift map,RMSE=0.345\\mathrm{RMSE}=0.345).(b)Matched Stage 2 navigation anchor (same frame as Figure6a Row 2): activating the mobile-base velocity slot rotates the entire tea-room counter smoothly underareala_{\\mathrm{real}}and synthetic±0.35\\pm 0.35rad/s yaw commands (RMSE=0.805\\mathrm{RMSE}=0.805), whereas Stage 1 with masked base slot[77,80)yields an exact0.0000.000counterfactual shift. Vertical cyan dashed lines mark the stationary (a=0a=0) reference position of the right arm in (a) and the sink edge in (b) across all counterfactual columns. Bottom rows overlay per-patch cosine error (1−cos1-\\cosvs.vt+Hv_{t+H}) onRGBt+H\\mathrm{RGB}_{t+H}under a shared color scale alongsideL2L_{2}feature shift relative toa=0a=0(Δ​h\\Delta h).",
+                "position": 3298
+            }
+        ]
+    },
+    {
+        "header": "Appendix CTop-Down Grounding and Cross-Tier Interface Diagnostics",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
