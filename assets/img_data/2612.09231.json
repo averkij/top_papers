@@ -1,0 +1,265 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/omnidimm_paper_pull_fig_compressed.png",
+                "caption": "",
+                "position": 278
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/inspiration_recompressed.png",
+                "caption": "Figure 2:Text, images, depth maps, and surface normals are views of a shared 3D physical reality. Most existing FMs have been trained on data representing these (comparatively lossy) 1D and 2/2.5D projections of reality.OmniDiMMcan, in addition, model 3D data that give rise to these projections.",
+                "position": 290
+            }
+        ]
+    },
+    {
+        "header": "2Related Works",
+        "images": []
+    },
+    {
+        "header": "3Data, Modalities & Tokenization",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/tokenizers_3d_compressed.png",
+                "caption": "Figure 3:3D Modality Tokenization:We develop new tokenizers for 3D modalities with challenging to tokenize data formats. We cast these modalities into a space that is compatible with well-studied spatial VQ-VAE tokenizer architectures.A)We castNeRFweights and part features astriplanes, which are split into multi-channel 2D data that are each tokenized with a 2D ViT tokenizer.B)We castUDFs, voxels,3DGSandNeRFgrids as dense 3D grids, which are tokenized with a 3D-CNN. Many modalities required tokenizer-specific training changes, such as rendering losses forNeRFsand3DGSand occupancy losses forSLATs; details are inAppendixC.",
+                "position": 365
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/renders_2d_recompressed.png",
+                "caption": "Figure 4:Multi-view 2D modalitiesare rendered from the grounding mesh modality and further tokenized per view with pretrained modality-specific tokenizers. Plücker rays are extracted from the camera coordinates for use as positional embeddings in training (seeFig.5).",
+                "position": 375
+            }
+        ]
+    },
+    {
+        "header": "4Modeling",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/3dmm_model_fig_recompressed.png",
+                "caption": "Figure 5:TheOmniDiMMModel:Left:We augment the tokenized modalities with a positional embedding corresponding to their structure. We use 2D sin-cos embeddings for 3D modalities cast as dense 2D, 3D sin-cos embeddings for 3D modalities cast as dense 3D, and encoded Plücker rays for multi-view 2D modalities.Right:OmniDiMMis a Transformer that we train on the masked modeling objective introduced in 4M[76]. A small subset of the tokens from all modalities is sampled as the context the transformer uses to predict a different random subset of tokens from all modalities.",
+                "position": 401
+            }
+        ]
+    },
+    {
+        "header": "5Multimodal Generative Capabilities",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/any_to_any_grid_rover_recompressed.png",
+                "caption": "Figure 6:Any-to-any generation:OmniDiMMcan generateanymodality ofanydimensionality fromany othermodality ofanydimensionality, 1D, multi-view 2D or 3D, with a high degree of cross-modal consistency. This enables alln2n^{2}input-to-output tasks of thennmodalities to be performed with a single model. See an interactive, detailed version of this figure on ourproject page.",
+                "position": 649
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/additional_capabilities_omnidimm_recompressed.png",
+                "caption": "Figure 7:Capabilities enabled by any-to-any modeling.OmniDiMMis natively capable of completing a diverse array of tasks due to the any-to-any training approach.Top:NVScan be performed with any 2D modality, and any of these chains of novel views can be used to predict 3D modalities.Middle:Our model can up-sample low-information 2D (masks) and 3D (voxels) inputs steered by text, enabled by the caption modality of our model.Bottom left:Our model can render any 2D modality from 3D models without requiring explicit rendering equations.Bottom right:Our model can texture 3D models by predicting textured modalities jointly conditioned on an untextured 3D modality and a texture to be applied. See interactive versions of these figures on ourproject page.",
+                "position": 663
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/mm_ret_omnidimm_recompressed.png",
+                "caption": "Figure 8:Retrieval withOmniDiMMacross any modality of any dimensionality by predicting and matching global embeddings.Left:Global DINOv2 embeddings are strongly correlated with camera pose, enabling view-aligned retrieval.Middle:Retrieval can be done using any modality due to our model’s any-to-any prediction capabilities. The strong view correlation of global DINOv2 embeddings still holds across modalities.Right:Retrieval with ULIP embeddings correlates with the geometric structure of objects and so can be used to perform view-independent retrieval.",
+                "position": 666
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/baseline_comp_astra_recompressed.png",
+                "caption": "Figure 9:Qualitative comparison of 3D generation.Our model outperforms prior single-view 3D generation methods, especially under ambiguous, self-occluded inputs, while preserving geometric coherence across target views. We compare against Trellis[118]and SAM3D[14], and GPT-6 Astra (Ultra)[79]which support arbitrary relative-pose generation. GPT-6 Astra fails to generate geometrically accurate 3D from challenging and ambiguous views. See the supplementary for additional qualitative results, and ourproject pagefor an interactive version of this figure.",
+                "position": 669
+            }
+        ]
+    },
+    {
+        "header": "6Transfer Learning",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/html/grasp_main.png",
+                "caption": "Figure 10:Grasp prediction.Left:OmniDiMMshows strong transfer performance on MultiDex[62], including grasp success rates (Suc.6 and Suc.1), maximum penetration, and diversity.\nA grasp is successful if perturbations displace the object by≤\\leq2 cm in at least one axis-aligned direction (Suc.1) or in all six directions (Suc.6).Right:sample grasp predictions. We compute these metrics by simulating the predicted grasps in IsaacGym[73].",
+                "position": 843
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/html/nocs_qual.png",
+                "caption": "Figure 11:NOCS Estimation.Comparison of transfer performance on NOCS-Real275(top)and qualitative examples(bottom).",
+                "position": 914
+            }
+        ]
+    },
+    {
+        "header": "7Limitations and Discussion",
+        "images": []
+    },
+    {
+        "header": "Acknowledgements",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix",
+        "images": []
+    },
+    {
+        "header": "Appendix AAdditional experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/omnidimm_real_world_recompressed.png",
+                "caption": "Figure 12:Qualitative examples of image-to-3D generation byOmniDiMMon real-world samples.OmniDiMMcan take a single RGB image as input and lift it into any of the 9 3D modalities our model was trained with. Even though our model was only trained on Objaverse-XL data, it can generalise well to real world data with properties not observed in the training data, such as more varied lighting.",
+                "position": 2669
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/baseline_nvs_quals_recompressed.png",
+                "caption": "Figure 13:Qualitative comparison of novel-view synthesis.Our model outperforms previous approaches in both novel view synthesis and 3D generation from a single view. In particular, our model greatly outperforms other methods when given challenging views that include a high degree of ambiguity and self-occlusions, maintaining geometric coherence across generated target views. We compare with Zero123[65]and Ouroboros[115]as they allow for generation at arbitrary relative poses.",
+                "position": 2676
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/3dgen_comp_extra_compressed.png",
+                "caption": "Figure 14:Additional qualitative comparisons of 3D generation.OmniDiMMaccurately reconstructs the geometry of the bathtub, including the taps, while the baselines hallucinate objects and produce less accurate generations.",
+                "position": 2685
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/chaining_viz_paper_compressed.png",
+                "caption": "Figure 15:Qualitative ablation of chaining during prediction.For 3D generation, we find that leveraging the any-to-any prediction capabilities ofOmniDiMMby first generating six diverse novel views of the object and then using them to produce the final 3DGS output significantly outperforms direct 3D generation from a single image. The outputs obtained via chaining contain sharper, finer details and produce more accurate geometries than direct predictions.",
+                "position": 2688
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/any_to_any_grid_tree_recompressed.png",
+                "caption": "Figure 16:Additional any-to-any generation.OmniDiMMgenerates all modalities from a single RGB input of a potted plant.",
+                "position": 2705
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/any_to_any_grid_crystal_recompressed.png",
+                "caption": "Figure 17:Additional any-to-any generation.OmniDiMMgenerates all modalities from a single RGB input of a crystal.",
+                "position": 2710
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/any_to_any_grid_telephone_recompressed.png",
+                "caption": "Figure 18:Additional any-to-any generation.OmniDiMMgenerates all modalities from a single RGB input of a telephone.",
+                "position": 2715
+            }
+        ]
+    },
+    {
+        "header": "Appendix BPseudolabeling Pipeline and Modality Selection",
+        "images": []
+    },
+    {
+        "header": "Appendix CTokenizer Training Details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/tokenization_quals_recompressed.png",
+                "caption": "Figure 19:Qualitative results of our novel tokenizers.We train a set of tokenizers for 3D modalities that have not previously been tokenized. Our tokenizers reconstruct full 3D models from a small number of discrete tokens, successfully recovering geometry, texture, and semantics.",
+                "position": 2931
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/gt.png",
+                "caption": "(a)Ground truth",
+                "position": 2953
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/gt.png",
+                "caption": "(a)Ground truth",
+                "position": 2956
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/4m.png",
+                "caption": "(b)4M[76]",
+                "position": 2959
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/4m_ft.png",
+                "caption": "(c)FT 4M[76]",
+                "position": 2962
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/4m_ft_weight.png",
+                "caption": "(d)FT 4M[76]fg/bg",
+                "position": 2965
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/cosmos.png",
+                "caption": "(e)COSMOS[1]",
+                "position": 2968
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/logdisparity.png",
+                "caption": "(f)COSMOS[1]log-disparity",
+                "position": 2971
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/loglogdisparitydynamic.png",
+                "caption": "(g)COSMOS[1]log-log-disparity scaled",
+                "position": 2974
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/depth_comparison/loglogdisparity.png",
+                "caption": "(h)COSMOS[1]log-log-disparity (ours)",
+                "position": 2977
+            }
+        ]
+    },
+    {
+        "header": "Appendix DModel Architecture",
+        "images": []
+    },
+    {
+        "header": "Appendix EData Sampling",
+        "images": []
+    },
+    {
+        "header": "Appendix FTraining Method",
+        "images": []
+    },
+    {
+        "header": "Appendix GTransfer Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/nocs/arkit_pred.jpeg",
+                "caption": "Figure 21:Additional qualitative NOCS transfer examples.Predicted masks and NOCS overlaid on the original image. The two left images are from ARKITScenes[9]while the two right images are from NOCS-Real275[107].",
+                "position": 3538
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/nocs/arkit_pred.jpeg",
+                "caption": "",
+                "position": 3541
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/nocs/arkit_pred_2.jpeg",
+                "caption": "",
+                "position": 3543
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/nocs/nocs_real275_scene_5_0287_color_pred_nocs_compressed.jpg",
+                "caption": "",
+                "position": 3545
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/nocs/nocs_real275_scene_6_0416_color.png_pred_nocs_compressed.jpg",
+                "caption": "",
+                "position": 3547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.09231/2612.09231v1/figures/html/grasp_supp.png",
+                "caption": "Figure 22:Additional sample grasps.Predictions byOmniDiMMon objects from MultiDex[62].",
+                "position": 3640
+            }
+        ]
+    },
+    {
+        "header": "Appendix HComputational Resources",
+        "images": []
+    },
+    {
+        "header": "Appendix IBroader Impact",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
