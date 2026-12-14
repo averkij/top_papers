@@ -1,0 +1,159 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related work",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/pipeline_11_17.png",
+                "caption": "Figure 2:Overview of the agentic metric scale estimation pipeline.Given an input image or video, we first estimate relative depth and camera intrinsics.\nA VLM agent then identifies candidate accidental rulers (Sec.4.1) and verifies their 2D endpoints, unprojecting them to measure relative 3D sizesyiy_{i}(Sec.4.2).\nAnother VLM agent retrieves the corresponding real-world sizexix_{i}distributions from the Internet (Sec.4.3).\nFinally, we combine the relative sizes and their metric size distributions to obtain a maximum a posteriori scales∗s^{*}(Sec.4.4), which we use for converting estimated relative geometry into metric scale.",
+                "position": 481
+            }
+        ]
+    },
+    {
+        "header": "3Accidental rulers",
+        "images": []
+    },
+    {
+        "header": "4Scale estimation pipeline",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/dimension_labeling_11_16.png",
+                "caption": "Figure 3:Labeling dimension endpoints.Directly asking a VLM to predict the 2D coordinates corresponding to the endpoints of an object often fails (middle).\nWe instead sample numbered candidate points from the SAM 3 contour (seeSec.4.2) and ask the VLM to select two endpoints (right).\nIn this example, the selected points are 1 and 3, which match the desk’s length.",
+                "position": 636
+            }
+        ]
+    },
+    {
+        "header": "5Amortized metric depth estimation",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/amortized_model_11_17.png",
+                "caption": "Figure 4:Overview of MAGE.Given an input image, a pretrained depth model[42]provides relative 3D points, while a separate scale branch predicts a metric scaless.\nWe train only the scale backbone usingRulerDepth-100K, keeping the relative depth model frozen.\nDuring training, we supervise the predicted scale using scale labels from our agentic pipeline.\nThis allows the model to learn metric scale from our labels while entirely preserving the base model’s relative geometry.\nDuring inference, we multiply the relative points by the predicted scale to obtain metric points.",
+                "position": 1364
+            }
+        ]
+    },
+    {
+        "header": "6Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/amortized_qualitative_11_17.png",
+                "caption": "Figure 5:Qualitative comparison of metric geometry.We compare metric reconstructions from MAGE and three baselines on indoor and outdoor evaluation images.\nWe mark a measured object on each point cloud and report its estimated and ground truth length in meters.\nSigned relative errors are shown as percentages in parentheses.\nAcross these examples, MAGE predicts metric distances closest to the ground truth, while baseline methods under- or overestimate the underlying scene scale.",
+                "position": 1422
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/acceptance_threshold_11_17.png",
+                "caption": "Figure 6:Tradeoff between dataset size and quality.We pick theMMretained images with lowest posterior variance of scale and use them to train MAGE.\nThe quality of the data decreases as its size grows, but the model’s generalization capabilities improve. We find that the optimal size in our experiments is around 100K examples.",
+                "position": 1466
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/agent_accuracy_coverage_11_17.png",
+                "caption": "Figure 7:Higher variance samples reduce mean accuracy.Varying the posterior scale variance threshold controls the tradeoff between the fraction of cases being accepted and metric accuracy (here averaged across the seven benchmarks).\nAs the variance threshold is relaxed to include samples with higher variance, the mean accuracy decreases.\nDashed curves show the best baselines (MoGe-2, UniK3D) evaluated on identical accepted subsets.",
+                "position": 1508
+            }
+        ]
+    },
+    {
+        "header": "7Conclusion",
+        "images": []
+    },
+    {
+        "header": "Acknowledgments",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix AAdditional details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/ruler_criteria_11_23.png",
+                "caption": "Figure S1:Identifying candidate accidental rulers.An object dimension used as an accidental ruler must be fully visible in the image and have a retrievable metric size distribution, so that its relative size can be measured from the relative depth map and used to connect to metric scale.\nIn Example 1, the cabinet door height and width are visible, but the wide range of possible sizes makes its size distribution uninformative.\nIn Example 2, the car has a known size, but all of its dimensions are cut off or occluded.\nIn Example 3, the person’s height is fully visible, and population statistics provide a reliable size distribution, satisfying both requirements.",
+                "position": 3674
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/dataset_examples_11_23.png",
+                "caption": "Figure S2:Examples from RulerDepth-100K, one or more from each of the five sources.\nLines mark some of the accidental rulers that support the label.\nBlue pills give the object names, and the other pills give the length of each ruler in the metric label.\nBelow each frame, the metric depth label is shown on the segmented objects, with colors encoding log depth from red (near) to blue (far).",
+                "position": 3921
+            }
+        ]
+    },
+    {
+        "header": "Appendix BAdditional results and ablations",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/qualitative_depth_11_24.png",
+                "caption": "Figure S3:Additional metric depth results.We show selected images accepted by the agent from KITTI, DIODE, ETH3D, iBims-1, and HAMMER, cropped to a common aspect ratio.\nEach point cloud lifts its depth map with the ground truth intrinsics.\nThe pills give object dimensions in meters, measured in the depth of each column.\nThe pill at the bottom right gives the AbsRel on the full image, and green marks the lowest value in each row.",
+                "position": 4548
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/agent_labeling_examples_11_23.png",
+                "caption": "Figure S4:Examples of agent labeling.Each card shows an evaluation image accepted by the agent, with some of the accidental rulers that support its final scale.\nPills on the image give the dimension of each ruler and its metric length implied by the final scale, and the rows below give the size retrieved for the same object and dimension and its source.\nThe pills at the top compare the AbsRel of the agent with that of MoGe-3 on the image.",
+                "position": 4564
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/agent_trace_11_23.png",
+                "caption": "Figure S5:Agent trajectorieson five images, following the recorded outputs of the agent.\nEach box is one output of the agent, and between the boxes we show the check that follows it, with its recorded reason shortened and the next move of the agent.\nBlue masks mark candidates that the VLM keeps, and red masks mark candidates that it rejects.\nIn each case, endpoint verification rejects the first endpoint pair, and the agent reselects until a pair passes.\nThe agent then identifies the exact model or a standard size, and estimates the scales∗s^{*}from all measurements, with RANSAC removing outliers when there are enough measurements.",
+                "position": 4584
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/failure_case_img.png",
+                "caption": "Figure S6:Failure case of the agent.The agent accepts this KITTI image and uses three traffic signs as accidental rulers, marked by the boxes.\nEach inset shows the height ruler of one sign, the height that the agent retrieves, and the ground truth height, measured in the depth after aligning its scale to the ground truth.\nThe agent retrieves the smallest standard size of each sign, but the signs in this image are larger.",
+                "position": 4600
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/amortized_scaling_11_15.png",
+                "caption": "Figure S7:Dataset size scaling behavior.We train MAGE on increasing amounts of data from RulerDepth-100K.\nWe report average metrics across seven datasets (dashed line shows MoGe-3).\nOur model improves with more training data, suggesting that further increasing dataset size beyond 100K can improve its accuracy.",
+                "position": 4737
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/object_insertion_11_23.png",
+                "caption": "Figure S8:Object insertion.Each object image is a rendering of a 3D model, and MAGE reconstructs the object from this image.\nWe scale the model to the size that MAGE estimates and insert it into a scene.\nThe object stands on the fitted floor plane, and the scene geometry receives its shadow.",
+                "position": 4841
+            }
+        ]
+    },
+    {
+        "header": "Appendix CApplications",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/object_composition_11_23.png",
+                "caption": "Figure S9:Composing 3D objects in one scene.Each object image is a rendering of a 3D model, and MAGE reconstructs each object from its own image.\nWe scale every model to the size that MAGE estimates and place all of them in one scene.\nLarge objects stand on the fitted floor plane, small objects stand on the furniture or countertop, and the scene geometry receives their shadows.\nThe colored pills give the height (purple) or length (pink) estimated by MAGE.",
+                "position": 4899
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/scene_composition_img.png",
+                "caption": "Figure S10:Composing different scenes.Each row places five objects from five other images into one target scene.\nThe outlines mark the SAM 3 mask of each object in its source image, and the numbers match the objects in the composed scene.\nWe do not rescale any object.\nEach object keeps its height above the fitted floor plane of its own image, stands on the fitted floor plane of the target scene, and is rotated about the vertical axis so that its observed side faces the camera.\nThe pills give the height of each object, measured in its own metric points.",
+                "position": 4906
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/view_consistency_11_23.png",
+                "caption": "Figure S11:Consistency across views.Each row shows four frames of one Internet video, in which the camera moves around a parked car.\nMAGE predicts the metric points of each frame independently, so no scale or camera is shared between frames.\nBelow the frames, we show the points of the car from each frame, standing upright on the ground plane fitted in that frame.\nAll points in a row share one metric scale.\nThe pills give the height of the car above the ground plane, and the dashed line marks their mean.\nThe time in each frame is measured from the first frame of the row.",
+                "position": 4914
+            },
+            {
+                "img": "https://arxiv.org/html/2612.17342/2612.17342v1/illusions_11_23.png",
+                "caption": "Figure S12:Ambiguous sizes.Each row shows an evaluation image with few size cues.\nWe place one ruler on each input by hand and label it with its ground truth length.\nEach point cloud lifts the depth with the ground truth intrinsics, and all clouds in a row share one camera.\nThe pills give the length of the ruler in each depth, and the pill at the bottom right gives the AbsRel on the full image.\nMoGe-3 shrinks the lecture hall and enlarges the nearly blank table and wall, while MAGE recovers their metric scale.",
+                "position": 4923
+            }
+        ]
+    },
+    {
+        "header": "Appendix DDiscussion",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
