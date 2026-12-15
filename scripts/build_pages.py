@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 
 EXCLUDED = {
     ("assets", "json"), ("assets", "img_data"), ("logs",), ("log.txt",),
-    (".github",), ("scripts", "build_pages.py"), ("tests",),
+    (".github",), ("scripts", "build_pages.py"), ("scripts", "check_schedule.py"), ("tests",),
 }
 COVER_DIRS = {("img",), ("assets", "pdf", "title_img")}
 MAX_COVER_EDGE = 640

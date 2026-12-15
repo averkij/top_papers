@@ -1,0 +1,32 @@
+name: Check HFDay schedule
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub can delay or drop individual ticks. Check again every 20 minutes.
+    - cron: "17,37,57 * * * *"
+
+permissions:
+  contents: read
+  actions: write  # Dispatch the existing generator, which triggers Pages on success.
+
+concurrency:
+  group: hfday-schedule
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: /scripts/check_schedule.py
+          sparse-checkout-cone-mode: false
+      - name: Start missing review
+        run: python3 scripts/check_schedule.py
+        env:
+          GH_TOKEN: ${{ github.token }}

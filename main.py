@@ -1,6 +1,7 @@
 # %%
 import json
 import os
+import shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -23,7 +24,8 @@ log("Get feed.")
 # modified version of https://github.com/capjamesg/hugging-face-papers-rss/blob/main/app.py
 BASE_URL = "https://huggingface.co/papers"
 
-page = requests.get(BASE_URL)
+page = requests.get(BASE_URL, timeout=60)
+page.raise_for_status()
 soup = BeautifulSoup(page.content, "html.parser")
 articles = soup.find_all("article")
 papers = []
@@ -74,9 +76,8 @@ for article in tqdm(articles):
         }
     )
 
-if len(papers) == 0:
-    log("No papers found. Exiting.")
-    exit()
+if not papers:
+    raise SystemExit("No Hugging Face papers found. Keeping the last review.")
 
 log("Obtaining deleted papers (sometimes HF Daily Papers move some articles from today to past days).")
 today_paper_ids = [x["id"] for x in papers]
@@ -395,18 +396,9 @@ feed["categories"] = helper.counted_cats(feed["papers"])
 # except Exception as e:
 #     log(f"Failed to get Chinese text: {e}")
 
-log("Renaming data file.")
-helper.try_rename_file(
-    con.DATA_FILE, con.DATA_DIR, helper.add_date_to_name(name=".json", date=feed_date)
-)
-
 log("Saving new data file.")
-json.dump(
-    feed,
-    open(con.DATA_FILE, "w", encoding="utf-8"),
-    ensure_ascii=False,
-    indent=4,
-)
+with open(con.DATA_FILE, "w", encoding="utf-8") as f:
+    json.dump(feed, f, ensure_ascii=False, indent=4)
 
 # %%
 # debug
@@ -418,11 +410,6 @@ json.dump(
 
 log("Generating page.")
 html_index = helper.make_html(feed, bg_images=False)
-
-log("Renaming previous page.")
-helper.try_rename_file(
-    con.PAGE_FILE, con.DATA_DIR, helper.add_date_to_name(name=".html", date=feed_date)
-)
 
 # log("[Experimental] Generating Chinese page for reading.")
 # html_zh = helper.make_html_zh(feed)
@@ -438,6 +425,11 @@ helper.try_rename_file(
 log("Writing result.")
 with open(con.PAGE_FILE, "w", encoding="utf-8") as f:
     f.write(html_index)
+
+# Publish the same issue at its permanent link, even on the first run of the day.
+archive = Path(con.DATA_DIR) / feed_date.strftime("%Y-%m-%d")
+shutil.copyfile(con.DATA_FILE, archive.with_suffix(".json"))
+shutil.copyfile(con.PAGE_FILE, archive.with_suffix(".html"))
 
 log("Renaming log file.")
 helper.try_rename_file(

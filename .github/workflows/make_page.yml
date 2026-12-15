@@ -1,13 +1,12 @@
 name: Issue Doomgrad Paper Review
 
 on:
+  # Direct manual runs always rebuild. schedule.yml dispatches only when due.
   workflow_dispatch:
-  schedule:
-    # Keep scheduled runs away from the top of the hour, when GitHub is busiest.
-    # Weekdays: every 6 hours at 01:37, 07:37, 13:37, and 19:37 UTC.
-    - cron: "37 1,7,13,19 * * 1-5"
-    # Weekends: every 12 hours at 07:37 and 19:37 UTC.
-    - cron: "37 7,19 * * 0,6"
+
+concurrency:
+  group: hfday-generator
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -15,10 +14,13 @@ permissions:
 jobs:
   run-python-script:
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
 
     steps:
     - name: Checkout repository content
-      uses: actions/checkout@v2
+      uses: actions/checkout@v6
+      with:
+        ref: ${{ github.ref }}
 
     - name: Set up Python 3.9
       uses: actions/setup-python@v7
@@ -37,7 +39,7 @@ jobs:
         MISTRAL_KEY: ${{ secrets.MISTRAL_KEY }}
         FAL_KEY: ${{ secrets.FAL_KEY }}
 
-    - name: Test commit
+    - name: Commit generated review
       run: |
         git config --global user.name "GitHub Actions"
         git config --global user.email "actions@github.com"
@@ -45,7 +47,7 @@ jobs:
         git commit -m "Auto. Make Doomgrad HF Review on $(date +"%d %B")"
 
     - name: Pull latest changes from remote
-      run: git pull origin main
+      run: git pull --rebase origin main
 
     - name: Push changes back to GitHub
       run: git push

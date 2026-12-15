@@ -12,7 +12,7 @@ Welcome to the reviews repository for HF Daily Papers! This project gathers insi
 
 - 📚 Classification by topics
 - 📅 Sorting by publication date and HF addition date
-- 🔄 Syncing every 2 hours
+- 🔄 Reviews every 6 hours on weekdays and every 12 hours on weekends
 - 💻 Hosted on GitHub
 - 🌏 English, Russian, and Chinese
 - 📈 Top by week/month (in progress)
@@ -25,21 +25,9 @@ The daily reviews and topic classification use `anthropic/claude-haiku-5.5`; use
 
 Run the manual **Check OpenRouter integration** workflow to verify all four chat models, structured output, and embeddings with small live requests. Locally, run `python -m scripts.check_openrouter` with `OPENROUTER_API_KEY` set.
 
-The project is deployed automatically using GitHub Actions with the following workflow:
+**Check HFDay schedule** targets 01:37, 07:37, 13:37 and 19:37 UTC Monday through Friday, and 07:37 and 19:37 UTC on weekends. GitHub [can delay or drop scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so a lightweight check runs every 20 minutes. It compares the latest due time today with `time_utc` in `hf_papers.json` on `main`. If the feed is behind and no review is queued or running, it dispatches **Issue Doomgrad Paper Review** once. Failed generation leaves the feed timestamp unchanged so a later check can retry.
 
-- **Workflow Name**: Issue Doomgrad Paper Review
-- **Trigger**: The workflow runs every 2 hours (`cron: "0 */2 * * *"`) and can also be triggered manually.
-- **Jobs**:
-  - **Checkout Repository Content**: The repository content is checked out using `actions/checkout@v2`.
-  - **Set Up Python**: Python 3.9 is set up using `actions/setup-python@v2`.
-  - **Install Dependencies**: Required dependencies are installed using `pip install -r requirements.txt`.
-  - **Run Python Script**: The `main.py` script is executed to generate the reviews.
-  - **Commit Changes**: The changes are committed with a timestamped message.
-  - **Push Changes**: The changes are pushed back to the GitHub repository.
-
-This automation ensures that the reviews are always up-to-date and available for the audience without manual intervention.
-
-The generated HTML page is deployed at [HFday.ru](https://hfday.ru), allowing users to browse the reviews easily.
+The generator runs `main.py` and pushes the review to `main`. **Publish HFDay to GitHub Pages** deploys [HFday.ru](https://hfday.ru) after a successful run. To force a fresh issue, run the generator manually. To retry only deployment, run the Pages workflow.
 
 ## License
 
