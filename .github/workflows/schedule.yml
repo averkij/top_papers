@@ -3,12 +3,12 @@ name: Check HFDay schedule
 on:
   workflow_dispatch:
   schedule:
-    # GitHub can delay or drop individual ticks. Check again every 20 minutes.
+    # Restart checks if the environment timer or a dispatch is interrupted.
     - cron: "17,37,57 * * * *"
 
 permissions:
   contents: read
-  actions: write  # Dispatch the existing generator, which triggers Pages on success.
+  actions: write
 
 concurrency:
   group: hfday-schedule
@@ -30,3 +30,25 @@ jobs:
         run: python3 scripts/check_schedule.py
         env:
           GH_TOKEN: ${{ github.token }}
+
+  next-check:
+    needs: check
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: hfday-schedule-delay
+      deployment: false
+    steps:
+      - name: Schedule the next check after the environment wait timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A deleted environment is recreated without its timer. Stop a fast loop.
+          created=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          if (( $(date +%s) - $(date -d "$created" +%s) < 1200 )); then
+            echo "::error::Set the hfday-schedule-delay environment wait timer to 20 minutes."
+            exit 1
+          fi
+          gh workflow run schedule.yml --ref main

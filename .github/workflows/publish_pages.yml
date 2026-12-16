@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
   workflow_run:
-    workflows: ["Issue Doomgrad Paper Review", "Make reviews requested by users"]
+    workflows: ["Make reviews requested by users"]
     branches: [main]
     types: [completed]
 
@@ -22,8 +23,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      # Generator workflows push with GITHUB_TOKEN. Their push does not
-      # start another workflow; workflow_run picks up the resulting main.
+      # The generator's new commit is on main, ahead of the event SHA.
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}

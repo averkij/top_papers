@@ -32,10 +32,33 @@ class ScheduleTest(unittest.TestCase):
 
     @patch("scripts.check_schedule.subprocess.run")
     @patch("scripts.check_schedule.gh_json")
-    def test_already_refreshed_including_manual_runs(self, gh, dispatch):
+    @patch("scripts.check_schedule.live_timestamp")
+    def test_already_refreshed_including_manual_runs(self, live, gh, dispatch):
         for stamp in ("2026-12-15 07:37", "2026-12-15 09:34"):
+            live.return_value = stamp
             gh.side_effect = [[], {"time_utc": stamp}]
             check_schedule(datetime(2026, 12, 15, 12, 57, tzinfo=timezone.utc))
+        dispatch.assert_not_called()
+
+    @patch("scripts.check_schedule.subprocess.run")
+    @patch("scripts.check_schedule.gh_json")
+    @patch("scripts.check_schedule.live_timestamp")
+    def test_unpublished_review_retries_only_pages(self, live, gh, dispatch):
+        for stale in (None, "2026-12-15 09:34"):
+            live.return_value = stale
+            gh.side_effect = [[], {"time_utc": "2026-12-16 04:36"}, []]
+            check_schedule(datetime(2026, 12, 16, 5, tzinfo=timezone.utc))
+            dispatch.assert_called_once_with(
+                ["gh", "workflow", "run", "publish_pages.yml", "--ref", "main"], check=True
+            )
+            dispatch.reset_mock()
+
+    @patch("scripts.check_schedule.subprocess.run")
+    @patch("scripts.check_schedule.gh_json")
+    @patch("scripts.check_schedule.live_timestamp", return_value="2026-12-15 09:34")
+    def test_pending_publication_is_not_dispatched_again(self, live, gh, dispatch):
+        gh.side_effect = [[], {"time_utc": "2026-12-16 04:36"}, [{"status": "queued"}]]
+        check_schedule(datetime(2026, 12, 16, 5, tzinfo=timezone.utc))
         dispatch.assert_not_called()
 
     @patch("scripts.check_schedule.subprocess.run")

@@ -25,9 +25,9 @@ The daily reviews and topic classification use `anthropic/claude-haiku-5.5`; use
 
 Run the manual **Check OpenRouter integration** workflow to verify all four chat models, structured output, and embeddings with small live requests. Locally, run `python -m scripts.check_openrouter` with `OPENROUTER_API_KEY` set.
 
-**Check HFDay schedule** targets 01:37, 07:37, 13:37 and 19:37 UTC Monday through Friday, and 07:37 and 19:37 UTC on weekends. GitHub [can delay or drop scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so a lightweight check runs every 20 minutes. It compares the latest due time today with `time_utc` in `hf_papers.json` on `main`. If the feed is behind and no review is queued or running, it dispatches **Issue Doomgrad Paper Review** once. Failed generation leaves the feed timestamp unchanged so a later check can retry.
+**Check HFDay schedule** targets 01:37, 07:37, 13:37 and 19:37 UTC Monday through Friday, and 07:37 and 19:37 UTC on weekends. Each check starts the next one after the 20-minute wait timer on the `hfday-schedule-delay` GitHub environment. Keep this timer configured under **Settings → Environments**. Cron can restart the checks after an interruption.
 
-The generator runs `main.py` and pushes the review to `main`. **Publish HFDay to GitHub Pages** deploys [HFday.ru](https://hfday.ru) after a successful run. To force a fresh issue, run the generator manually. To retry only deployment, run the Pages workflow.
+If the feed on `main` is behind the latest due time, the check starts **Issue Doomgrad Paper Review**. The generator pushes the review and calls **Publish HFDay to GitHub Pages** as its final job. If the generated feed is current but the timestamp at [HFday.ru](https://hfday.ru) is older, the check retries publication. Either workflow can also be started manually.
 
 ## License
 
