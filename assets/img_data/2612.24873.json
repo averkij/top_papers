@@ -1,0 +1,116 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/fig1_nature_v18.png",
+                "caption": "Figure 1:Overview of key contributions.(a)Human scientists improve across investigations by retaining and revising methodological lessons, but biomedical feedback is often missing, noisy or delayed. Current AI agents lack a reliable mechanism for deciding which parts of past experience should be retained, revised or discarded under such feedback.(b)DiME (Distilled Memory Evolution) selectively converts agent experience into reusable, auditable methodology by scoring evidence without labels, distilling reliable principles, removing low-trust experience, and reusing the resulting memory across investigations without updating model weights.(c)On BioMysteryBench v11[1], 90 open-ended bioinformatics problems, DiME improves the frontier model Claude Opus 5.5 from 79.3% to 85.6% and lifts the weaker DeepSeek V4.1 Flash from 67.8% to 76.7%, close to unaided Gemini 4 Argon, without model retraining or answer labels. Dashed lines: Vals.ai baselines.(d)Accumulated methodology can influence successive stages of a translational investigation in Crohn’s disease.d1, on unseen scRNA-seq data[2], principles learned on tutorials and earlier tasks let the agent annotate cell types in broad agreement with the experts (both shown on DiME’s embedding); without DiME, the agent did not reach annotation.d2, blinded domain experts rate the agent’s answers to open-ended research questions and the research directions it proposes.d3, from its own Xenium spatial-transcriptomics annotations, DiME computes cell-type-resolved differential expression between fistula and healthy tissue and ranks candidate drug targets by the size and consistency of the change and by biological relevance; shown are its five top-ranked targets, each in the cell type DiME chose (BH-adjusted∗∗∗Padj<0.001{}^{***}P_{\\mathrm{adj}}<0.001; FAS, fistula-associated stromal fibroblasts).d4, in biopsy RNA-seq from the independent IBD Plexus cohort[3], three of these five are significantly higher in penetrating disease (Montreal B3), the cohort’s closest counterpart to fistula, than in normal-appearing mucosa (89 Crohn’s disease biopsies versus 2,292 normal-appearing biopsies from all IBD diagnoses, a third from ulcerative colitis; DESeq2; n.s., not significant); across all 60 DiME targets, 30 changed significantly in the same direction as in the spatial data.",
+                "position": 348
+            }
+        ]
+    },
+    {
+        "header": "2Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/fig_performance_benchmarks.png",
+                "caption": "Figure 2:DiME improves accuracy across benchmarks and harness–models, and its memory transfers between them.(a)Accuracy (top) and cost per correct answer (bottom) of DiME against no context, ACE[16]and ReasoningBank[17]on six benchmarks. In agentic biology (multi-turn, tool use), DiME lowers cost as it raises accuracy. In single-call reasoning and knowledge tasks, memory enters as extra context, so every memory method costs more than no context, and DiME costs less than ACE on all three.(b)DiME improves accuracy across six harness–model combinations on the hard subset of BioMysteryBench v11[1], with the solver’s cost per round, summed over its runs, falling in five of six.(c)Memory transfers across harness–models and memory from stronger models helps weaker ones more than the reverse.(d)Memory also transfers across five random splits of five pooled benchmarks.",
+                "position": 429
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/fig_dime_main_v21.png",
+                "caption": "Figure 3:DiME curates a compact memory without labels, and distilled lessons help only when curated.(a–d)Claude Code with Claude Opus 5.5 on BioMysteryBench v11[1].(a)Evidence (finished attempts) is abstracted into principles over iterations; orange rings mark pruned evidence and principles. Right, two principles from the final memory.\nEach attempt is scored by an LLM without labels, and principles from uncertain attempts are pruned: kept in memory but not given to other problems.(b)Stored and pruned principles in memory after each round.(c, d)Checks of the score against the correctness of each attempt’s final answer, graded afterwards and used only for these panels: the score separates correct from incorrect attempts (c) and tracks how often they are correct (d). Both are proxies, because a single principle has no ground truth of its own.(e–g)Biomni with Qwen3.6-35B-A3B on a mixed stream of 458 tasks from LAB-Bench 2 SeqQA2, BixBench-50, S2D, USPTO-50k and HLE; no correct answer reaches either memory. DiME curates the lessons it distils: it scores each attempt for reliability without the answer and keeps lessons only from reliable attempts (gating), selects the few lessons relevant to each task (selection), merges and removes lessons that are redundant or never relevant (forgetting), and keeps for each task the answer its repeated attempts best support. DiME without curation distils every attempt with the same learner but keeps all lessons: nothing is gated, selected or removed, and no answer is chosen across rounds.(f)Accuracy, averaged over the five benchmarks; dotted line, accuracy without memory.(g)Model tokens per round.(e)Memory size after each round.",
+                "position": 448
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/fig_sci_a_v2.png",
+                "caption": "Figure 4:Learned principles change how the same agent annotates unseen Crohn’s disease Xenium data.(a)Study design. Principles learned on single-cell and spatial practice tasks, and refined without labels over the agent’s own attempts at this task, were given to a fixed agent working on 20 unseen tasks built from a published Crohn’s fistula study[2](Supplementary SectionS7); shown here is one of the most analytically demanding.(b)Research request (excerpt).(c)An injected principle, learned on a single-cell practice task and applied here to spatial data.(d)Executed workflows. After scaling failed, the baseline (no principles) tried to rebuild the data object from scratch and produced no annotation; DiME merged the sample layers withJoinLayers, as the principle in (c) recommends, and transferred fine reference labels. Human, the expert’s workflow. Red, problem or missing output; green, step consistent with a principle.(e)Xenium cell-type annotations by DiME and the human expert, on the UMAP from the expert analysis.",
+                "position": 480
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/fig_sci_bc_v3.png",
+                "caption": "Figure 5:Learned principles change how drug targets are nominated from spatial data and verified in an independent cohort.(a)Drug targets nominated from the spatial study are verified in IBD Plexus[3]. DiME receives principles learned on warm-up tasks, listed in Supplementary Tables9and10.(b)Research requests and one example principle per task.(c)Nomination workflows.(d)Cross-study verification workflows, one run per arm; each arm verified the targets of its own nomination.(e)Discovery and validation outputs. Genes are in columns (those DiME tested, then those only the baseline tested), contrasts in rows, and sample numbers at the right. Stars give BH-adjustedPP(∗∗∗Padj<0.001{}^{***}P_{\\mathrm{adj}}<0.001,Padj∗⁣∗<0.01{}^{**}P_{\\mathrm{adj}}<0.01,∗Padj<0.05{}^{*}P_{\\mathrm{adj}}<0.05). In the dot plot, size is the percentage of cells expressing the gene, a dark ring marksPadj<0.05P_{\\mathrm{adj}}<0.05and colour islog2\\log_{2}FC (Fistula versus Healthy). The baseline has no numerical spatial result. Effect scales differ between methods. Biomni with Qwen3.6-35B-A3B for nomination and Qwen3.8-27B for warm-up learning and verification.",
+                "position": 504
+            }
+        ]
+    },
+    {
+        "header": "3Discussion",
+        "images": []
+    },
+    {
+        "header": "4Conclusion",
+        "images": []
+    },
+    {
+        "header": "Code Availability",
+        "images": []
+    },
+    {
+        "header": "Data Availability",
+        "images": []
+    },
+    {
+        "header": "Acknowledgements",
+        "images": []
+    },
+    {
+        "header": "Author contributions",
+        "images": []
+    },
+    {
+        "header": "Competing Interests",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Methods",
+        "images": []
+    },
+    {
+        "header": "Supplementary Information",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/plot_37_fig_cross_benchmark_transfer_story_v20c_oldbix50_sameorder.png",
+                "caption": "Figure 11:Transfer between benchmarks is asymmetric, and task similarity alone explains it only in part.(a)Change in accuracy on the target benchmark (columns) when the agent is given principles that DiME learned on the source benchmark (rows), relative to the same agent without memory; both axes are ordered by each benchmark’s mean change as a target, and the diagonal is not defined. Principles are forced into every task, bypassing DiME’s relevance selection, so each cell measures what an unselected memory does on new tasks. Transfer differs by direction: memory from USPTO-50k raises BixBench-50 by 9.3 points, whereas memory from BixBench-50 lowers USPTO-50k by 1.2.(b)The same 20 transfers against task similarity, which is nearly the same in both directions, and principle relevance, the similarity of the source principles to the target tasks, which is not (both defined below). Transfer correlates with task similarity (Spearman 0.63) and more closely with both measures together (0.76; exploratory, 20 pairs): similar tasks do not ensure that the principles fit the target, and the largest gain, from USPTO-50k to BixBench-50, came from dissimilar tasks whose principles fit. Bubble area gives the size of the transfer and colour its sign.",
+                "position": 2781
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/real_world_forward_transfer_manual_recreated_v3_16t.png",
+                "caption": "Figure 12:Methodology learned from tutorials helps on unseen research tasks designed by an expert.The tasks come from aNaturestudy of Crohn’s disease fistulae[2].(a)A domain expert designs 20 tasks: 10 analysis stages, each with low and high guidance (Table5).(b)DiME learns principles without labels from 34 bioinformatics tutorials (Seurat v5[39], 10x Genomics[40], Broad Institute[41]), and the 51-principle store of the three-arm comparison is frozen. The 89-principle store of the Xenium annotation (Figure4) comes from a second set of tutorials and from DiME’s own Xenium attempts (§S7.3).(c)Three-arm comparison: on the high-guidance annotation task, only the agent with principles finishes.(d)The expert’s comments on the learned principles.",
+                "position": 2974
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/suppl_task3_gt_transferred_on_dime_umap_light_arial.png",
+                "caption": "Figure 13:DiME’s scRNA-seq annotation is in broad agreement with the expert ground truth.Task 3, as in Figure1d1. Left, the agent’s cell-type labels; right, the expert’s labels on the same embedding.",
+                "position": 3518
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/xenium_7A_gt_vs_pred_umap_level0_dark_whitebg_arial.png",
+                "caption": "Figure 14:DiME’s Xenium annotation is in broad agreement with the expert ground truth at the level of cell lineages.Broad cell lineages predicted by the agent and assigned by the expert, on the same embedding (extending Figure4e). The target analysis of Figure5uses these lineages.",
+                "position": 3522
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/SAMPLERUN3_SLIDE1_S4_level0_gt_vs_pred.png",
+                "caption": "Figure 15:The broad agreement holds on two more Xenium sections from an independent run.Expert ground truth beside the agent’s prediction, as broad cell lineages, for two sections from an independent run (extending Figure4f).",
+                "position": 3526
+            },
+            {
+                "img": "https://arxiv.org/html/2612.24873/2612.24873v2/SAMPLERUN3_SLIDE1_S5_level0_gt_vs_pred.png",
+                "caption": "",
+                "position": 3528
+            }
+        ]
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
