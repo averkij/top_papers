@@ -1,0 +1,199 @@
+{
+    "paper_title": "Dataset as Policy: Generalizing Dexterity through Agentic Composition",
+    "authors": [
+        "Jingliang Li",
+        "Daoyuan Zhu",
+        "Jindou Jia",
+        "Jiahua Dong",
+        "Tuo An",
+        "Yuxuan Hu",
+        "Yuman Gao",
+        "Jianfei Yang"
+    ],
+    "sections": [
+        {
+            "title": "Abstract",
+            "content": "Imitation learning has brought fine manipulation to multi-fingered robot hands, but every new object, scene, or task still calls for new teleoperated demonstrations and further training. Coding agents built on large language models follow new instructions without robot data, yet they struggle to produce the contact-rich finger motion that dexterous manipulation requires. We present Dataset as Policy (DaP), in which a coding agent adapts and composes contact motions from human demonstrations into programs for new tasks. We segment a public 300-hour teleoperation dataset of two 22-DoF tactile hands at changes in hand-object contact into contact snippets, short segments in which a hand grasps, manipulates, or releases an object. Snippets with compatible hand states are linked into a graph, so that motions from different demonstrations can be composed. Given a new instruction, the agent plans a path on this graph, fits each snippet to the object with stereo vision and fingertip touch, and writes the motions that no snippet covers. On a real robot, DaP unscrews the caps of three unseen bottles, picks and places under flashing colored light, and completes an eight-stage task absent from the dataset, without policy training or new demonstrations. Over these tasks, it succeeds in 80% of trials, against 18% for a coding agent without contact snippets and 0% for a VLA model fine-tuned on the same dataset. DaP also turns verified runs into demonstrations that teach a VLA model a new task, which the model then performs faster than DaP."
+        },
+        {
+            "title": "Start",
+            "content": "Dataset as Policy: Generalizing Dexterity through Agentic Composition Jingliang Li1,2,, Daoyuan Zhu1,2,, Jindou Jia2, Jiahua Dong2, Tuo An2, Yuxuan Hu2, Yuman Gao1,, Jianfei Yang2, 1Sharpa Robotics, 2Nanyang Technological University Equal contribution, Corresponding authors"
+        },
+        {
+            "title": "Abstract",
+            "content": "Imitation learning has brought fine manipulation to multi-fingered robot hands, but every new object, scene, or task still calls for new teleoperated demonstrations and further training. Coding agents built on large language models follow new instructions without robot data, yet they struggle to produce the contact-rich finger motion that dexterous manipulation requires. We present Dataset as Policy (DaP), in which coding agent adapts and composes contact motions from human demonstrations into programs for new tasks. We segment public 300-hour teleoperation dataset of two 22-DoF tactile hands at changes in handobject contact into contact snippets, short segments in which hand grasps, manipulates, or releases an object. Snippets with compatible hand states are linked into graph, so that motions from different demonstrations can be composed. Given new instruction, the agent plans path on this graph, fits each snippet to the object with stereo vision and fingertip touch, and writes the motions that no snippet covers. On real robot, DaP unscrews the caps of three unseen bottles, picks and places under flashing colored light, and completes an eight-stage task absent from the dataset, without policy training or new demonstrations. Over these tasks, it succeeds in 80% of trials, against 18% for coding agent without contact snippets and 0% for VLA model fine-tuned on the same dataset. DaP also turns verified runs into demonstrations that teach VLA model new task, which the model then performs faster than DaP. Project page: https://jingliangli.com/DaP/"
+        },
+        {
+            "title": "Introduction",
+            "content": "Dexterous robotic hands have acquired fine manipulation skills, such as screwing in light bulb or opening lock, through imitation learning from teleoperated demonstrations (Niu et al., 2026). These skills, however, are confined to the demonstrated conditions, and how to extend them to unseen scenes, unseen objects, and new tasks without new demonstrations remains an open problem. images and language instructions to robot actions. Such policy reproduces the dexterous finger motions of its demonstrations (Jia et al., 2026b), but it encodes them jointly with the scenes, objects, and task sequences seen in training (An et al., 2026a). On LIBERO-PRO, some evaluated VLA models drop from over 90% success on the original LIBERO suites to 0% under object-position perturbations (Zhou et al., 2025). Extending such policies to new tasks can require additional demonstrations and fine-tuning. Imitation learning, as typified by vision-languageaction (VLA) models (Black et al., 2025b,a; NVIDIA et al., 2025; Niu et al., 2026), trains policy end to end (Jia et al., 2026a; An et al., 2026b), from Code as policy (CaP) generalizes more broadly, since coding agent draws on the reasoning of large vision-language model to write and revise robot programs (Liang et al., 2023; Fu et al., 2026; Lu et al., 1 SharpaDex v1.0 real-robot teleoperation dataset 28,993 demonstrations 300 hours 59 tasks"
+        },
+        {
+            "title": "Three paradigms",
+            "content": "DaP"
+        },
+        {
+            "title": "Code as policy",
+            "content": "DaP (ours)"
+        },
+        {
+            "title": "On a real robot",
+            "content": "New long-horizon task Dataset 1 Grasp 2 Scoop 4 Stir 6 Wipe 8 Return Eight-stage task snippet code"
+        },
+        {
+            "title": "Unseen objects and scenes",
+            "content": "Dataset Bottle 1 Pick apple 211,647 contact snippets new demonstrations without teleoperation"
+        },
+        {
+            "title": "Data engine",
+            "content": "New task demonstrations per task language model contact snippets"
+        },
+        {
+            "title": "Trained policy",
+            "content": "Gripper-level code"
+        },
+        {
+            "title": "Coding agent",
+            "content": "1 2 move_to(cap) close_gripper() grasp(bottle) unscrew(cap) Bottle 2 Bottle 3 Pick block Verified runs become demonstrations task-specific data and retraining dexterous search space too large generalizes without training Cap unscrewing Flashing light Figure 1 Dataset as Policy (DaP). We segment public teleoperation dataset into contact snippets, which coding agent composes into programs for new tasks without policy training. Left: the dataset, which supplies the snippets. Center: DaP versus imitation learning and code as policy. Right: real-robot runs on new eight-stage task, on three unseen bottles, and under flashing light. Finally, verified runs of DaP teach VLA model new task. 2026; Shi et al., 2026; Jia et al., 2026c; Shen et al., 2026). The agent, however, has to explore the motion from scratch. For dexterous hand, the space to explore comprises 22 degrees of freedom (DoF) and exponentially many fingerobject contact configurations (Pang et al., 2023), while precise contact admits only narrow set of successful motions. Even with the few DoF of gripper, the top-ranked model on benchmark (Chen et al., 2026) passes only 4% of its precision trials (Zhang et al., 2026), so exploring dexterous manipulation from scratch remains difficult. To guide coding agent toward the narrow set of successful motions, prior motion knowledge is valuable (Kang et al., 2026). We therefore propose Dataset as Policy (DaP), in which teleoperation dataset supplies the contact motion and the agent adapts and composes this motion into task programs. To generalize the Sharpa hand across tasks, we use its public dataset, SharpaDex v1.0 (Sharpa, 2026), whose 300 hours of real-world demonstrations are recorded with the same hand. First, we segment each demonstration into short sub-trajectories of the hands, delimited by contact changes, in which the hands interact with an object. The coding agent can reuse such sub-trajectories like code snippets in program, so we call them contact snippets. Second, DaP adapts each contact snippet to the object at hand. Visual perception estimates the pose and size of the object and aligns the snippet with it before contact, and tactile feedback then verifies the contact and triggers corrected attempt if the motion fails. Finally, the coding agent composes the adapted snippets into task program. It chains snippets from different demonstrations whenever the hand motion at the end of one is compatible with that at the start of the next, plans the arm motion between them, and revises the program after failure. We hypothesize that DaP (H1) transfers the contact motions of dataset zero-shot to unseen scenes and unseen objects, (H2) composes these motions into complex long-horizon tasks absent from the dataset, (H3) succeeds more often than VLA model under varying environmental conditions and completes tasks more reliably than CaP, which lacks prior motion knowledge and struggles to explore redundant action space, and (H4) serves as data engine that replaces costly dexterous teleoperation and collects data from which VLA models learn new tasks and, without the pauses of the agent, perform them faster. As preliminary evidence, DaP, without policy training, unscrews the caps of three unseen bottles, picks and places under unseen lighting, and completes an eight-stage long-horizon task composed from two source tasks, with success rate of 80%, whereas coding agent without contact snippets reaches 18% and VLA model fine-tuned on the same dataset Contact snippet extraction offline 1 Demonstrations"
+        },
+        {
+            "title": "3 Snippet graph",
+            "content": "approach grasp manipulation release object grasp manipulation release SharpaDex v1.0 discarded scoop pour Fingertip force"
+        },
+        {
+            "title": "1 N",
+            "content": "spoon in hand scoop scoop pour pour wipe unscrew h m Real-robot data 300 contact snippets path of new task verified runs snippets"
+        },
+        {
+            "title": "B Visual and tactile adaptation online",
+            "content": "call"
+        },
+        {
+            "title": "1 Vision-guided\nadaptation\ncamera",
+            "content": "retry"
+        },
+        {
+            "title": "2 Tactile-guided\nadaptation",
+            "content": "fingertip sensors e C l e threshold l i C"
+        },
+        {
+            "title": "Task program",
+            "content": "snippet code both"
+        },
+        {
+            "title": "Recovery",
+            "content": "failed call Figure 2 Overview of DaP. (A) Demonstrations are segmented at each hands contact events (one shown, time rescaled per phase). The resulting snippets become nodes of snippet graph, linked when their hand states are compatible. (B) Vision-guided adaptation relocates snippets contact onto the perceived object by fitting its shape, placing the contact frame at the agent-chosen placement, and planning the wrist trajectory. Tactile-guided adaptation then scales each fingers demonstrated closing until the fingertips make the demonstrated contact, which is confirmed by the tactile image (data from real-robot runs). failed contact is retried at new placement, and if it fails again the call returns to the agent. (C) The coding agent plans graph path per hand and writes the task program, which retrieves snippets, codes the motions no snippet covers, recovers from failures, and records what worked for each object. completes none. Moreover, 50 executions that DaP collects by itself teach the VLA model new task, on which the model succeeds in 9 of 10 trials and which it completes faster than DaP."
+        },
+        {
+            "title": "2 Method",
+            "content": "DaP lets coding agent solve task by building on contact snippets from teleoperation dataset, without training model  (Fig. 2)  . We formulate the dataset as snippet graph (Sec. 2.1), extract snippets via contact changes (Sec. 2.2), adapt each snippet to new object with visual and tactile feedback (Sec. 2.3), and let the agent compose snippets and its own code into task program (Sec. 2.4)."
+        },
+        {
+            "title": "2.1 Problem Formulation",
+            "content": "DaP represents the dataset as directed graph = (P, E), the snippet graph, whose nodes are the contact snippets segmented from D. Let denote the set of object classes annotated in D. hand state describes what hand holds, with = for an empty hand and = (c, K) for an object of class held by the fingertips {1, . . . , 5}. Each node is , hout motion segment paired with its initial and final hand states, pi = (τi, hin ), where τi is time-ordered sequence of wrist poses, hand joint commands, and fingertip forces (Sec. 2.2). The snippet requires hin at its start and leaves hout after successful execution. For instance, three-finger grasp of spoon has = and hout hin = (spoon, {1, 2, 3}). Two hand states are compatible, h, if both are empty or both hold an object of the same class, whereas their fingertip sets need not match. Let Pa contain the snippets of hand {L, R}. An edge connects pi to pj when both belong to the same hand and their hand states are compatible, = {(pi, pj) Pa Pa : hout hin }. a{L,R} path can thus combine snippets from different demonstrations and tasks. Motion planning and feasibility checks decide whether connection is executable (Sec. 2.4)."
+        },
+        {
+            "title": "2.2 Contact Snippet Extraction",
+            "content": "Each demonstration in is segmented, separately for each hand, into three types of contact snippets 3 (Fig. 2(A)), namely i) grasp snippet, which closes an empty hand on an object and changes the hand state from to (c, K), ii) manipulation snippet, which moves the held object and preserves (c, K), and iii) release snippet, which opens the hand and returns to . Snippet representation. Each demonstration records joint commands, fingertip wrenches, images, and subtask annotations. The motion segment of snippet is the trajectory τ (t) = (b wT(t), q(t), (t)), where wT(t) SE(3) is the pose of the wrist frame in the robot base frame b, q(t) R22 is the hand joint command, and (t) R5 collects the fingertip normal forces. In general, yT denotes the pose of frame in frame x. The object class of hand state is read from the subtask annotations and the fingertip set from (t). Contact-based segmentation. DaP places snippet boundaries at contact changes, which are located from the fingertip forces recorded in D, so every snippet starts and ends in well-defined hand state without object poses. The two instants at which (t) rises above and falls below threshold, set to 1 N, anchor the segmentation (Fig. 2(A)). Around each such pair, grasp is formed, maintained, and dissolved, and the three snippet types cover these three phases. The grasp snippet extends from the preshaping of the hand before the first instant to the first stationary finger posture, the release snippet from the first opening of the fingers to the second instant, and the subtask annotations partition the phase in between into manipulation snippets. The approach before the grasp snippet depends on where the object stood, so it is excluded and planned anew at execution (Garrett et al., 2024; Dreczkowski et al., 2025)."
+        },
+        {
+            "title": "2.3 Visual and Tactile Adaptation",
+            "content": "To execute snippet on new object, DaP adapts it in closed loop with visual and tactile feedback (Niu et al., 2026; Shan et al., 2026; Lyu et al., 2026). Vision-guided motion adaptation. DaP relocates its handobject contact onto the object perceived in the scene. handobject motion is determined by its contact and is inherently contact-centric. DaP therefore defines contact frame  (Fig. 3)  , with its origin at the centroid of the fingertips in contact, its x-axis pointing from the thumb tip to the centroid of the other fingertips, and its z-axis along the palm"
+        },
+        {
+            "title": "B Contact placement",
+            "content": "c wT(t) wrist frame contact frame object frame y base frame o o o set by the agent Figure 3 Contact frame. (A) Frames of grasp, with base frame b, object frame at the object center, contact frame at the centroid of the fingertips in contact, and wrist frame w. (B) Contact placement cT, set by the agent. normal, orthogonalized against x. The frame is taken when all fingertips in are first in contact for grasp, last for release, and at the start of manipulation. The wrist motion of each snippet is then expressed in this frame as wT(t). On new object, the snippet is transformed into the base frame (Mandlekar et al., 2023; Jiang et al., 2025) by wTcmd(t) = oT cT wT(t), where cT is the contact placement, with which the coding agent decides where on the object the contact is placed (Huang et al., 2024; Li et al., 2026a, 2027), such as at cap rim, and oT is the pose of the object frame o, which stereo perception estimates together with the size of the target part by fitting simple shape. At execution, stereo disparity yields point cloud of the object, and simple shape is fitted to it. The center of the fitted shape gives the origin of the object frame and thus oT. The coding agent then chooses the placement cT on the fitted shape, which determines the commanded wrist trajectory. The recorded finger commands q(t) serve as the initial values for the subsequent tactile adaptation. Tactile-guided motion adaptation. With the wrist set by vision, DaP adapts the fingers of grasp snippet by touch so that the fingertips in make the demonstrated contact. Each finger scales its own demonstrated closing, qcmd (t) = qin + αk (qk(t) qin ), where qk(t) denotes the commands of the flexion joints of finger k, qin is its value at the start of the snippet, and αk = 1 reproduces the demonstration. The remaining joints follow q(t). Before contact, bisection on αk with forward kinematics places each fingertip pad slightly inside the fitted shape, so the fingers close further on smaller part than in the demonstration and less on larger one. Because the fingers are position-controlled, fingertip stops at the surface while its command keeps closing, so its force grows with αk. DaP then increases αk in bounded steps for the fingers that lack force, until every fingertip in presses with at least minimum force and the fingertip forces balance. The deformation map of each tactile sensor further indicates whether fingertip presses the object squarely. Once these conditions hold, the final hand state hout of the snippet is established. If the contact still fails, DaP repeats both adaptations at new placement."
+        },
+        {
+            "title": "2.4 Agentic Composition",
+            "content": "To carry out an instruction, the coding agent composes contact snippets and its own code into task program (Fig. 2(C)). Task program. The coding agent plans the task on G. From the instruction and the images of the scene, it selects for each hand path in G, whose nodes it specifies by the action, the object class, and the placement (Sec. 2.3). The task program is the Python code that executes this path, connects consecutive nodes by collision-checked motion planning, and adds the motions that lacks, such as stirring, whereas contact-rich finger motion comes only from snippets. Every motion passes kinematic feasibility check before execution. Snippet retrieval. Retrieval fills each node of the planned path with snippet that matches the hand, the action, and the object class and whose initial hand state is compatible with the verified one. Grasp snippets are ranked by ˆs s, with ˆs and the grasped parts size in the demonstration and on the new object, and manipulation and release snippets by adjacency to the grasp snippet in its demonstration. Recovery. When the adaptation of Sec. 2.3 cannot establish the contact, the execution halts and the agent receives the failed call with its cause and the recorded forces and images. The agent then observes the scene again, revises the program by selecting another snippet, rewriting its code, or adding recovery motions, and resumes from the failed call. Object-centric memory. The agent stores each successful snippet and placement under the object to which they were applied, so the memory is indexed by object and not by task, and the experience carries over to every later task that involves the object. An execution in which every contact is verified is also saved in the format of D, so the extraction of Sec. 2.2 adds its snippets to (Wang et al., 2026b; Li et al., 2026b; Wang et al., 2026a)."
+        },
+        {
+            "title": "3 Experiments",
+            "content": "We evaluate how DaP extends demonstrated manipulation skills on real robot. We first test whether contact snippets transfer to unseen objects and scenes without policy training (H1) and whether contact snippets from different source tasks combine into tasks absent from the dataset (H2). We then compare the success rate of DaP with those of VLA model trained on the same data and coding agent without contact snippets (H3). Finally, we test whether the verified executions of DaP teach VLA model new task (H4)."
+        },
+        {
+            "title": "3.1 Experimental Setup",
+            "content": "Robot platform. The robot is Sharpa North with two 7-DoF arms, 7-DoF torso, and two 22-DoF SharpaWave hands. vision-based tactile sensor on each fingertip measures 6-axis contact wrench at 30 Hz. head stereo camera and two wrist cameras record 480 480 images at 30 Hz. Dataset. We use SharpaDex v1.0 (Sharpa, 2026), public dataset of 28,993 teleoperated demonstrations of 59 tasks (300 hours). The demonstrations were recorded on another robot of the same model, with different table, background, lighting, mounting, and camera placement. Segmentation yields 56,904 grasp, 99,320 manipulation, and 55,423 release snippets. Baselines. We compare DaP with VLA model and code-as-policy agent. We fine-tune π0.5 (Black et al., 2025a) on all 59 SharpaDex tasks. RAX (Huang et al., 2026) writes and refines all control code, including the finger motion, through exploration on the real robot without demonstrations. RAX and DaP use Claude Opus 5.5 and the same robot interface, and only DaP has contact snippets. Evaluation. Before evaluation, DaP and RAX generate and refine their task programs on the robot. We then run these programs and π0.5 for 10 trials per bottle in cap unscrewing and 10 trials each in pick and place and the salt task. Object poses vary between trials, and we report the success rate under the criterion of each task (Sec. 3.2)."
+        },
+        {
+            "title": "3.2 Experimental Results",
+            "content": "We evaluate DaP on cap unscrewing with three unseen bottles, pick and place under unseen lighting,"
+        },
+        {
+            "title": "A Unseen objects and scenes\nUnscrew cap",
+            "content": "Pinch Cap off Pinch Cap off Pinch Cap off Pick apple Pick block"
+        },
+        {
+            "title": "Source task",
+            "content": "Bottle 1 Bottle 2 Bottle"
+        },
+        {
+            "title": "Pick and place under flashing light",
+            "content": "B New long-horizon task Transfer salt Clean knife 1 Grasp spoon 2 Scoop 3 Pour 4 Stir 5 Grasp towel 6 Wipe 7 Separate 8 Return"
+        },
+        {
+            "title": "Transfer salt between cups with spoon",
+            "content": "code"
+        },
+        {
+            "title": "Clean knife with cloth",
+            "content": "code"
+        },
+        {
+            "title": "C Data engine\nDaP",
+            "content": "DaP Success 10/"
+        },
+        {
+            "title": "Average",
+            "content": "fine-tuning on 50 demonstrations π0.5 π0.5 Success 9/"
+        },
+        {
+            "title": "Apple into upper bowl Lemon into lower bowl",
+            "content": ") % ( r c 100 50 25 0 90 π0.5 RAX DaP (ours) 90 100 90 +10 80 +62 18 0 0 0 0 0 0 0 0 Bottle 1 Bottle 2 Bottle 3 Figure 4 Real-robot experiments. (A) Cap unscrewing on three unseen bottles, shown after its source task in the dataset, and pick and place under flashing colored light. (B) The eight-stage salt task next to its two source tasks. The dots give the source of each stage (open: agent code). (C) DaP places two fruits in bowls at two heights (top), and π0.5 fine-tuned on 50 such executions performs the same task (bottom). Ghosts show the grasp, and dotted lines the path of the fruit. (D) Success rates over 10 trials per task and method. The dashed line marks the best baseline, and the orange arrow the gain of DaP over it. More frames of these runs are shown in Appendix A. and an eight-stage salt task that combines spoon use and towel wiping  (Fig. 4)  . Over these five test cases, DaP succeeds in 40 of 50 trials, compared with 9 for RAX and none for π0.5 (Fig. 4(D)). Unseen objects and scenes. In cap unscrewing, DaP transfers snippets from Unscrew bottle cap to three bottles that the dataset does not contain, without policy training (Fig. 4(A)). The left hand stabilizes the bottle while the right hand twists the cap, and trial succeeds when the cap is fully detached and held in the right hand. Between twists, the fingers must release the cap before the wrist rotates back, and the task program checks the fingertip forces before this return motion. DaP succeeds in 9, 4, and 9 of 10 trials on the three bottles. Bottle 2, glass bottle with narrow neck, is the hardest case. In pick and place, flashing colored light creates scene that no demonstration contains (Fig. 4(A)). The robot moves an apple from box to plate, then places block in the box, with snippets from Place fruits in basket, Reposition and stack blocks, and Place ball in box. trial succeeds if the apple ends on the plate and the block in the box. DaP succeeds in 10 of 10 trials. In these tests, contact snippets transfer to unseen objects and to an unseen scene without policy training (H1). New long-horizon task. The salt task is absent from the dataset and has eight stages (Fig. 4(B)). The right hand grasps spoon, scoops salt from dish, pours it into water, and stirs. The left hand then grasps towel and wipes the spoon, the hands separate, and the right hand returns the spoon to its holder. Snippets from Transfer salt between cups with spoon supply the spoon handling, and snippets from Clean knife with cloth supply towel grasping and wiping, which the agent applies to the spoon. The task program writes the wrist trajectories for stirring, which neither source task contains, and for hand separation and spoon return. trial succeeds only if the robot completes all eight stages. DaP succeeds in 8 of 10 trials. Snippets from different source tasks thus combine with agent code into task that no demonstration covers (H2). 6 Comparison with baselines. π0.5 and RAX run on the same tasks, objects, and scenes (Fig. 4(D)). π0.5 completes no trial. It is trained on the dataset from which DaP takes its snippets, but the test objects, the scene, and the salt task lie outside these demonstrations. RAX succeeds in 9 of 10 trials of pick and place, where grasp and release suffice, and in no trial of cap unscrewing or the salt task, which require coordinated finger motion in contact. Over the five test cases, DaP reaches 80% against 18% for RAX. Since RAX and DaP share the language model and the robot interface, we attribute this gap to the contact snippets (H3)."
+        },
+        {
+            "title": "3.3 Data Engine",
+            "content": "We finally test whether the executions of DaP can teach VLA model new task without teleoperation. The robot idles whenever the agent reasons, so we cut these intervals from each execution before training. DaP places an apple and lemon in two bowls at different heights, task that the dataset does not contain, and succeeds in 10 of 10 trials (Fig. 4(C)). It saves 50 verified executions as demonstrations in the format of the dataset (Sec. 2.4). We fine-tune π0.5 on these demonstrations, and the fine-tuned model succeeds in 9 of 10 trials and completes the task faster than DaP. VLA model thus learns the task from demonstrations that DaP generates by itself (H4)."
+        },
+        {
+            "title": "4 Conclusion",
+            "content": "We presented Dataset as Policy (DaP), in which teleoperation dataset supplies contact-rich finger motion as contact snippets and coding agent generalizes this motion beyond the demonstrations without policy training. With visual and tactile feedback, the agent adapts each snippet to unseen objects and scenes, and it even composes snippets from different demonstrations into long-horizon task absent from the dataset. Over these real-robot tasks, DaP succeeds in 80% of trials, against 18% for coding agent without contact snippets, and its verified executions also teach VLA model new task. After the pauses in which the agent reasons are cut, 50 such executions suffice for π0.5 to complete that task in 9 of 10 trials and faster than DaP itself, so the dexterous data for new task no longer require teleoperator."
+        },
+        {
+            "title": "References",
+            "content": "Tuo An, Jindou Jia, Gen Li, et al. Feedback world model enables precise guidance of diffusion policy. In Advances in Neural Information Processing Systems (NeurIPS), 2026a. Tuo An, Chuhao Zhou, Jiahua Dong, et al. TOPS: Reshaping flow source and transport for multi-task robot manipulation. arXiv preprint arXiv:2610.36694, 2026b. Kevin Black, Noah Brown, James Darpinian, et al. π0.5: vision-language-action model with open-world generalization. In Proceedings of the Conference on Robot Learning (CoRL), 2025a. Kevin Black, Noah Brown, Danny Driess, et al. π0: vision-language-action flow model for general robot control. In Proceedings of Robotics: Science and Systems (RSS), 2025b. Tianxing Chen, Yue Chen, Zixuan Li, et al. RoboDojo: unified sim-and-real benchmark for comprehensive evaluation of generalist robot manipulation policies. arXiv preprint arXiv:2607.04434, 2026. Kamil Dreczkowski, Pietro Vitiello, Vitalis Vosylius, and Edward Johns. Learning thousand tasks in day. Science Robotics, 2025. Letian Fu, Justin Yu, Karim El-Refai, et al. CaP-X: framework for benchmarking and improving coding agents for robot manipulation. In Proceedings of the International Conference on Machine Learning (ICML), 2026. Caelan Reed Garrett, Ajay Mandlekar, Bowen Wen, and Dieter Fox. SkillMimicGen: Automated demonstration generation for efficient skill learning and deployment. In Proceedings of the Conference on Robot Learning (CoRL), 2024. Runhan Huang, Xiangcheng Zhang, Haoyu Chen, et al. Scaling online exploration for robot agents. arXiv preprint arXiv:2610.22496, 2026. Wenlong Huang, Chen Wang, Yunzhu Li, Ruohan Zhang, and Li Fei-Fei. ReKep: Spatio-temporal reasoning of relational keypoint constraints for robotic manipulation. In Proceedings of the Conference on Robot Learning (CoRL), 2024. Jindou Jia, Tuo An, Yuxuan Hu, et al. MARS Policy: Multimodality only when it matters. arXiv preprint arXiv:2605.29766, 2026a. Jindou Jia, Jingliang Li, Kuangji Zuo, Tuo An, et al. ODE Policy: Robot learning via action dynamics, not actions. arXiv preprint arXiv:2611.01729, 2026b. Mengzhao Jia, Yang Lin, Xixin Zhang, Zhihan Zhang, and Meng Jiang. Agent as policy for robotic manipulation. arXiv preprint arXiv:2609.12541, 2026c. 7 Zhenyu Jiang, Yuqi Xie, Kevin Lin, et al. DexMimicGen: Automated data generation for bimanual dexterous manipulation via imitation learning. In Proceedings of the International Conference on Robotics and Automation (ICRA), 2025. Yifan Kang, Zihan Wang, Zhiwen Fan, and Bangya Liu. Encore: Few-shot agentic discovery of manipulation strategies. arXiv preprint arXiv:2609.37359, 2026. NVIDIA, Johan Bjorck, Fernando Castañeda, et al. GR00T N1: An open foundation model for generalist humanoid robots. arXiv preprint arXiv:2503.14734, 2025. Tao Pang, H. J. Terry Suh, Lujie Yang, and Russ Tedrake. Global planning for contact-rich manipulation via local smoothing of quasi-dynamic contact models. IEEE Transactions on Robotics, 2023. Gen Li, Hanqing Wang, Jingliang Li, et al. From passive perception to active interaction: survey of affordance learning for embodied AI. Preprints.org preprint 202610.0392, 2026a. Shilin Shan, Chuhao Zhou, Ruize Wang, et al. Learning physical interaction: survey of tactileand forceaware robot learning. arXiv preprint arXiv:2608.07558, 2026. Jingliang Li, Jindou Jia, Tuo An, et al. CompassAD: Intent-driven 3D affordance grounding in functionally competing objects. In Proceedings of the AAAI Conference on Artificial Intelligence, 2027. Sharpa. SharpaDex v1.0: Large-scale bimanual dexterous manipulation demonstrations. https://huggingface. co/datasets/Sharpa-Robotics/SharpaDex-v1.0, 2026. Ruiying Li, Yunlang Zhou, Yuyao Zhu, et al. RoboClaw: An agentic framework for scalable long-horizon robotic tasks. In Proceedings of the European Conference on Computer Vision (ECCV), 2026b. Jacky Liang, Wenlong Huang, Fei Xia, et al. Code as policies: Language model programs for embodied control. In Proceedings of the International Conference on Robotics and Automation (ICRA), 2023. Runyu Lu, Yubo Wu, Ethan Kou, et al. ASPIRE: Agentic /Skills discovery for robotics. arXiv preprint arXiv:2607.00272, 2026. Bofan Lyu, Jindou Jia, Kuangji Zuo, et al. ADAPT: Analytical disturbance-aware policy training for humanoid locomotion. In Proceedings of the Conference on Robot Learning (CoRL), 2026. Ajay Mandlekar, Soroush Nasiriany, Bowen Wen, et al. MimicGen: data generation system for scalable robot learning using human demonstrations. In Proceedings of the Conference on Robot Learning (CoRL), 2023. Dantong Niu, Zhuoyang Liu, Zekai Wang, et al. T-Rex: Tactile-reactive dexterous manipulation. In Proceedings of the Conference on Robot Learning (CoRL), 2026. Zeyu Shen, Haoxiang You, Yilang Liu, et al. EmbodiedSWE: Coding agents for long horizon dexterous robotics. arXiv preprint arXiv:2609.27308, 2026. Junyao Shi, Rujia Yang, Kaitian Chao, et al. MAESTRO: Orchestrating robotics modules with coding agents for zero-shot generalist robots. In Proceedings of the Conference on Robot Learning (CoRL), 2026. Maggie Wang, Lars Osterberg, Stephen Tian, et al. InSight: Self-guided skill acquisition via steerable VLAs. arXiv preprint arXiv:2606.24884, 2026a. Yongzhong Wang, Keyu Zhu, Yong Zhong, Liqiong Wang, Jinyu Yang, and Feng Zheng. RADAR: Closed-loop robotic data generation via semantic planning and autonomous causal environment reset. In Proceedings of the International Conference on Intelligent Robots and Systems (IROS), 2026b. Wenbo Zhang, Kaixuan Wang, Yutao Ouyang, et al. An unexpected robot policy: Early evaluations of GPT6 Astra on RoboDojo and beyond. arXiv preprint arXiv:2609.24170, 2026. Xueyang Zhou, Yangming Xu, Guiyao Tie, et al. LIBEROPRO: Towards robust and fair evaluation of visionlanguage-action models beyond memorization. arXiv preprint arXiv:2510.03827, 2025."
+        },
+        {
+            "title": "Appendix",
+            "content": "A Real-Robot Runs Figures 5 and 6 show more frames of the real-robot runs in Secs. 3.2 and 3.3, in the views of Fig. 4. The frames of each test case and method come from one recorded run and are shown in temporal order."
+        },
+        {
+            "title": "A Cap unscrewing on three unseen bottles",
+            "content": "1 Grasp bottle 2 Pinch 3 Twist 4 Release 5 Cap off Bottle Bottle 2 Bottle"
+        },
+        {
+            "title": "Flashing\nlight",
+            "content": "Figure 5 Real-robot runs on unseen objects and scenes. (A) Cap unscrewing on the three bottles. The left hand grasps the bottle. The right fingertips pinch and twist the cap and release it before the wrist turns back, and this repeats until the cap comes off. (B) Pick and place under flashing colored light. The left hand moves the apple from the box to the plate, and the right hand places the block in the box. 9 Salt task 1 Grasp spoon 2 Scoop 3 Pour 4 Stir 5 Grasp towel 6 Wipe 7 Separate 8 Return"
+        },
+        {
+            "title": "Transfer salt between cups with spoon",
+            "content": "code"
+        },
+        {
+            "title": "Clean knife with cloth",
+            "content": "code"
+        },
+        {
+            "title": "B Data engine",
+            "content": "1 Grasp apple 2 Lift apple 3 Into upper bowl 4 Grasp lemon 5 Lift lemon 6 Into lower bowl"
+        },
+        {
+            "title": "DaP",
+            "content": "π0.5 fine-tuned Figure 6 Real-robot runs of the salt task and the data engine. (A) The eight stages of the salt task, each with an earlier (top) and later frame (bottom). The dots give the source of each stage as in Fig. 4(B) (open: agent code). (B) Data engine. DaP places an apple in the upper bowl and lemon in the lower bowl (top), and π0.5 fine-tuned on 50 such executions performs the same task (bottom)."
+        }
+    ],
+    "affiliations": [
+        "Nanyang Technological University",
+        "Sharpa Robotics"
+    ]
+}
