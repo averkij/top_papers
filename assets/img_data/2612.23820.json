@@ -1,0 +1,98 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "IIntroduction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/teaser.png",
+                "caption": "Fig. 1:Heading search and failure detection under a120∘120^{\\circ}heading error.RotTTA rotates the satellite crop toK=4K=4candidate headings, and RotSTHN keeps the least uncertain one,90∘90^{\\circ}, whose match (blue) is8.78.7m from the ground truth (green). Before fusion, the match must pass both the uncertainty gate and aχ2\\chi^{2}innovation gate against the navigation filter’s prediction. Satellite imagery: Esri.",
+                "position": 262
+            }
+        ]
+    },
+    {
+        "header": "IIRelated Works",
+        "images": []
+    },
+    {
+        "header": "IIIPreliminaries",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/imu_offset.png",
+                "caption": "Fig. 3:Relationship between the GPS position (ground truth), the IMU offset, and the image center, assuming locally planar ground.",
+                "position": 344
+            }
+        ]
+    },
+    {
+        "header": "IVMethodology",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/framework_rotsthn.png",
+                "caption": "Fig. 4:System overview.The satellite cropISI_{\\mathrm{S}}is centered at the filter predictionp^t\\hat{p}^{t}in closed loop and at the ground truth of the previous framepimgt−1p^{t-1}_{\\mathrm{img}}in open loop, so only the closed loop feeds the estimate back into matching. The thermal imageITI_{\\mathrm{T}}is pre-aligned with the filter headingθfilter\\theta_{\\mathrm{filter}}. In the matching system, RotTTA cropsITI_{\\mathrm{T}}on a grid ofNNcrops and rotatesISI_{\\mathrm{S}}to each ofKKcandidate headings, and RotSTHN keeps the candidatek∗k^{*}with the lowest uncertaintyUkTTAU^{\\mathrm{TTA}}_{k}and refines it. In the validation system, a match must lie within the capture radius and pass the uncertainty gate. After the optional offset correction, it must pass the innovation gate, aχ2\\chi^{2}test on its innovationνt\\nu^{t}with respect top^t\\hat{p}^{t}, before the navigation filter fuses it. Re-acquisition resets the filter when at leastNrN_{\\mathrm{r}}rejected matches agree. The navigation filter differs between the evaluation settings.",
+                "position": 394
+            },
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/rotsthn_network.png",
+                "caption": "Fig. 5:RotSTHN.Coarse stage: separate encodersESE_{\\mathrm{S}}andETE_{\\mathrm{T}}with output dimensiondd, the correlation pyramidCCof their features, andnniterations of the update block, each regressing a corner displacementΔ​𝐜i\\Delta\\mathbf{c}_{i}. The uncertaintyUTTAU^{\\mathrm{TTA}}(Eq. (7)) is computed over theNNthermal inputsIT(m)I_{\\mathrm{T}}^{(m)}of RotTTA, wherem=1m=1is the uncropped image. WithK>1K>1candidate headings, only the candidate with the lowestUTTAU^{\\mathrm{TTA}}goes on to the fine stage. Fine stage: the satellite map is re-cropped around the coarse corners, and a second network of the same design with fewer pyramid levels refines them to𝐜^′\\hat{\\mathbf{c}}^{\\prime}.",
+                "position": 397
+            },
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/sampling.png",
+                "caption": "Fig. 6:Random and grid sampling.Random sampling is used in training and grid sampling in RotTTA. Columns: sampling strategy. Rows: clear thermal images (training and deployment) and foggy images (deployment). Boxes mark the cropped regions and circles their centers. Both strategies also include the uncropped image, givingN=5N=5inputs.",
+                "position": 422
+            },
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/fig/offset_correction.png",
+                "caption": "Fig. 8:Offset correction, illustrated on one frame.The predicted image centerppredtp^{t}_{\\mathrm{pred}}(red) is offset from the GPS/IMU ground-truth image centerpimgtp^{t}_{\\mathrm{img}}(green). The offset correction adds the translationR⁡(ψt)​𝐛corrR(\\psi^{t})\\,\\mathbf{b}_{\\mathrm{corr}}(blue arrow), with𝐛corr\\mathbf{b}_{\\mathrm{corr}}fitted once per flight, basemap, and input, which gives the corrected predictionppred​_​corrtp^{t}_{\\mathrm{pred\\_corr}}.",
+                "position": 480
+            }
+        ]
+    },
+    {
+        "header": "VExperimental Setup",
+        "images": []
+    },
+    {
+        "header": "VIResults",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/closed_replay_c1.png",
+                "caption": "Fig. 15:Closed-loop replay on C1at±180∘\\pm 180^{\\circ}heading error with3%3\\%odometry drift, all methods trained at±45∘\\pm 45^{\\circ}. Legend: mean state error,†: track lost. Left: ground truth and estimates, with the distance along the ground-truth track (km). Right: state error over that distance, shaded where the heading error lies beyond±45∘\\pm 45^{\\circ}(for STHN only until it loses the track).",
+                "position": 2566
+            },
+            {
+                "img": "https://arxiv.org/html/2612.23820/2612.23820v1/sim_closed_loop.png",
+                "caption": "Fig. 16:Closed-loop simulator evaluation. (a) Flight trajectory over the stitched basemap, from the start of the GNSS-denied segment (triangle) to its end (square). (b) Least textured part of the route. Shaded: where the matches of RotSTHN (K=1K=1) are rejected, including the intervals in which the filter uses no match. Bottom: error of the accepted matches (log scale) withK=1K=1(orange) and of the five replays withK=4K=4and heading errors up to±180∘\\pm 180^{\\circ}(blue: median and range per query accepted in at least three replays). The strip marks the accepted matches withK=1K=1at the positions of their images.",
+                "position": 2569
+            }
+        ]
+    },
+    {
+        "header": "VIIConclusions",
+        "images": []
+    },
+    {
+        "header": "Appendix AUncertainty Thresholds",
+        "images": []
+    },
+    {
+        "header": "Appendix BInnovation Gate Radius",
+        "images": []
+    },
+    {
+        "header": "Appendix CErrors Before the Offset Correction",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
