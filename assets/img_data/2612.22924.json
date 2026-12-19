@@ -1,0 +1,134 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/teaser_v1.png",
+                "caption": "",
+                "position": 267
+            }
+        ]
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/overview.png",
+                "caption": "Figure 2:Overview ofSurround.Given unordered perspective images as input,Surroundgenerates a 360° video along the camera path.Stage 1:we reconstruct a point cloud from the input views with a feed-forward 3D reconstruction model and render it into panoramas along the camera path.\nThese renders control the camera and convey the coarse scene geometry, but they lack appearance detail.\nWe therefore also encode each input view individually into the view prefix, which serves as appearance context.Stage 2:for streaming, we distill the bidirectional model into a few-step causal student with Self Forcing and DMD.\nThe student generates the video chunk by chunk, attending only to a fixed-size cache of the text prompt, the view prefix, the first chunk, and the previous chunk.",
+                "position": 334
+            }
+        ]
+    },
+    {
+        "header": "3Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/qualitative.png",
+                "caption": "Figure 3:Qualitative comparison on perspective NVS.Given perspective input views, each method generates a video along the same camera path.\nPerspective methods generate only a narrow field of view, so they often hallucinate objects or lose the scene layout under large viewpoint changes.Surroundgenerates the whole 360° field of view, so its views stay consistent with the input views.",
+                "position": 592
+            }
+        ]
+    },
+    {
+        "header": "4Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/single_pano.png",
+                "caption": "Figure 4:Surroundstill makes full use of an input panorama that lies off the camera path.Here, the camera path does not pass through the input panorama (bottom left).\nMatrix-3D starts from an incomplete render and carries its holes and errors into the video.Surroundalso sees the cube faces of the panorama as input views, so it recovers the scene where the renders are wrong or missing.",
+                "position": 630
+            },
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/recon3d_qual.png",
+                "caption": "Table 4:The 360° videos ofSurroundgive the highest-quality 3D reconstructions.3DGUT reconstructs each ScanNet++ scene from the input views alone, whileArtiFixer-3DandSurround-3Ddistill the generated novel views into the initial 3DGUT reconstruction.\nCompared with ArtiFixer, the 360° videos ofSurroundcover more of the scene and are globally consistent, leading to better 3D reconstructions.",
+                "position": 828
+            },
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/showcase360_crops.png",
+                "caption": "Figure 5:Surroundgenerates high-resolution (2880×\\times1440) 360° videos from one or more input images.We show the input images and the camera path (left), the generated videos with their renders (middle), and perspective crops that stay consistent across frames (right).",
+                "position": 885
+            }
+        ]
+    },
+    {
+        "header": "5Conclusion",
+        "images": []
+    },
+    {
+        "header": "LLM Usage Statement",
+        "images": []
+    },
+    {
+        "header": "Acknowledgements",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "ARender Conditioning",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/render_adapter.png",
+                "caption": "Figure S1:Render conditioning.An encoder maps the render patch at the location of each video token and its coverage (the fraction of its pixels that the render covers) to a feature, which we concatenate with the noise levelttinto a condition𝐜\\mathbf{c}.\nIn every transformer block, zero-initialized layers map𝐜\\mathbf{c}to a scale𝜸\\bm{\\gamma}and a shift𝜷\\bm{\\beta}for the RMSNorm layers before self-attention and feed-forward.",
+                "position": 2374
+            },
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/curation.png",
+                "caption": "Figure S2:Effect of data curation.Both models generate the same ScanNet++[94]scene (two frames, with zoomed crops of the ceiling lamp).\nTrained on all videos (top), the model reproduces their stitching seams, which cut and smear the rim of the lamp; trained on the curated videos (bottom), it does not.",
+                "position": 2379
+            }
+        ]
+    },
+    {
+        "header": "BTraining Data",
+        "images": []
+    },
+    {
+        "header": "CTraining Details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/eval_paths.png",
+                "caption": "Figure S3:Test paths on Replica and Sekai2.Left:the first and last frames of a test video, with the four input views outlined.\nEach input view of the first frame is paired with one of the last frame (same color).Right:the camera path seen from above (start∙\\bullet, end■\\blacksquare), with the viewing direction over time (blue to orange), for a heading that interpolates linearly between the paired input views and for one that also turns away from them.\nThe dotted lines show the directions of the input views.",
+                "position": 2425
+            }
+        ]
+    },
+    {
+        "header": "DEvaluation Details",
+        "images": []
+    },
+    {
+        "header": "EAdditional Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/long_rollout.png",
+                "caption": "Figure S6:Consistency in autoregressive rollout.The camera returns to the same pose every 81 frames, so all four visits share the same camera pose and point-cloud render.\nDiffusion Forcing accumulates errors, whereas the four-step student (Self Forcing + DMD) stays consistent.\nNote how the bed cover changes across the visits of Diffusion Forcing.",
+                "position": 3018
+            }
+        ]
+    },
+    {
+        "header": "FQualitative Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/qual_supp.png",
+                "caption": "Figure S7:High-resolution (2880×\\times1440) 360° videos generated bySurroundfrom one or more input images.For each scene, we show the input images and the camera path through the reconstructed point cloud (left), the camera path colored from start to end, and two frames of the generated video, each with its point-cloud render (black: not covered) in the top-left corner (right).",
+                "position": 3084
+            },
+            {
+                "img": "https://arxiv.org/html/2612.22924/2612.22924v1/qual_supp2.png",
+                "caption": "Figure S8:More high-resolution (2880×\\times1440) 360° videos generated bySurround.Layout as inFigureS7.",
+                "position": 3088
+            }
+        ]
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
