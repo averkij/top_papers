@@ -1,0 +1,2449 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_000.jpg",
+                "caption": "Figure 1:Qualitative examples from DNPMorph.We show two representative morph sequences produced by our method, each with seven intermediate frames between the endpoint images.",
+                "position": 293
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_002.jpg",
+                "caption": "",
+                "position": 313
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_004.jpg",
+                "caption": "",
+                "position": 320
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_006.jpg",
+                "caption": "",
+                "position": 327
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_008.jpg",
+                "caption": "",
+                "position": 334
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_010.jpg",
+                "caption": "",
+                "position": 341
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_012.jpg",
+                "caption": "",
+                "position": 348
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_014.jpg",
+                "caption": "",
+                "position": 355
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair011/frame_016.jpg",
+                "caption": "",
+                "position": 362
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_000.jpg",
+                "caption": "",
+                "position": 370
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_002.jpg",
+                "caption": "",
+                "position": 377
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_004.jpg",
+                "caption": "",
+                "position": 384
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_006.jpg",
+                "caption": "",
+                "position": 391
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_008.jpg",
+                "caption": "",
+                "position": 398
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_010.jpg",
+                "caption": "",
+                "position": 405
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_012.jpg",
+                "caption": "",
+                "position": 412
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_014.jpg",
+                "caption": "",
+                "position": 419
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/cake_burger/frame_016.jpg",
+                "caption": "",
+                "position": 426
+            }
+        ]
+    },
+    {
+        "header": "2Related work",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/method.png",
+                "caption": "Figure 2:DNPMorph framework.A morph is represented by a noise-latent path, passed through a fixed diffusion-process map and a decoder to obtain a sequence of frames in pixel space. DNPMorph optimizes the interior latents (𝒛1,…,𝒛N−2\\bm{z}_{1},\\dots,\\bm{z}_{N-2}) under a sequence-level objective on the decoded frames. Gradients flow through the decoder and decoded-path objective, but not through the diffusion process.Orangeandbluemark the components that are differentiated and not differentiated, respectively. Endpoint latents𝒛0,𝒛N−1\\bm{z}_{0},\\bm{z}_{N-1}are obtained by inverting the input images and remain fixed.",
+                "position": 453
+            }
+        ]
+    },
+    {
+        "header": "3Problem setup and diffusion mapping",
+        "images": []
+    },
+    {
+        "header": "4Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/method_qualitative_main.png",
+                "caption": "Figure 3:DNPMorph coarse-to-fine refinement.Starting from the noise SLERP path, DNPMorph first optimizes the sparse frames𝒢1\\mathcal{G}_{1}while keeping the endpoints fixed. The path is then densified by local SLERP within the optimized coarse segments, followed by refinement of all non-endpoint frames𝒢2\\mathcal{G}_{2}. This coarse-to-fine schedule reduces mid-path drift and yields a smoother transition that remains more consistent with the endpoints.",
+                "position": 511
+            }
+        ]
+    },
+    {
+        "header": "5Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/CAHQ_pair006/frame_000.png",
+                "caption": "Figure 4:Qualitative examples produced by DNPMorph.We show six representative morphs; for each pair, we display the two endpoints and three intermediate frames.",
+                "position": 696
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/CAHQ_pair006/frame_004.png",
+                "caption": "",
+                "position": 719
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/CAHQ_pair006/frame_008.png",
+                "caption": "",
+                "position": 726
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/CAHQ_pair006/frame_012.png",
+                "caption": "",
+                "position": 733
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/CAHQ_pair006/frame_016.png",
+                "caption": "",
+                "position": 740
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/Metamorphosis_raccoon/frame_000.png",
+                "caption": "",
+                "position": 747
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/Metamorphosis_raccoon/frame_004.png",
+                "caption": "",
+                "position": 754
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/Metamorphosis_raccoon/frame_008.png",
+                "caption": "",
+                "position": 761
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/Metamorphosis_raccoon/frame_012.png",
+                "caption": "",
+                "position": 768
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/Metamorphosis_raccoon/frame_016.png",
+                "caption": "",
+                "position": 775
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/wave/frame_000.png",
+                "caption": "",
+                "position": 783
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/wave/frame_004.png",
+                "caption": "",
+                "position": 790
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/wave/frame_008.png",
+                "caption": "",
+                "position": 797
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/wave/frame_012.png",
+                "caption": "",
+                "position": 804
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/wave/frame_016.png",
+                "caption": "",
+                "position": 811
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_000.png",
+                "caption": "",
+                "position": 818
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_004.png",
+                "caption": "",
+                "position": 825
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_008.png",
+                "caption": "",
+                "position": 832
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_012.png",
+                "caption": "",
+                "position": 839
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_016.png",
+                "caption": "",
+                "position": 846
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/AFHQ_pair029/frame_000.png",
+                "caption": "",
+                "position": 854
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/AFHQ_pair029/frame_004.png",
+                "caption": "",
+                "position": 861
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/AFHQ_pair029/frame_008.png",
+                "caption": "",
+                "position": 868
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/AFHQ_pair029/frame_012.png",
+                "caption": "",
+                "position": 875
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/AFHQ_pair029/frame_016.png",
+                "caption": "",
+                "position": 882
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/van_pearl/frame_000.png",
+                "caption": "",
+                "position": 889
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/van_pearl/frame_004.png",
+                "caption": "",
+                "position": 896
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/van_pearl/frame_008.png",
+                "caption": "",
+                "position": 903
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/van_pearl/frame_012.png",
+                "caption": "",
+                "position": 910
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/van_pearl/frame_016.png",
+                "caption": "",
+                "position": 917
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_000.png",
+                "caption": "Figure 5:Qualitative comparison.Compared with prior methods, our approach yields smoother transitions while maintaining intermediate frames that remain more consistent with the endpoints.",
+                "position": 950
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_002.png",
+                "caption": "",
+                "position": 973
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_004.png",
+                "caption": "",
+                "position": 980
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_006.png",
+                "caption": "",
+                "position": 987
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_008.png",
+                "caption": "",
+                "position": 994
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_010.png",
+                "caption": "",
+                "position": 1001
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_012.png",
+                "caption": "",
+                "position": 1008
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_014.png",
+                "caption": "",
+                "position": 1015
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/slerp/class_d_dog/frame_016.png",
+                "caption": "",
+                "position": 1022
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_002.png",
+                "caption": "",
+                "position": 1044
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_004.png",
+                "caption": "",
+                "position": 1051
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_006.png",
+                "caption": "",
+                "position": 1058
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_008.png",
+                "caption": "",
+                "position": 1065
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_010.png",
+                "caption": "",
+                "position": 1072
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_012.png",
+                "caption": "",
+                "position": 1079
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/DiffMorpher/class_d_dog/frame_014.png",
+                "caption": "",
+                "position": 1086
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/02.png",
+                "caption": "",
+                "position": 1115
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/04.png",
+                "caption": "",
+                "position": 1122
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/06.png",
+                "caption": "",
+                "position": 1129
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/08.png",
+                "caption": "",
+                "position": 1136
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/10.png",
+                "caption": "",
+                "position": 1143
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/12.png",
+                "caption": "",
+                "position": 1150
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/GeoMorph/class_d_dog/14.png",
+                "caption": "",
+                "position": 1157
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_002.png",
+                "caption": "",
+                "position": 1186
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_004.png",
+                "caption": "",
+                "position": 1193
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_006.png",
+                "caption": "",
+                "position": 1200
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_008.png",
+                "caption": "",
+                "position": 1207
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_010.png",
+                "caption": "",
+                "position": 1214
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_012.png",
+                "caption": "",
+                "position": 1221
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/IMPUS/class_d_dog/frame_014.png",
+                "caption": "",
+                "position": 1228
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_002.png",
+                "caption": "",
+                "position": 1257
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_004.png",
+                "caption": "",
+                "position": 1264
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_006.png",
+                "caption": "",
+                "position": 1271
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_008.png",
+                "caption": "",
+                "position": 1278
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_010.png",
+                "caption": "",
+                "position": 1285
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_012.png",
+                "caption": "",
+                "position": 1292
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/FreeMorph/class_d_dog/frame_014.png",
+                "caption": "",
+                "position": 1299
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_002.png",
+                "caption": "",
+                "position": 1328
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_006.png",
+                "caption": "",
+                "position": 1342
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_010.png",
+                "caption": "",
+                "position": 1356
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/Ours/class_d_dog/frame_014.png",
+                "caption": "",
+                "position": 1370
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/pca_2d_combined_mean_only.png",
+                "caption": "Table 3:Gaussianity via random 1D projections.AD is the mean Anderson–Darling statistic; DP and SW are meanpp-values. Percent columns are projection pass rates under AD<0.752<0.752and DP/SWp>0.05p>0.05. SD 2.1 is reported inTasker et al. (2026); the remaining rows are computed on AFHQ.",
+                "position": 1682
+            }
+        ]
+    },
+    {
+        "header": "6Conclusion",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Appendix ATheoretical extensions and proofs",
+        "images": []
+    },
+    {
+        "header": "Appendix BEmpirical diagnostics for the assumptions of Corollary1(withλ=0\\lambda=0)",
+        "images": []
+    },
+    {
+        "header": "Appendix CAdditional experimental details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_000.jpg",
+                "caption": "Figure S2:Qualitative ablation comparison on a representative MorphBench pair.We show the effect of using a single-stage optimization and of removing each loss term, compared with the full model.",
+                "position": 2927
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_002.jpg",
+                "caption": "",
+                "position": 2950
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_004.jpg",
+                "caption": "",
+                "position": 2957
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_006.jpg",
+                "caption": "",
+                "position": 2964
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_008.jpg",
+                "caption": "",
+                "position": 2971
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_010.jpg",
+                "caption": "",
+                "position": 2978
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_012.jpg",
+                "caption": "",
+                "position": 2985
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_014.jpg",
+                "caption": "",
+                "position": 2992
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/single_stage/frame_016.jpg",
+                "caption": "",
+                "position": 2999
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_002.jpg",
+                "caption": "",
+                "position": 3021
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_004.jpg",
+                "caption": "",
+                "position": 3028
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_006.jpg",
+                "caption": "",
+                "position": 3035
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_008.jpg",
+                "caption": "",
+                "position": 3042
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_010.jpg",
+                "caption": "",
+                "position": 3049
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_012.jpg",
+                "caption": "",
+                "position": 3056
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_dino/frame_014.jpg",
+                "caption": "",
+                "position": 3063
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_002.jpg",
+                "caption": "",
+                "position": 3092
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_004.jpg",
+                "caption": "",
+                "position": 3099
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_006.jpg",
+                "caption": "",
+                "position": 3106
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_008.jpg",
+                "caption": "",
+                "position": 3113
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_010.jpg",
+                "caption": "",
+                "position": 3120
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_012.jpg",
+                "caption": "",
+                "position": 3127
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_lpips/frame_014.jpg",
+                "caption": "",
+                "position": 3134
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_002.jpg",
+                "caption": "",
+                "position": 3163
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_004.jpg",
+                "caption": "",
+                "position": 3170
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_006.jpg",
+                "caption": "",
+                "position": 3177
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_008.jpg",
+                "caption": "",
+                "position": 3184
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_010.jpg",
+                "caption": "",
+                "position": 3191
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_012.jpg",
+                "caption": "",
+                "position": 3198
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/wo_pdv/frame_014.jpg",
+                "caption": "",
+                "position": 3205
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_002.jpg",
+                "caption": "",
+                "position": 3234
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_004.jpg",
+                "caption": "",
+                "position": 3241
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_006.jpg",
+                "caption": "",
+                "position": 3248
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_008.jpg",
+                "caption": "",
+                "position": 3255
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_010.jpg",
+                "caption": "",
+                "position": 3262
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_012.jpg",
+                "caption": "",
+                "position": 3269
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/ablations_jpeg_only_q85/chair03/full/frame_014.jpg",
+                "caption": "",
+                "position": 3276
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_000.jpg",
+                "caption": "Figure S3:Direct decoded-frame optimization can exploit optimized metrics without visibly improving the morph.We compare the initialization (noise-space SLERP), direct𝒀\\bm{Y}optimization, and DNPMorph-150 on a representative MorphBench pair. Direct𝒀\\bm{Y}optimization strongly reduces the optimized LPIPS/DINO/PDV objective, but yields worse held-out DreamSim-PPL and FID, as reported in Tab.S4.",
+                "position": 3385
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_002.jpg",
+                "caption": "",
+                "position": 3407
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_004.jpg",
+                "caption": "",
+                "position": 3414
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_006.jpg",
+                "caption": "",
+                "position": 3421
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_008.jpg",
+                "caption": "",
+                "position": 3428
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_010.jpg",
+                "caption": "",
+                "position": 3435
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_012.jpg",
+                "caption": "",
+                "position": 3442
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_014.jpg",
+                "caption": "",
+                "position": 3449
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/Metamorphosis_boy_girl_3/frame_016.jpg",
+                "caption": "",
+                "position": 3456
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_002.jpg",
+                "caption": "",
+                "position": 3472
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_004.jpg",
+                "caption": "",
+                "position": 3479
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_006.jpg",
+                "caption": "",
+                "position": 3486
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_008.jpg",
+                "caption": "",
+                "position": 3493
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_010.jpg",
+                "caption": "",
+                "position": 3500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_012.jpg",
+                "caption": "",
+                "position": 3507
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DirectY/Metamorphosis_boy_girl_3/frame_014.jpg",
+                "caption": "",
+                "position": 3514
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_002.jpg",
+                "caption": "",
+                "position": 3537
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_004.jpg",
+                "caption": "",
+                "position": 3544
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_006.jpg",
+                "caption": "",
+                "position": 3551
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_008.jpg",
+                "caption": "",
+                "position": 3558
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_010.jpg",
+                "caption": "",
+                "position": 3565
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_012.jpg",
+                "caption": "",
+                "position": 3572
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_boy_girl_3/frame_014.jpg",
+                "caption": "",
+                "position": 3579
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/path_length_curves_level2_iterations_normalized.png",
+                "caption": "Figure S4:Relative path-length reduction during the dense stage on MorphBench.Each curve is normalized by its value at iteration00of the dense stage. LPIPS-PPL and DINO-PPL are part of the DNPMorph objective, while DreamSim-PPL is held out.",
+                "position": 3605
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/user_study_screenshot.png",
+                "caption": "Figure S5:A screenshot of a representative example from the human perceptual study.The order of the pairwise comparison is random, and users were asked a two-alternative forced-choice question to select their preferred morphing results.",
+                "position": 4036
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter000/frame_000.jpg",
+                "caption": "Figure S6:Intermediate results along the sparse stage for the representative boy-to-girl pair.Rows correspond to the two endpoints and the three intermediate frames optimized in the sparse stage. The inner frames are progressively refined toward a smoother and more endpoint-consistent transition.",
+                "position": 4050
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter000/frame_004.jpg",
+                "caption": "",
+                "position": 4123
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter010/frame_004.jpg",
+                "caption": "",
+                "position": 4130
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter020/frame_004.jpg",
+                "caption": "",
+                "position": 4137
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter030/frame_004.jpg",
+                "caption": "",
+                "position": 4144
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter040/frame_004.jpg",
+                "caption": "",
+                "position": 4151
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter050/frame_004.jpg",
+                "caption": "",
+                "position": 4158
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter060/frame_004.jpg",
+                "caption": "",
+                "position": 4165
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter070/frame_004.jpg",
+                "caption": "",
+                "position": 4172
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter000/frame_008.jpg",
+                "caption": "",
+                "position": 4181
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter010/frame_008.jpg",
+                "caption": "",
+                "position": 4188
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter020/frame_008.jpg",
+                "caption": "",
+                "position": 4195
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter030/frame_008.jpg",
+                "caption": "",
+                "position": 4202
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter040/frame_008.jpg",
+                "caption": "",
+                "position": 4209
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter050/frame_008.jpg",
+                "caption": "",
+                "position": 4216
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter060/frame_008.jpg",
+                "caption": "",
+                "position": 4223
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter070/frame_008.jpg",
+                "caption": "",
+                "position": 4230
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter000/frame_012.jpg",
+                "caption": "",
+                "position": 4239
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter010/frame_012.jpg",
+                "caption": "",
+                "position": 4246
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter020/frame_012.jpg",
+                "caption": "",
+                "position": 4253
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter030/frame_012.jpg",
+                "caption": "",
+                "position": 4260
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter040/frame_012.jpg",
+                "caption": "",
+                "position": 4267
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter050/frame_012.jpg",
+                "caption": "",
+                "position": 4274
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter060/frame_012.jpg",
+                "caption": "",
+                "position": 4281
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter070/frame_012.jpg",
+                "caption": "",
+                "position": 4288
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/frames_along_opt_jpeg_only_q85/iter000/frame_016.jpg",
+                "caption": "",
+                "position": 4297
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_1_lpips_curve.png",
+                "caption": "(a)LPIPS loss.",
+                "position": 4355
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_1_lpips_curve.png",
+                "caption": "(a)LPIPS loss.",
+                "position": 4358
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_1_dino_curve.png",
+                "caption": "(b)DINO loss.",
+                "position": 4361
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_1_pdv_curve.png",
+                "caption": "(c)PDV loss.",
+                "position": 4364
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_1_total_curve.png",
+                "caption": "(d)Total weighted loss.",
+                "position": 4367
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_refine_lpips_curve.png",
+                "caption": "(a)LPIPS loss.",
+                "position": 4373
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_refine_lpips_curve.png",
+                "caption": "(a)LPIPS loss.",
+                "position": 4376
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_refine_dino_curve.png",
+                "caption": "(b)DINO loss.",
+                "position": 4379
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_refine_pdv_curve.png",
+                "caption": "(c)PDV loss.",
+                "position": 4382
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/loss_curves/stage_refine_total_curve.png",
+                "caption": "(d)Total weighted loss.",
+                "position": 4385
+            }
+        ]
+    },
+    {
+        "header": "Appendix DAdditional results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/method_qualitative_supp.png",
+                "caption": "Figure S9:DNPMorph coarse-to-fine refinement.Another representative example of the two-stage refinement process shown in Fig.3. Starting from a sparse path, we first optimize frames4,8,124,8,12, densify the path by local SLERP, and then refine all non-endpoint frames.",
+                "position": 4409
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_000.jpg",
+                "caption": "Figure S10:Additional qualitative comparison on another representative pair.The same comparison as in Fig.5, shown here for a different representative pair. Our approach yields smoother transitions while maintaining intermediate frames that remain more consistent with the endpoints. We show 7 intermediate frames.",
+                "position": 4416
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_002.jpg",
+                "caption": "",
+                "position": 4439
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_004.jpg",
+                "caption": "",
+                "position": 4446
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_006.jpg",
+                "caption": "",
+                "position": 4453
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_008.jpg",
+                "caption": "",
+                "position": 4460
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_010.jpg",
+                "caption": "",
+                "position": 4467
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_012.jpg",
+                "caption": "",
+                "position": 4474
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_014.jpg",
+                "caption": "",
+                "position": 4481
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/morph4data_dog9/frame_016.jpg",
+                "caption": "",
+                "position": 4488
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_002.jpg",
+                "caption": "",
+                "position": 4510
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_004.jpg",
+                "caption": "",
+                "position": 4517
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_006.jpg",
+                "caption": "",
+                "position": 4524
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_008.jpg",
+                "caption": "",
+                "position": 4531
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_010.jpg",
+                "caption": "",
+                "position": 4538
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_012.jpg",
+                "caption": "",
+                "position": 4545
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/morph4data_dog9/frame_014.jpg",
+                "caption": "",
+                "position": 4552
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/02.jpg",
+                "caption": "",
+                "position": 4581
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/04.jpg",
+                "caption": "",
+                "position": 4588
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/06.jpg",
+                "caption": "",
+                "position": 4595
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/08.jpg",
+                "caption": "",
+                "position": 4602
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/10.jpg",
+                "caption": "",
+                "position": 4609
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/12.jpg",
+                "caption": "",
+                "position": 4616
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/morph4data_dog9/14.jpg",
+                "caption": "",
+                "position": 4623
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_002.jpg",
+                "caption": "",
+                "position": 4652
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_004.jpg",
+                "caption": "",
+                "position": 4659
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_006.jpg",
+                "caption": "",
+                "position": 4666
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_008.jpg",
+                "caption": "",
+                "position": 4673
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_010.jpg",
+                "caption": "",
+                "position": 4680
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_012.jpg",
+                "caption": "",
+                "position": 4687
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/morph4data_dog9/frame_014.jpg",
+                "caption": "",
+                "position": 4694
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_002.jpg",
+                "caption": "",
+                "position": 4723
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_004.jpg",
+                "caption": "",
+                "position": 4730
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_006.jpg",
+                "caption": "",
+                "position": 4737
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_008.jpg",
+                "caption": "",
+                "position": 4744
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_010.jpg",
+                "caption": "",
+                "position": 4751
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_012.jpg",
+                "caption": "",
+                "position": 4758
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/morph4data_dog9/frame_014.jpg",
+                "caption": "",
+                "position": 4765
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_002.jpg",
+                "caption": "",
+                "position": 4794
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_004.jpg",
+                "caption": "",
+                "position": 4801
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_006.jpg",
+                "caption": "",
+                "position": 4808
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_008.jpg",
+                "caption": "",
+                "position": 4815
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_010.jpg",
+                "caption": "",
+                "position": 4822
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_012.jpg",
+                "caption": "",
+                "position": 4829
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_dog9/frame_014.jpg",
+                "caption": "",
+                "position": 4836
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_000.jpg",
+                "caption": "Figure S11:Additional qualitative comparison on another representative pair.The same comparison as in Fig.5, shown here for a different representative pair. Our approach yields smoother transitions while maintaining intermediate frames that remain more consistent with the endpoints. We show 7 intermediate frames.",
+                "position": 4851
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_002.jpg",
+                "caption": "",
+                "position": 4874
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_004.jpg",
+                "caption": "",
+                "position": 4881
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_006.jpg",
+                "caption": "",
+                "position": 4888
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_008.jpg",
+                "caption": "",
+                "position": 4895
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_010.jpg",
+                "caption": "",
+                "position": 4902
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_012.jpg",
+                "caption": "",
+                "position": 4909
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_014.jpg",
+                "caption": "",
+                "position": 4916
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/van_mona/frame_016.jpg",
+                "caption": "",
+                "position": 4923
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_002.jpg",
+                "caption": "",
+                "position": 4945
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_004.jpg",
+                "caption": "",
+                "position": 4952
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_006.jpg",
+                "caption": "",
+                "position": 4959
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_008.jpg",
+                "caption": "",
+                "position": 4966
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_010.jpg",
+                "caption": "",
+                "position": 4973
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_012.jpg",
+                "caption": "",
+                "position": 4980
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/van_mona/frame_014.jpg",
+                "caption": "",
+                "position": 4987
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/02.jpg",
+                "caption": "",
+                "position": 5016
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/04.jpg",
+                "caption": "",
+                "position": 5023
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/06.jpg",
+                "caption": "",
+                "position": 5030
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/08.jpg",
+                "caption": "",
+                "position": 5037
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/10.jpg",
+                "caption": "",
+                "position": 5044
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/12.jpg",
+                "caption": "",
+                "position": 5051
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/van_mona/14.jpg",
+                "caption": "",
+                "position": 5058
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_002.jpg",
+                "caption": "",
+                "position": 5087
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_004.jpg",
+                "caption": "",
+                "position": 5094
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_006.jpg",
+                "caption": "",
+                "position": 5101
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_008.jpg",
+                "caption": "",
+                "position": 5108
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_010.jpg",
+                "caption": "",
+                "position": 5115
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_012.jpg",
+                "caption": "",
+                "position": 5122
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/van_mona/frame_014.jpg",
+                "caption": "",
+                "position": 5129
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_002.jpg",
+                "caption": "",
+                "position": 5158
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_004.jpg",
+                "caption": "",
+                "position": 5165
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_006.jpg",
+                "caption": "",
+                "position": 5172
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_008.jpg",
+                "caption": "",
+                "position": 5179
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_010.jpg",
+                "caption": "",
+                "position": 5186
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_012.jpg",
+                "caption": "",
+                "position": 5193
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/van_mona/frame_014.jpg",
+                "caption": "",
+                "position": 5200
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_002.jpg",
+                "caption": "",
+                "position": 5229
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_004.jpg",
+                "caption": "",
+                "position": 5236
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_006.jpg",
+                "caption": "",
+                "position": 5243
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_008.jpg",
+                "caption": "",
+                "position": 5250
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_010.jpg",
+                "caption": "",
+                "position": 5257
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_012.jpg",
+                "caption": "",
+                "position": 5264
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_mona/frame_014.jpg",
+                "caption": "",
+                "position": 5271
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_000.jpg",
+                "caption": "Figure S12:Additional qualitative comparison on another representative pair.The same comparison as in Fig.5, shown here for a different representative pair. Our approach yields smoother transitions while maintaining intermediate frames that remain more consistent with the endpoints. We show 7 intermediate frames.",
+                "position": 5286
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_002.jpg",
+                "caption": "",
+                "position": 5309
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_004.jpg",
+                "caption": "",
+                "position": 5316
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_006.jpg",
+                "caption": "",
+                "position": 5323
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_008.jpg",
+                "caption": "",
+                "position": 5330
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_010.jpg",
+                "caption": "",
+                "position": 5337
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_012.jpg",
+                "caption": "",
+                "position": 5344
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_014.jpg",
+                "caption": "",
+                "position": 5351
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/slerp/CAHQ_pair002/frame_016.jpg",
+                "caption": "",
+                "position": 5358
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_002.jpg",
+                "caption": "",
+                "position": 5380
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_004.jpg",
+                "caption": "",
+                "position": 5387
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_006.jpg",
+                "caption": "",
+                "position": 5394
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_008.jpg",
+                "caption": "",
+                "position": 5401
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_010.jpg",
+                "caption": "",
+                "position": 5408
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_012.jpg",
+                "caption": "",
+                "position": 5415
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/DiffMorpher/CAHQ_pair002/frame_014.jpg",
+                "caption": "",
+                "position": 5422
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/02.jpg",
+                "caption": "",
+                "position": 5451
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/04.jpg",
+                "caption": "",
+                "position": 5458
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/06.jpg",
+                "caption": "",
+                "position": 5465
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/08.jpg",
+                "caption": "",
+                "position": 5472
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/10.jpg",
+                "caption": "",
+                "position": 5479
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/12.jpg",
+                "caption": "",
+                "position": 5486
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/GeoMorph/CAHQ_pair002/14.jpg",
+                "caption": "",
+                "position": 5493
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_002.jpg",
+                "caption": "",
+                "position": 5522
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_004.jpg",
+                "caption": "",
+                "position": 5529
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_006.jpg",
+                "caption": "",
+                "position": 5536
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_008.jpg",
+                "caption": "",
+                "position": 5543
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_010.jpg",
+                "caption": "",
+                "position": 5550
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_012.jpg",
+                "caption": "",
+                "position": 5557
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/IMPUS/CAHQ_pair002/frame_014.jpg",
+                "caption": "",
+                "position": 5564
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_002.jpg",
+                "caption": "",
+                "position": 5593
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_004.jpg",
+                "caption": "",
+                "position": 5600
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_006.jpg",
+                "caption": "",
+                "position": 5607
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_008.jpg",
+                "caption": "",
+                "position": 5614
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_010.jpg",
+                "caption": "",
+                "position": 5621
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_012.jpg",
+                "caption": "",
+                "position": 5628
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/FreeMorph/CAHQ_pair002/frame_014.jpg",
+                "caption": "",
+                "position": 5635
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_002.jpg",
+                "caption": "",
+                "position": 5664
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_004.jpg",
+                "caption": "",
+                "position": 5671
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_006.jpg",
+                "caption": "",
+                "position": 5678
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_008.jpg",
+                "caption": "",
+                "position": 5685
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_010.jpg",
+                "caption": "",
+                "position": 5692
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_012.jpg",
+                "caption": "",
+                "position": 5699
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair002/frame_014.jpg",
+                "caption": "",
+                "position": 5706
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_000.jpg",
+                "caption": "Figure S13:Extended qualitative examples produced by DNPMorph.We show the same six pairs as in Fig.4, but with seven intermediate frames instead of three, together with five additional representative morphs.",
+                "position": 5724
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_002.jpg",
+                "caption": "",
+                "position": 5744
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_004.jpg",
+                "caption": "",
+                "position": 5751
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_006.jpg",
+                "caption": "",
+                "position": 5758
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_008.jpg",
+                "caption": "",
+                "position": 5765
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_010.jpg",
+                "caption": "",
+                "position": 5772
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_012.jpg",
+                "caption": "",
+                "position": 5779
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_014.jpg",
+                "caption": "",
+                "position": 5786
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair006/frame_016.jpg",
+                "caption": "",
+                "position": 5793
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_000.jpg",
+                "caption": "",
+                "position": 5801
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_002.jpg",
+                "caption": "",
+                "position": 5808
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_004.jpg",
+                "caption": "",
+                "position": 5815
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_006.jpg",
+                "caption": "",
+                "position": 5822
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_008.jpg",
+                "caption": "",
+                "position": 5829
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_010.jpg",
+                "caption": "",
+                "position": 5836
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_012.jpg",
+                "caption": "",
+                "position": 5843
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_014.jpg",
+                "caption": "",
+                "position": 5850
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/Metamorphosis_raccoon/frame_016.jpg",
+                "caption": "",
+                "position": 5857
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_000.jpg",
+                "caption": "",
+                "position": 5865
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_002.jpg",
+                "caption": "",
+                "position": 5872
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_004.jpg",
+                "caption": "",
+                "position": 5879
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_006.jpg",
+                "caption": "",
+                "position": 5886
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_008.jpg",
+                "caption": "",
+                "position": 5893
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_010.jpg",
+                "caption": "",
+                "position": 5900
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_012.jpg",
+                "caption": "",
+                "position": 5907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_014.jpg",
+                "caption": "",
+                "position": 5914
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/wave/frame_016.jpg",
+                "caption": "",
+                "position": 5921
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_000.jpg",
+                "caption": "",
+                "position": 5929
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_002.jpg",
+                "caption": "",
+                "position": 5936
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_004.jpg",
+                "caption": "",
+                "position": 5943
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_006.jpg",
+                "caption": "",
+                "position": 5950
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_008.jpg",
+                "caption": "",
+                "position": 5957
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_010.jpg",
+                "caption": "",
+                "position": 5964
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_012.jpg",
+                "caption": "",
+                "position": 5971
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_014.jpg",
+                "caption": "",
+                "position": 5978
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_d_dog/frame_016.jpg",
+                "caption": "",
+                "position": 5985
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_000.jpg",
+                "caption": "",
+                "position": 5993
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_002.jpg",
+                "caption": "",
+                "position": 6000
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_004.jpg",
+                "caption": "",
+                "position": 6007
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_006.jpg",
+                "caption": "",
+                "position": 6014
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_008.jpg",
+                "caption": "",
+                "position": 6021
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_010.jpg",
+                "caption": "",
+                "position": 6028
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_012.jpg",
+                "caption": "",
+                "position": 6035
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_014.jpg",
+                "caption": "",
+                "position": 6042
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/AFHQ_pair029/frame_016.jpg",
+                "caption": "",
+                "position": 6049
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_000.jpg",
+                "caption": "",
+                "position": 6057
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_002.jpg",
+                "caption": "",
+                "position": 6064
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_004.jpg",
+                "caption": "",
+                "position": 6071
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_006.jpg",
+                "caption": "",
+                "position": 6078
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_008.jpg",
+                "caption": "",
+                "position": 6085
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_010.jpg",
+                "caption": "",
+                "position": 6092
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_012.jpg",
+                "caption": "",
+                "position": 6099
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_014.jpg",
+                "caption": "",
+                "position": 6106
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/van_pearl/frame_016.jpg",
+                "caption": "",
+                "position": 6113
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_000.jpg",
+                "caption": "",
+                "position": 6121
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_002.jpg",
+                "caption": "",
+                "position": 6128
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_004.jpg",
+                "caption": "",
+                "position": 6135
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_006.jpg",
+                "caption": "",
+                "position": 6142
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_008.jpg",
+                "caption": "",
+                "position": 6149
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_010.jpg",
+                "caption": "",
+                "position": 6156
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_012.jpg",
+                "caption": "",
+                "position": 6163
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_014.jpg",
+                "caption": "",
+                "position": 6170
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair23/frame_016.jpg",
+                "caption": "",
+                "position": 6177
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_000.jpg",
+                "caption": "",
+                "position": 6185
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_002.jpg",
+                "caption": "",
+                "position": 6192
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_004.jpg",
+                "caption": "",
+                "position": 6199
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_006.jpg",
+                "caption": "",
+                "position": 6206
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_008.jpg",
+                "caption": "",
+                "position": 6213
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_010.jpg",
+                "caption": "",
+                "position": 6220
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_012.jpg",
+                "caption": "",
+                "position": 6227
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_014.jpg",
+                "caption": "",
+                "position": 6234
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/scream/frame_016.jpg",
+                "caption": "",
+                "position": 6241
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_000.jpg",
+                "caption": "",
+                "position": 6249
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_002.jpg",
+                "caption": "",
+                "position": 6256
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_004.jpg",
+                "caption": "",
+                "position": 6263
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_006.jpg",
+                "caption": "",
+                "position": 6270
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_008.jpg",
+                "caption": "",
+                "position": 6277
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_010.jpg",
+                "caption": "",
+                "position": 6284
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_012.jpg",
+                "caption": "",
+                "position": 6291
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_014.jpg",
+                "caption": "",
+                "position": 6298
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/CAHQ_pair004/frame_016.jpg",
+                "caption": "",
+                "position": 6305
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_000.jpg",
+                "caption": "",
+                "position": 6313
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_002.jpg",
+                "caption": "",
+                "position": 6320
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_004.jpg",
+                "caption": "",
+                "position": 6327
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_006.jpg",
+                "caption": "",
+                "position": 6334
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_008.jpg",
+                "caption": "",
+                "position": 6341
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_010.jpg",
+                "caption": "",
+                "position": 6348
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_012.jpg",
+                "caption": "",
+                "position": 6355
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_014.jpg",
+                "caption": "",
+                "position": 6362
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/class_a_king/frame_016.jpg",
+                "caption": "",
+                "position": 6369
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_000.jpg",
+                "caption": "",
+                "position": 6377
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_002.jpg",
+                "caption": "",
+                "position": 6384
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_004.jpg",
+                "caption": "",
+                "position": 6391
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_006.jpg",
+                "caption": "",
+                "position": 6398
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_008.jpg",
+                "caption": "",
+                "position": 6405
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_010.jpg",
+                "caption": "",
+                "position": 6412
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_012.jpg",
+                "caption": "",
+                "position": 6419
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_014.jpg",
+                "caption": "",
+                "position": 6426
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/snow_mountain/frame_016.jpg",
+                "caption": "",
+                "position": 6433
+            }
+        ]
+    },
+    {
+        "header": "Appendix EApplicability to other backbones: SDXL",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair17/frame_000.jpg",
+                "caption": "Figure S14:Qualitative SDXL results.Three representative morph sequences from CAHQ produced by\nDNPMorph-50 using the SDXL backbone.\nEach sequence shows the two endpoints and three intermediate frames.",
+                "position": 6499
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair17/frame_004.jpg",
+                "caption": "",
+                "position": 6519
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair17/frame_008.jpg",
+                "caption": "",
+                "position": 6526
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair17/frame_012.jpg",
+                "caption": "",
+                "position": 6533
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair17/frame_016.jpg",
+                "caption": "",
+                "position": 6540
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair21/frame_000.jpg",
+                "caption": "",
+                "position": 6548
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair21/frame_004.jpg",
+                "caption": "",
+                "position": 6555
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair21/frame_008.jpg",
+                "caption": "",
+                "position": 6562
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair21/frame_012.jpg",
+                "caption": "",
+                "position": 6569
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair21/frame_016.jpg",
+                "caption": "",
+                "position": 6576
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair28/frame_000.jpg",
+                "caption": "",
+                "position": 6584
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair28/frame_004.jpg",
+                "caption": "",
+                "position": 6591
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair28/frame_008.jpg",
+                "caption": "",
+                "position": 6598
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair28/frame_012.jpg",
+                "caption": "",
+                "position": 6605
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs/SDXL/Ours/pair28/frame_016.jpg",
+                "caption": "",
+                "position": 6612
+            }
+        ]
+    },
+    {
+        "header": "Appendix FAlgorithm",
+        "images": []
+    },
+    {
+        "header": "Appendix GRuntime and compute–quality tradeoff",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/runtime_tradeoff_morphbench_hierarchy_clean.png",
+                "caption": "Figure S15:Compute–quality tradeoff along the dense stage on MorphBench.The sparse-stage output is kept fixed, and we evaluate the generated paths every55iterations during the dense stage. The horizontal axis shows total runtime per pair, including the fixed sparse-stage runtime. The blue curve shows the DNPMorph trajectory as additional dense-stage optimization iterations are used. The black square marks DNPMorph-50, and the black star marks DNPMorph-150. The remaining markers show the non-SLERP competing methods, each plotted at its measured runtime from Tab.S9and its MorphBench metric value from Tab.2. This visualizes the runtime–quality landscape: competing methods are faster, while DNPMorph trades additional test-time optimization for stronger smoothness.",
+                "position": 6685
+            }
+        ]
+    },
+    {
+        "header": "Appendix HLimitations and failure cases",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_000.jpg",
+                "caption": "Figure S16:Representative failure cases of DNPMorph.Even with direct noise-path optimization, difficult endpoint pairs can still exhibit temporally unnatural motion, abrupt semantic changes, unstable correspondences, or intermediate frames that are locally plausible but not well aligned with either endpoint.",
+                "position": 6762
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_002.jpg",
+                "caption": "",
+                "position": 6782
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_004.jpg",
+                "caption": "",
+                "position": 6789
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_006.jpg",
+                "caption": "",
+                "position": 6796
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_008.jpg",
+                "caption": "",
+                "position": 6803
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_010.jpg",
+                "caption": "",
+                "position": 6810
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_012.jpg",
+                "caption": "",
+                "position": 6817
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_014.jpg",
+                "caption": "",
+                "position": 6824
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/dog_jump/frame_016.jpg",
+                "caption": "",
+                "position": 6831
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_000.jpg",
+                "caption": "",
+                "position": 6839
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_002.jpg",
+                "caption": "",
+                "position": 6846
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_004.jpg",
+                "caption": "",
+                "position": 6853
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_006.jpg",
+                "caption": "",
+                "position": 6860
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_008.jpg",
+                "caption": "",
+                "position": 6867
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_010.jpg",
+                "caption": "",
+                "position": 6874
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_012.jpg",
+                "caption": "",
+                "position": 6881
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_014.jpg",
+                "caption": "",
+                "position": 6888
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/masa_bird/frame_016.jpg",
+                "caption": "",
+                "position": 6895
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_000.jpg",
+                "caption": "",
+                "position": 6903
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_002.jpg",
+                "caption": "",
+                "position": 6910
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_004.jpg",
+                "caption": "",
+                "position": 6917
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_006.jpg",
+                "caption": "",
+                "position": 6924
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_008.jpg",
+                "caption": "",
+                "position": 6931
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_010.jpg",
+                "caption": "",
+                "position": 6938
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_012.jpg",
+                "caption": "",
+                "position": 6945
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_014.jpg",
+                "caption": "",
+                "position": 6952
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/chair12/frame_016.jpg",
+                "caption": "",
+                "position": 6959
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_000.jpg",
+                "caption": "",
+                "position": 6967
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_002.jpg",
+                "caption": "",
+                "position": 6974
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_004.jpg",
+                "caption": "",
+                "position": 6981
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_006.jpg",
+                "caption": "",
+                "position": 6988
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_008.jpg",
+                "caption": "",
+                "position": 6995
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_010.jpg",
+                "caption": "",
+                "position": 7002
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_012.jpg",
+                "caption": "",
+                "position": 7009
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_014.jpg",
+                "caption": "",
+                "position": 7016
+            },
+            {
+                "img": "https://arxiv.org/html/2612.33102/2612.33102v1/figs/morphs_jpeg_only_q85/Ours/morph4data_class_c_pair4/frame_016.jpg",
+                "caption": "",
+                "position": 7023
+            }
+        ]
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]

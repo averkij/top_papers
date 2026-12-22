@@ -1,0 +1,619 @@
+{
+    "paper_title": "RealQ-Bench: Evaluating AI Agents on Core Tasks for Autonomous Quantum Laboratories",
+    "authors": [
+        "Xuanhe Zhou",
+        "Tianjie Hu",
+        "Xusheng Xu",
+        "Xiaoxiao Hu",
+        "Yukai Wu",
+        "Ding Wang",
+        "Buke Hu",
+        "Hongxu Liu",
+        "Jianqiao Deng",
+        "Hongtao Xue",
+        "Runqing Zhang",
+        "Zhixin Cui",
+        "Mingyu Gao",
+        "Nuozhou Fang",
+        "Shixuan Zhu",
+        "Jiaxin Tian",
+        "Fan Wu",
+        "Hongbin Liu",
+        "Zhenghao Fang",
+        "Gui-Lu Long"
+    ],
+    "sections": [
+        {
+            "title": "Abstract",
+            "content": "To run quantum experiments autonomously, AI agents must design circuits, adapt them to hardware constraints, and use noisy measurements to decide what to test next. Existing benchmarks rarely assess whether agents that excel at circuit design can also infer physical parameters from experimental data. We introduce RealQ-Bench, a benchmark of 20 quantum laboratory workflows spanning eight task families. The 7 simulation and 13 hardware-oriented workflows range from mapping circuits onto a grid of qubits to estimating excitation energies from spectra. Each task specifies what the agent can observe and which resources it can use. Executable verifiers check solutions against mathematical constraints and physical tolerances. We evaluate 14 model-harness configurations across 308 scored runs. The mean overall score across configurations is 0.3109. GPT-6.3 Astra with Codex leads overall (0.5869) and earns full credit on all four compilation tasks (yet ranks 13th on pulse calibration from archived scans). On the three inference tasks, even the best configuration averages only 0.2393."
+        },
+        {
+            "title": "Start",
+            "content": "RealQ-Bench: Evaluating AI Agents on Core Tasks for Autonomous Quantum Laboratories Xuanhe Zhou1,2*, Tianjie Hu3*, Xusheng Xu4*, Xiaoxiao Hu4, Yukai Wu1,2, Ding Wang3, Buke Hu3, Hongxu Liu3, Jianqiao Deng3, Hongtao Xue4, Runqing Zhang4, Zhixin Cui2, Mingyu Gao1,2, Nuozhou Fang2, Shixuan Zhu5, Jiaxin Tian2, Fan Wu1,2, Hongbin Liu3, Zhenghao Fang3, Gui-Lu Long6 1 Shanghai Jiao Tong University 2 Theseus Labs 3 TAIYI Quantum 4 QuSpect 5 Scientica Labs 6 Tsinghua University *Equal contribution Corresponding authors Abstract To run quantum experiments autonomously, AI agents must design circuits, adapt them to hardware constraints, and use noisy measurements to decide what to test next. Existing benchmarks rarely assess whether agents that excel at circuit design can also infer physical parameters from experimental data. We introduce RealQ-Bench, benchmark of 20 quantum laboratory workflows spanning eight task families. The 7 simulation and 13 hardware-oriented workflows range from mapping circuits onto grid of qubits to estimating excitation energies from spectra. Each task specifies what the agent can observe and which resources it can use. Executable verifiers check solutions against mathematical constraints and physical tolerances. We evaluate 14 modelharness configurations across 308 scored runs. The mean overall score across configurations is 0.3109. GPT-6.3 Astra with Codex leads overall (0.5869) and earns full credit on all four compilation tasks (yet ranks 13th on pulse calibration from archived scans). On the three inference tasks, even the best configuration averages only 0.2393."
+        },
+        {
+            "title": "Project Page",
+            "content": "Code & Dataset"
+        },
+        {
+            "title": "Task Index",
+            "content": "Fixed points Modeling State readout Phase oracle Excitedbandencoding Synthesis a n c S b i nF ull n RealQ-Bench Gate tuning Cold-start CZcalibration Inference Predict spins Energy levels multiplier Ring pilatio & o ntrol Parity checks d kin g id A s p"
+        },
+        {
+            "title": "Quantum engineer",
+            "content": "Which circuit works? How can the device run it? Experimental scientist and calibration engineer What should we probe? Theory Circuit Hardware Controller Readout M38 A1 Cp3 Q3 E1 B1 Predict readout Build circuit Map gates Design checks Set RF phases Infer couplings Choose probe 0110 1011 I1 Agent in action Simulated AOM control 101.1 MHz 320 µs per slot Real QPU Curate data Derive tasks Raise difficulty Collect new measurements to fill gaps Read spectrum 56 magnitudes and 3 phasors Set RF phases 8 phase codes over 80 slots Model the AOM Predict the optical spectrum Test robustness Vary receiver drift Refine phases if needed Figure 1 From quantum laboratory work to agent tasks in RealQ-Bench. (1) Upper right. Each screen pairs typical laboratory role with example tasks an agent could perform. (2) Upper left. The inner ring shows the seven domains of RealQ-Bench, and the outer ring links to selected tasks in each domain  (Table 13)  . (3) Lower right. In I1, the agent tunes radio-frequency (RF) phases for simulated acousto-optic modulator (AOM) to match target spectrum despite receiver drift. (4) Lower left. Our automated pipeline turns curated measurements from real quantum processors into progressively harder tasks. We collect new measurements to fill gaps in task coverage."
+        },
+        {
+            "title": "1 Introduction",
+            "content": "1 AI agents now contribute to wide range of scientific endeavors, from experimentally validated protein design to crystal property prediction and electronic circuit design [13]. Quantum laboratories offer particularly promising yet demanding setting for these agents. As quantum computing advances toward the MEGAQUOP era, in which quantum computers could reliably execute one million operations in single computation [4], the ability to simultaneously control more qubits expands both the range of scientific questions researchers can investigate and the variety of experiments they can design to address them. This growing experimental freedom poses fundamental challenge. As the space of possible experiments rapidly expands, researchers must determine which experiments are most informative under practical hardware and measurement constraints. As illustrated in Figure 1, this requires closely coordinated decisions across multiple roles, from quantum scientists designing circuits and quantum engineers mapping them onto physical devices to experimental scientists interpreting measurements and selecting subsequent probes. This raises natural question: Can AI agents autonomously navigate this expanding experimental space and refine their decisions based on experimental feedback? From specification to an experiment. Consider three other decisions an agent might make. In compilation, six-qubit circuit must run on 2 3 grid. Only neighbors can interact directly. better placement can save gates, provided the transformed circuit preserves the target operation. In instrument control, the engineer fixes pulse timing and amplitude. The agent chooses phases that concentrate power in the desired frequency bands of an acousto-optic modulator while suppressing unwanted peaks. In error correction, the agent must find one pattern of parity checks that identifies single-qubit errors at several code sizes. Its weakest encoding rate across sizes determines the quality of the design. Each decision calls for different test of success. What existing evaluations measure. Recent studies illustrate the range of evidence available for such tests. Claude improved quantum circuits using feedback on resource costs [5], and Gemini produced quantum programs with machine-checked proofs of correctness and resource bounds [6]. AlphaQubit inferred logical errors from experimental surface-code measurements [7]. Other agents have restored laser lock in neutralatom experiment and refined calibrations on six-qubit superconducting chip [8, 9]. These studies establish what individual systems can do in specific experiments. Comparing systems across experiments also requires specifying the evidence available at decision time and the precision the measurements justify. QCalEval tests the interpretation of calibration plots [10]. StabilizerBench verifies circuits for quantum error correction [11]. QIQCBench evaluates agents on tasks that include calibration, control, and compilation in virtual laboratory [12]. One question remains open. Do agents that design efficient circuits also recover hidden physical parameters from measurements on processor, or choose useful probes when they can query device model? Our approach. To address this evaluation gap, we introduce RealQ-Bench, benchmark designed to systematically evaluate AI agents across quantum laboratory workflows. RealQ-Bench is built around three core design principles. (1) RealQ-Bench incorporates large-scale experimental data collected from quantum processors, including 286,700 measurement shots across 150 circuits and 420 calibration cases comprising spectroscopy, Rabi, and Ramsey scans, enabling agents to reason over noisy measurements under realistic experimental conditions. (2) RealQ-Bench provides 22 executable task packages covering 20 scientific workflows across eight task families. Its automated execution framework provisions isolated environments, loads task-specific data and tools, and supports adaptive experimentation through six-qubit digital twin with explicit time and measurement budgets. (3) RealQ-Bench employs trajectory-driven task refinement and verification framework that jointly optimizes task specifications, reference solutions, and executable verifiers. Each workflow is evaluated against task-specific mathematical constraints, physical tolerances, and resource costs, enabling automated assessment without relying on LLM judges. Benchmark Impact. With RealQ-Bench, we can test whether agents that excel at compiling circuits can also calibrate qubits from noisy measurements. GPT-6.3 Astra with Codex ranks first overall and earns full credit on all four compilation tasks, yet ranks 13th of 14 on calibration from archived scans. With all 113 sample points available, it estimates both frequency and amplitude corrections within tolerance in just 23 of 418 eligible cases. With 39 points, it succeeds in 26 cases on the uniform grid and 10 on the nonuniform grid."
+        },
+        {
+            "title": "2 RELATED WORK",
+            "content": "2 Table 1 Experimental evidence and agent interaction in selected benchmarks. Shots refers to processor bitstrings or counts, Control to probes chosen by the agent, and Scans to archived calibration plots or traces. Benchmark Task or environment Shots Control Scans Basis for evaluation Processor workloads Circuits, processors, and programs RevLib [13], MQT Bench [14] Synthesis and mapping QASMBench [15], SupermarQ [16] QCircuitBench [17], StabilizerBench [11] Measurements and experimental control Calibration plots QCalEval [10] Virtual instruments q-devBench [18] Simulated devices and QIQCBench [12] abstract tasks Algorithm and code synthesis General agents and professional work SWE-bench [19], Terminal-Bench [20] GDPval [21], RLI [22] Agents Last Exam [23] Professional projects Professional software Repository or shell Exec. Logical and mapped circuit costs Execution fidelity and application metrics Functional correctness and fault tolerance Expert reference answers Measurement and analysis rubrics Experiment logs and hidden parameters Tests and final system state Task-dependent Task-dependent Expert review of deliverables Executable checks and rubrics RealQ-Bench Circuits, records, device models Circuit behavior, physical estimates, and resource use indicates access in an evaluated agent task. dash indicates no such access. Exec. denotes measurements used to evaluate processor. In RealQ-Bench, adaptive control takes place on the digital twin. Even if these successes are disjoint, at least 359 cases remain unsolved on all three grids. Our contributions are summarized below. We introduce RealQ-Bench, benchmark of quantum laboratory workflows spanning eight task families. We pair processor measurements with circuit descriptions and session records to test generalization within an experiment. We develop an automated evaluation framework that combines isolated execution, budgeted interaction with digital twin, and independent verification. We adopt the self-evolving data engine (data-R1 ) to analyze execution trajectories of frontier models to uncover capability gaps and guide the joint evolution of scientific tasks and their verification mechanisms. We evaluate 14 modelharness configurations on RealQ-Bench over 308 scored runs. We find that (1) nine of the 20 workflows remain below half credit for every configuration, (2) the best mean scores for measurement inference and calibration are only 0.2393 and 0.2828, respectively, and (3) the automatic ranking correlates strongly with the ranking derived from 130 expert assessments of 94 trajectories (Spearmans ρ = 0.898)."
+        },
+        {
+            "title": "2 Related Work",
+            "content": "Two agents may both calibrate qubit but face different scientific questions. Given completed scan, the agent must infer correction from the available measurements. Given access to device, it must also decide whether another measurement would change that correction enough to justify its cost. We compare benchmarks along two dimensions, what evidence the agent receives and which decisions it controls (Figure 2). Table 1 summarizes how each benchmark evaluates the resulting work."
+        },
+        {
+            "title": "2 RELATED WORK",
+            "content": "2."
+        },
+        {
+            "title": "Quantum Grounding and Agent Autonomy",
+            "content": "Choose experiments TwinLab-Bench QIQCBench q-devBench Produce an artifact Answer question No agent OSWorld ALE Terminal-Bench GDPval SWE-bench RLI QCircuitBench StabilizerBench Virtuallab Tooluse HLE QuantumBench QCalEval Statictasks RevLib MQT Bench QASMBench SupermarQ RealQ-Bench (ours) Labfrontier General tasks Theory & circuits Device models Processor data Records + twin Sources of quantum evidence Figure 2 Sources of evidence and scope of agent decisions. Columns distinguish the evidence available to an agent. Rows indicate the most autonomous action in the selected tasks. The bottom row contains resources used to evaluate circuits or processors. In RealQ-Bench, agents analyze archived processor records and can choose new experiments on digital twin. Note (1) positions are illustrative and indicate the types of evidence and decisions covered by each benchmark and (2) benchmark may support different capabilities across distinct tasks."
+        },
+        {
+            "title": "2.1 Benchmarks for Quantum Computing",
+            "content": "Circuits and processors. circuit can serve as workload for comparing devices or as design problem for an agent. RevLib pairs reversible functions with implementations [13], and MQT Bench follows algorithms through successive compilation stages [14]. QASMBench and SupermarQ use processor outputs to study execution fidelity and application performance [15, 16]. These resources make it possible to compare implementations of the same computation across devices. Quantum reasoning and program synthesis. QuantumBench tests conceptual knowledge [24]. Qiskit HumanEval and QCircuitBench extend evaluation to programs and circuits generated by language models [17, 25]. StabilizerBench examines state preparation, circuit optimization, and fault-tolerant synthesis across 192 stabilizer codes [11]. An audit of quantum coding benchmarks found that assumptions about unspecified outputs could change programs score [26]. This distinction matters in compilation, where different qubit layouts can implement the same logical operation. In RealQ-Bench, the agent can exploit this freedom to reduce circuit depth or the number of two-qubit gates under device constraints. Measurement interpretation and adaptive control. QCalEval asks models to interpret plots, assess fits, and extract calibration parameters from 57 hardware and 186 simulated examples [10]. In q-devBench, agents adjust virtual instruments that interpolate recorded measurements in most of its 37 tasks [18]. QIQCBench covers 49 tasks across calibration, control, error correction, compilation, sensing, and many-body inference. Its reported experiments use simulations and device-independent tasks, while Quantum-Harbor also supports replay and live hardware [12]. These benchmarks primarily evaluate circuits, compilers, and processors. RealQ-Bench extends evaluation to diverse range of scientific and engineering decisions that agents make when working with these resources."
+        },
+        {
+            "title": "2.2 Benchmarks for General AI Agents",
+            "content": "From answers to actions. Humanitys Last Exam tests answers to expert-written questions [27]. Interactive benchmarks can also examine what an agent changes. SWE-bench tests proposed patch, Terminal-Bench checks the resulting system state, and OSWorld and OSWorld 2.0 evaluate tasks on desktop [19, 20, 28, 29]. Gaia2 introduces events that occur independently of the agent [30]. In quantum laboratory, even repeated"
+        },
+        {
+            "title": "3 COLLECTION AND CURATION OF REALQ-BENCH",
+            "content": "3.1 execution of the same circuit can produce different observations. An agent must decide whether discrepancy warrants new experiment or is consistent with sampling variation. Professional and scientific workflows. GDPval and the Remote Labor Index use expert review to assess professional deliverables [21, 22]. Agents Last Exam combines executable checks with rubrics [23], while Workspace-Bench tests whether agents can reconstruct dependencies across files [31]. In scientific work, these dependencies often determine whether an experimental comparison is valid. For example, measurement record becomes interpretable only when the agent can associate it with the preparation circuit, measurement basis, and experimental session. FrontierPhysics combines executable checks with physicists judgments [32]. TwinLab-Bench compares reports from simulated experiments with withheld laboratory results [33], and AI4Sci-Bench reruns analyses on research groups data or simulator [34]. We study related question within single processor session. Given measurements from some circuits, can an agent predict how the same device will respond to different sequence of operations? The XXZ quench task makes this question testable by providing all circuit descriptions while withholding outcomes for selected circuits."
+        },
+        {
+            "title": "3 Collection and Curation of RealQ-Bench",
+            "content": "A laboratory record captures the measurements scientist chose to make. It rarely records all the alternatives the scientist considered. Thus, central challenge in constructing scientific benchmarks is reconstructing the decision-making process from incomplete experimental records. These records typically document the experiments scientists performed, while leaving their alternative hypotheses, discarded strategies, and intermediate decisions largely unobserved. To turn such records into agent tasks, we first identify the decision that remains open at particular stage of the experiment. We then reconstruct the evidence available at that stage and determine how to assess the resulting prediction, circuit, or control setting. Figure 3 illustrates this process for measurement inference and gate calibration. Part I. Laboratory data collection Part II. Task curation and verification (1) Gather data (2) Set access (3) Build tasks (4) Revise with Data-R1 (5) Review tasks Example: XXZ quench 33 circuits Circuits and device graphs QPU shots and scan records Six-qubit digital twin 24 visible 9 held out Outcomes Outcomes Prompt, tools and inputs Submitted artifact Private verifier Example: CZ repetition test 1 5 16 Review trace Revise task Blind run Check grader Expert review 10 supplied by authors 12 revised locally 22 packages Figure 3 Collection and curation of RealQ-Bench. Left, we pair each experiment with the evidence available at decision time. In the XXZ quench example, the agent sees outcomes for 24 of 33 circuits. Right, we use agent trajectories and expert review to refine the tasks. In the controlled-Z (CZ) repetition example, repeating the pulse reveals errors that may be difficult to detect in single application."
+        },
+        {
+            "title": "3.1 Design Principles",
+            "content": "Preserve the information available at decision time. We first specify which observations an agent can connect across task. For completed experiment, we retain the relationship between circuit, its measurement basis, and its outcomes. For an ongoing calibration, we also preserve the cost of gathering evidence. An agent that spends most of its shots refining one candidate pulse has fewer opportunities to test alternatives. Verify scientific outcomes while allowing alternative solutions.. Many laboratory problems admit several valid answers. Two compilers can route the same computation through different qubits. Two instrument programs can use different phase sequences to concentrate power in the same frequency bands. We therefore evaluate what the submitted artifact does under the stated physical constraints. All 20 workflows use"
+        },
+        {
+            "title": "3 COLLECTION AND CURATION OF REALQ-BENCH",
+            "content": "3.3 executable checks independent of language models judgment. For circuits tested on sampled inputs, agreement provides empirical evidence of equivalence. Separate variation in the observations from variation in the objective. For the scan calibration task (K1), we keep the qubit records and the requested corrections fixed while varying which scan points are visible. Two sparse grids contain the same number of points at different locations. Comparing them tests sensitivity to point placement, whereas comparing either grid with the full scan also changes the number of observations. All three conditions belong to one workflow."
+        },
+        {
+            "title": "3.2 Dataset Construction",
+            "content": "Collecting laboratory evidence. We collect three kinds of inputs. (1) Design specifications pair target operation with constraints such as coupling graph, native gate set, or the timing of an instrument program [35]. (2) Experimental records associate measurements with the circuits and sessions that produced them. The inference tasks draw on 286,700 processor shots and 74,000 simulated shots. (3) Interactive experiments let agents choose pulses and observe the response of six-qubit transmon model under time and shot budgets. The digital twin allows different agents to pursue different measurement sequences from common starting point. Constructing complementary inference tasks. There are two ways to pose prediction problem using set of circuits and measurements. In the clusterIsing task (E1), we give the agent observations for all 27 states but disclose the preparation parameters and phase labels for only 12. The agent must infer both the phases and the couplings of the remaining 15 states from aggregate counts. In the XXZ quench task (E3), we reverse what is missing. The agent sees all 33 circuit descriptions and outcomes for 24 of them. It must predict 207 site polarizations and nearest-neighbor correlations for the other nine circuits in the same session. The first task asks which physical state could explain an observation. The second asks what specified preparation will produce."
+        },
+        {
+            "title": "3.3 Task Curation",
+            "content": "Tracing information leakage. We inspect trial trajectories to determine whether an agent can recover an answer without making the intended scientific decision. In pilot calibration task, status field disclosed the target. Removing that field still left 280 of 320 decisions recoverable from later histories. We divided the task into eight stages so that the agent commits to 40 decisions before seeing the next set of observations. This example illustrates why checking each record in isolation can miss dependencies across time. Trajectory-driven task and verifier refinement.. We employ Data-R1, our self-evolving data engine, to analyze execution trajectories of frontier AI agents and identify capability gaps, unintended shortcuts, and weaknesses in existing evaluation criteria. Based on these findings, we jointly refine task specifications, reference solutions, and executable verifiers. Each revision is validated through reference solutions, negative controls, and independent trial runs, followed by expert review to ensure that the original scientific objective is preserved. Selecting the evaluation set. We considered 20 initial tasks and 60 variants, conducting blind trials on 59 variants and reviewing the remaining design separately. more difficult variant could also introduce an unintended change. For instance, revision of the two-signal processing task changed the interference pattern without accounting for the resulting change in precision, so experts retained the preceding version. The final set contains 10 author-supplied and 12 revised task packages. Three packages represent the sampling conditions of K1, leaving 20 distinct workflows. Appendix B.1 distinguishes the pilot collection from this evaluation set."
+        },
+        {
+            "title": "4 BENCHMARK ANALYSIS",
+            "content": "4."
+        },
+        {
+            "title": "4.1 Workflow Coverage and Difficulty",
+            "content": "We group the 20 workflows in RealQ-Bench according to the scientific decisions they require. Seven workflows focus on quantum modeling and algorithm synthesis (Sim.). The remaining 13 involve hardware-constrained design, analysis of experimental records, or adaptive experimentation with digital twin (HW.). Table 2 defines the two groups used in the leaderboard. Table 2 Workflows and attempts per pass. Sim. and HW correspond to the groups in Table 4. The share of workflows determines each groups contribution to the Overall score. K1 has three sampling conditions."
+        },
+        {
+            "title": "Attempts",
+            "content": "Sim. HW M2, M3, M36, M38, A1, A2, A4 Cp1Cp4, E1E3, Q1Q3, I1, B1, K"
+        },
+        {
+            "title": "Eight families",
+            "content": "7 13 20 7"
+        },
+        {
+            "title": "Share",
+            "content": "35% 65% 100% Workflows and observation conditions. One pass comprises 22 attempts. Nineteen workflows each require one attempt. In MQCal (K1), the agent estimates the same two corrections from three different views of the same 420 calibration cases. We treat Base, Uniform13, and Design13 as conditions of single workflow. This design lets us study changes in sampling density and placement while giving calibration the same weight per workflow as any other task. Evidence across task families. The eight families in Figure 4a differ in what agents can learn from their inputs. compilation task supplies circuit and its allowed connections. An inference task can supply individual measurement outcomes, summary of those outcomes, or just the circuit for which the agent must predict them. In K1, reducing the number of observations changes which parts of an oscillation the agent sees. Panels (c)(e) summarize these differences. (a) Task Families (b) Mean Workflow Score (c) Circuit Observations 1 1 4 3 1 3 4 Modeling Synthesis Compilation Error correction Instruments Inference CZ calibration Scan calibration 20% 30% < 0.25 50% 0.25 < 0.50 0.50 9 Bitstrings Counts only Withheld 170 (d) Input Formats (e) Points per Scan (f) Reasoning Events (g) Score Coverage 20 20 12 15 10 5 a 4 2 1 MD PY"
+        },
+        {
+            "title": "QASM",
+            "content": "TXT"
+        },
+        {
+            "title": "CSV",
+            "content": "PNG 0 JSON 60 o 40 20 Base Sparse grids 51 21 13 13 13 0 Spec. Rabi Scan stage Ramsey a 3 2 0 a 10 8 6 2 0 0 3 6 12 14 Configurations scoring 0.5 0 50 100 150 200 250 300 Events per workflow Figure 4 Workflow coverage, evidence, and performance in RealQ-Bench. (a) Each outer segment represents one workflow. (b) Shares of workflows by mean score across 14 configurations. (c) Outcomes available for 224 inference circuits. (d) Input formats can overlap within workflow. (e) Samples per scan in K1. (f) Reasoning events per workflow for Qwen4 Max with Qwen Code. (g) Each bar counts workflows on which exactly configurations scored at least 0.5 (see detailed experimental results in Section 5). Variation within family. The four modeling workflows span both extremes. All 14 configurations score at least 0.5 on conditioned fixed points (M36), whereas none reaches 0.5 on singular limits (M2) or changes in dimension (M3). The number of recorded reasoning events also varies widely, from 23 to 280 per workflow for Qwen4 Max with Qwen Code (panel f). These counts describe one configurations activity. Table 7 reports the scores and event counts for each workflow."
+        },
+        {
+            "title": "4 BENCHMARK ANALYSIS",
+            "content": "4.2 Table 3 Scientific decisions across eight task families. Workflow IDs link to the task descriptions in Appendix C. Family Workflows What the agent must decide Design from mathematical specification Modeling M2 singular limits, M3 dimension changes, M36 fixed points, M38 state distinction A1 oracle, A2 signal processing, A4 encoder Engineering under hardware constraints Compilation Synthesis Error correction Instrument control Cp1 multiplier, Cp2 counter, Cp3 Fredkin, Cp4 phase estimation Q1 postselection, Q2 Pauli products, Q3 cyclic codes I1 modulator programming Measurement and calibration Inference E1 phases, E2 energies, E3 quench CZ calibration B1 digital twin Scan calibration K1 Base, Uniform13, Design13 Determine which states satisfy the model and which measurement outcomes follow from them. Choose circuit or pulse sequence that realizes prescribed phase, interference pattern, or energy band. Map logical qubits and route interactions to reduce depth or the number of controlled-Z (CZ) gates. Select parity checks, logical preparations, or code structures that work across operating conditions. Set drive phases to reproduce spectrum under timing and amplitude constraints. Infer couplings and energy levels or predict the response of processor on unseen circuits. Allocate measurements across three qubit pairs and tune repeatable gate for each pair. Infer frequency and amplitude corrections from archived scans at different sampling densities."
+        },
+        {
+            "title": "4.2 Generalization Across Inputs and Devices",
+            "content": "The design workflows in Table 3 require two kinds of generalization. In modeling, the agent develops procedure that applies to new inputs. In synthesis and control, the agent often has to commit to one design that works under several conditions. D1. Fixed points and postselection. In Deutschs model of closed timelike curves [36], state must remain unchanged under quantum channel. Several states can meet that requirement. M3 asks when the dimension of the set of fixed points changes, M36 asks which fixed point maximizes entropy subject to additional observations, and M38 asks how preparation label affects the readout. M2 poses related ambiguity in postselection [37, 38]. As the probability of the selected outcome vanishes, does the conditional state approach the same limit along different paths? In A1, the agent must reproduce relative phases across 4,096 basis inputs using D2. Algorithm synthesis. prescribed set of parity operations. A2 couples two branches of circuit through the same 57 phase settings, which the branches read in different orders. Changing single setting affects both branches and can alter many of the 3,249 complex Fourier coefficients of their interference pattern. In A4, the agent must choose one pulse sequence before learning which of two crystal orientations it will encounter. D3. Hardware-aware compilation. The four compilation workflows cover seven circuitdevice pairs. Cp1 and Cp2 target circuit depth, which depends on the operations that can run in parallel. Cp3 and Cp4 target the number of CZ gates. These objectives can favor different routes through device. For example, spare site in the counter circuit (Cp2) gives the compiler more routing options, but the circuit must return that site to its initial state. Figure 5 illustrates how similar gate counts can conceal different routes. Each of the four phase-estimation circuits uses nine couplers on 19-site device. In the first circuit, 54 of 211 CZ gates act on sites 3 and 15. In the second, this link remains available but carries no gates. The calibrated circuit and the available connections both vary across these examples. In Q1, each station on 192-qubit device can measure D4. Error correction and instrument control. just one adjacent pair. The agent must choose parity-check layout that remains useful as error patterns change. Q2 requires shared logical preparations across many readout experiments, and Q3 requires the same cyclic checks to work at three ring sizes. Instrument control (I1) presents similar constraint in the time domain. An 80-slot phase sequence must reproduce the measured spectrum of an acousto-optic modulator under receiver drift."
+        },
+        {
+            "title": "4 BENCHMARK ANALYSIS",
+            "content": "4.3 (a) CZ routing on 19 sites (b) CZ gates by coupler 0 9 6 13 54 35 43 11 17 1 4 7 12 14 10 16 18 5 12 8 Site 15 Site 16 3 415 1115 416 516 1016 Link 516 off"
+        },
+        {
+            "title": "Outer leaf cut",
+            "content": "54 0 53 18 35 45 21 43 32 15 21 42 12 42 49 18 32 Figure 5 Routing in the four reference circuits for phase estimation (Cp4). (a) Thicker blue edges carry more CZ gates in the first circuit. Gray edges are unused. (b) The six couplers incident on sites 15 and 16 carry different numbers of CZ gates across circuits. cross denotes an unavailable link and zero denotes an available but unused link."
+        },
+        {
+            "title": "4.3 Inference and Calibration from Measurements",
+            "content": "The inference workflows contain 360,700 measurement shots across 224 circuits. Of these, 286,700 come from quantum processors and 74,000 from simulation. Agents see individual bitstrings for 170 circuits, aggregate counts for 45, and no outcomes for nine (Figure 4c). The missing information differs across tasks. Agents may know the measured outcomes but have to infer the underlying parameters, or know the circuit but have to predict its outcomes. D5. Inference from fixed observations. Figure 6 illustrates three sources of uncertainty. In the cluster Ising experiment (E1), the agent receives just three aggregate counts for each of 15 unknown states. Twelve labeled states provide reference. All four antiferromagnetic references have staggered response below 0.82, giving clue to the phase. The agent must also infer two continuous coupling parameters for each state. In nuclear spectroscopy (E2), the agent observes all 89 records, including 15 processor checks and 74 simulated sequences. The oscillations in the return probability encode energy differences, but shifts in the controls change the oscillations and storage noise reduces their amplitude. The agent must separate these effects to estimate three excitation energies for each of four interactions. In the XXZ quench experiment (E3), the agent knows all 33 circuits but sees measurements for only 24. Ideal evolution conserves six excitations. In the example in panel (c), only 1,224 of 4,000 measured bitstrings (30.6%) contain six ones. Predicting the processors response therefore requires accounting for deviations from ideal dynamics. The nine remaining circuits each require 12 site polarizations and 11 nearest-neighbor correlations, for 207 predictions in total. In B1, the agent can choose its next experiment on six-qubit transmon D6. Adaptive gate calibration. digital twin. It must divide one million shots and 1.25 simulated hours among three qubit pairs. Repeating pulse can expose errors that are difficult to resolve in single application. For example, reducing the q1 drive to 98.8% of its reference amplitude yields an infidelity of 0.018% after one gate and 1.31% after 16 gates. The agent must decide when to stop probing one pair and turn to another. In K1, the agent must infer drive frequency and amplitude D7. Calibration from archived scans. corrections from fixed record. Spectroscopy locates the resonance, Rabi oscillations indicate how the drive amplitude affects the rotation, and Ramsey fringes reveal residual detuning. Figure 7 shows all three stages for one qubit. Its strongest measured spectral contrast occurs at an offset of +0.2 MHz. Uniform13 omits that sample, while Design13 retains it. Both sparse grids reduce the 113 measurements per case to 39, reduction of 65.5%. The effect differs across stages. Thirteen samples retain 61.9% of the spectroscopy grid and only 25.5% of the Ramsey grid. The two sparse grids also differ in placement. Consecutive Ramsey delays are 1620 ns apart in Uniform13 and 424 ns apart in Design13. Comparing these two conditions isolates the effect of where observations are taken at fixed sample count."
+        },
+        {
+            "title": "4 BENCHMARK ANALYSIS",
+            "content": "4.4 Figure 6 Measurement evidence in the three inference workflows. (a) Staggered responses of 12 labeled and 15 unlabeled states on quantum processing unit (QPU). (b) Return probability to 00 on pair (0, 1), with 1,000 shots per point. The QPU and simulation use the same nominal gates for R1. The shaded band shows the range of expected returns for case given storage and readout errors. (c) Site polarizations after an XXZ quench (t = 2, two steps, 81 CZ gates). Diamonds mark ideal values. Error bars in (b) and (c) show one standard error. (a) QPU spectroscopy (b) QPU Rabi oscillation (c) QPU Ramsey fringes Base data Base data Cosine fit Base data Cosine fit r C 40 30 20 10 0 +0.2 MHz i o j z m 1. 0.8 0.6 0.4 0.2 0.0 l b r a - i 1.0 0.8 0.6 0.4 0. 0.0 = 1.749 50 ns 2 1 1 2 0 1 2 0 0.05 0.10 0.15 0.20 Frequency offset (MHz) Drive amplitude scale Delay (µs) Figure 7 Three scans from the same archived calibration case. Dots show the Base measurements for (a) spectroscopy, (b) Rabi oscillations, and (c) Ramsey fringes. Upper and lower strips mark the positions retained by Uniform13 and Design13, respectively. The line in (a) connects samples. The cosine fits in (b) and (c) illustrate the Rabi half-period and Ramsey period. Appendix A.1 describes the measurements and fits."
+        },
+        {
+            "title": "4.4 Evaluation Protocol",
+            "content": "What the agent can observe. Following Agents Last Exam [23], we give each agent the task instructions, data, and tools in an isolated environment. The agent has up to five hours to complete an attempt without network access. Within this window, compiler can test proposed circuit, and calibration agent can request another measurement from the digital twin. An agent interpreting archived scans must work with the observations already available. How we compare configurations. We assess the solution available at the end of each attempt independently of the agents account of its work. This distinction matters when an agent runs out of time. circuit submitted before the deadline can still be evaluated, even if the agent was exploring further improvement. Section 5.1 explains how eligible attempts and the three K1 conditions contribute to the workflow scores."
+        },
+        {
+            "title": "5 EXPERIMENTS",
+            "content": "5."
+        },
+        {
+            "title": "5.1 Experimental Setup",
+            "content": "Configurations and runs. We evaluate 14 modelharness configurations across seven harnesses  (Table 4)  . Each configuration attempts the same 20 workflows. We distinguish the 1017 and 1214 releases of DeepSeek V4.1 Flash and report each model with the harness used in its evaluation. Since the models and harnesses vary together, difference between configurations can reflect either component. Each of the 14 configurations contributes 22 scored attempts, for total of 308. We evaluate one attempt per workflow, except for scan calibration (K1), which has three observation conditions. At the deadline, we grade the files the agent has submitted. For example, Claude Opus 5.5 submitted multiplier circuit (Cp1) before timing out and scored 0.7170. DeepSeek V4.1 Flash 1214 timed out on phase estimation (Cp4) without submitting circuit and scored zero. Metrics. Each attempt yields single score. For K1, we average the scores across the three conditions (Base, Uniform13, and Design13) to obtain single workflow score. Table 4 reports three means on [0, 1] scale. Sim. covers the seven modeling and algorithm synthesis workflows. HW covers the 13 hardware-oriented workflows. Overall (R) gives every workflow equal weight. For configuration with group means Sm and Hm, this yields Rm = 7Sm+13Hm . We compute differences before rounding the reported scores."
+        },
+        {
+            "title": "5.2 Main Results",
+            "content": "The 14 configurations achieve mean Overall score of only 0.3109. GPT-6.3 Astra with Codex ranks first (0.5869), followed by GPT-6.2 Astra (0.5337) and GPT-6.2 Sol (0.4803). Even the leading configuration exhibits substantial variation across scientific tasks, earning full credit on all four compilation workflows but ranking 13th on calibration from archived scans. Table 4 RealQ-Bench leaderboard (all 14 configurations). Each configuration contributes 22 scored attempts, one for each of 19 workflows and three for K1. Sim. and HW report mean scores on 7 modeling and algorithm synthesis workflows and 13 hardware-oriented workflows, respectively. Overall (R) weights all 20 workflows equally. Total and Mean report the estimated API cost for all 22 scored attempts and per scored attempt, respectively."
+        },
+        {
+            "title": "Runs",
+            "content": "Sim. HW Overall"
+        },
+        {
+            "title": "Total",
+            "content": "Mean All 20 workflows API cost (USD)"
+        },
+        {
+            "title": "Qwen Code\nClaude Code",
+            "content": "22 22 0.5197 0.5129 22 0.3959 22 0.4516 22 0.4396 22 0.4293 22 0.3493 22 0.3374 22 0.3272 22 0.3167 22 0.3118 22 0.1977 22 0.2037 22 0.5151 0.6255 0.5413 0.4627 0.4960 0.4306 0.4288 0.1772 0.2198 0.1240 0.0712 0.0761 0.0713 0.0789 0.0340 0.5869 90.87 0.5337 180.33 0.4803 27.82 0.4609 330.41 0.4379 803.23 0.4326 309.83 34.05 0.2654 0.2651 31.26 0.1987 106.74 0.1608 168.45 14.03 0.1603 0.1555 147.12 0.1205 71.63 0.0934 388.51 4.13 8.20 1.26 15.02 36.51 14.08 1.55 1.42 4.85 7.66 0.64 6.69 3.26 17.66 This ranking covers only the modelharness configurations tested in this study. We invite the community to evaluate additional models on RealQ-Bench and share their results via the project website. Cost of improving the score. Figure 8 identifies three configurations on the costscore frontier. DeepSeek V4.1 Flash 1017 has the lowest mean cost ($0.64 per attempt). GPT-6.2 Sol reaches 0.4803 at $1.26, and GPT-6.3 Astra reaches 0.5869 at $4.13. The latter also costs about half as much per attempt as the runner-up, GPT-6.2 Astra ($8.20). We estimate API costs from token usage and prices recorded on December 1718, 2026. For six MiniMax timeouts, we estimate usage from the number of steps."
+        },
+        {
+            "title": "5 EXPERIMENTS",
+            "content": "5.4 ) ( c 0. 0.6 0.5 0.4 0.3 0.2 0. 0.0 GPT-6.3 Astra $4.13 = 0.587 GPT-6.2 Astra Gemini 4 Neon Claude Opus 5. Claude Fable 5.2 GPT-6.2 Sol $1.26 = 0.480 DeepSeek Flash 1214 Hy4 DeepSeek Flash 1017 $0.64 = 0.160 Qwen4 Max MiniMax M4 Grok 4.7 GLM-5.4 Kimi K3.1 Pro $0.5 $ $2 $5 $10 $20 $50 Mean API cost per attempt (USD, log scale) Figure 8 Overall score and estimated API cost per attempt. Each point represents one configuration in Table 4. The horizontal axis shows mean cost per scored attempt in USD on logarithmic scale. The vertical axis shows over 20 workflows. The dashed line connects configurations that achieve higher score than every less expensive configuration. Finding 1. Two workflows account for 92.7% of the gap between the two leading configurations. The Astra models tie on 11 of the 20 workflows. Their largest difference occurs in cyclic code design (Q3), where single pair of check patterns must work across three code sizes. GPT-6.3 Astra scores 1.0000 and GPT-6.2 Astra scores 0.2653. On phase estimation across four heavy-hex layouts (Cp4), their scores are 1.0000 and 0.7500. Together, Q3 and Cp4 contribute 0.0492 of the 0.0531 overall difference. Across the other 18 workflows, the two models average 0.5410 and 0.5366."
+        },
+        {
+            "title": "5.3 Fine-Grained Analysis",
+            "content": "Variation across tasks. Figure 9 combines the two calibration families into one group for comparison. Modeling has the highest mean score (0.5524), followed by instrument control (0.4257), compilation (0.3808), and error correction (0.3036). Mean scores fall to 0.1650 for measurement inference, 0.1482 for synthesis, and 0.1043 for calibration. Claude Fable 5.2 has the highest observed mean on measurement inference (0.2393), narrowly ahead of GPT-6.2 Sol (0.2389). It also leads calibration (0.2828), largely through its performance on the digital twin (B1, 0.4164). Claude Opus 5.5 leads error correction (0.7783), followed by GPT-6.3 Astra and Claude Fable 5.2, tied at 0.7567. All three score 1.0000 on logical readout (Q2) and cyclic code design (Q3). The difference comes entirely from choosing parity-check layout that remains effective under changing error patterns (Q1). Finding 2. The strongest configuration in compilation ranks thirteenth on calibration from archived scans. GPT-6.3 Astra scores 1.0000 on each of the four compilation workflows but only 0.0470 on K1. MiniMax M4, thirteenth overall, leads K1 with 0.2233. The distinction is consequential for laboratory choosing an agent. compiler can check proposed circuit against known target, whereas calibration agent must infer the target setting from noisy response curve."
+        },
+        {
+            "title": "5.4 Simulation and Hardware Results",
+            "content": "Sensitivity to the task mix. Two modeling workflows, M36 and M38, account for 68.4% of the sum of Sim. workflow scores. Across configurations, they average 0.9083. The other five Sim. workflows average 0.1675, below the HW mean. This sensitivity limits what the group comparison can establish. The two groups involve different scientific objectives  (Table 2)  , so their difference cannot isolate the effect of running an experiment on physical processor. Task composition also affects the relative standing of individual configurations. GPT-6.2 Sol leads Gemini 4 Neon on Sim. (0.5129 versus 0.3959). Gemini leads on HW (0.4960 versus 0.4627), with particularly large advantage on Q2 (1.0000 versus 0.0888). Across all 20 equally weighted workflows, Sol finishes 0.0193 ahead."
+        },
+        {
+            "title": "5 EXPERIMENTS",
+            "content": "5.4 Modeling Modeling"
+        },
+        {
+            "title": "Calibration",
+            "content": "I fe c e"
+        },
+        {
+            "title": "Calibration",
+            "content": "n tio pila I fe c e"
+        },
+        {
+            "title": "QEC",
+            "content": "(a) Ranks 13 Modeling (b) Ranks 46 Modeling"
+        },
+        {
+            "title": "Calibration",
+            "content": "I fe c e"
+        },
+        {
+            "title": "Calibration",
+            "content": "n tio pila I fe c e"
+        },
+        {
+            "title": "QEC",
+            "content": "(c) Ranks 710 (d) Ranks"
+        },
+        {
+            "title": "Synthesis",
+            "content": "n tio pila C"
+        },
+        {
+            "title": "Synthesis",
+            "content": "n tio pila Model GPT-6.3 Astra GPT-6.2 Astra GPT-6.2 Sol Gemini 4 Neon Claude Fable 5.2 Claude Opus 5.5 Hy4 DeepSeek V4.1 Flash 1214 Qwen4 Max GLM-5. DeepSeek V4.1 Flash 1017 Grok 4.7 MiniMax M4 Kimi K3.1 Pro 14-system mean Rings at 0.25, 0.50, 0.75, and 1. Figure 9 Mean scores by scientific task group. Panels group configurations by Overall rank in Table 4. Each spoke averages the workflows in one group. Calibration combines adaptive gate calibration (B1) and archived scan calibration (K1). The dashed profile shows the mean across all 14 configurations. 0.7 0.6 0.5 0.4 0. 0.2 0.1 c e Sim. (7) HW (13) 0. Codex+GPT-6.3Astra Codex+GPT-6.2Astra Antigravity+Gemini4Neon Codex+GPT-6.2Sol ClaudeCode+Fable5.2 ClaudeCode+Opus5.5 ClaudeCode+Hy4 DeepSeek+Flash1214 QwenCode+Qwen4Max ClaudeCode+GLM-5.4 DeepSeek+Flash1017 GrokBuild+Grok4.7 MiniMaxCode+M4 ClaudeCode+KimiK3.1Pro Figure 10 Performance on Modeling and Synthesis vs. Hardware-Oriented Workflows. Paired bars reproduce the two group means in Table 4, ordered by decreasing Overall score. Sim. covers seven modeling and synthesis workflows. HW covers 13 hardware-oriented workflows, including offline design, archived measurements, and interaction with digital twin. Finding 3. The mean Sim. score exceeds the mean HW score, but the two highest-ranked configurations show the opposite pattern. Across the 14 configurations, Sim. averages 0.3791 and HW"
+        },
+        {
+            "title": "5 EXPERIMENTS",
+            "content": "5.5 averages 0.2741 (Figure 10). Only GPT-6.3 Astra, GPT-6.2 Astra, and Gemini 4 Neon score higher on HW. All three score 1.0000 on the first three compilation tasks, logical readout, and instrument control. GPT-6.2 Astra leads on Sim. by 0.0046, while GPT-6.3 Astra leads on HW by 0.0842."
+        },
+        {
+            "title": "5.5 Expert Rankings and Agreement with Automatic Evaluation",
+            "content": "Expert assessment. We compare the automatic scores of submitted solutions with expert judgments of how agents reached them. Experts rated physical rigor, solution strategy, and engineering robustness on scale from 1 to 3. We average the three ratings, combine reviews of the same trajectory, and then average over trials within each workflow and over reviewed workflows within each configuration. For K1, reviewers assessed only the Uniform13 condition. Coverage. Experts provided 130 assessments of 94 trajectories across seven workflows. Each configuration has reviews for five to seven workflows. Table 5 reports the expert mean alongside automatic ranks for all 20 workflows (All 20) and for the four workflows reviewed for every configuration (Shared 4). Table 5 Expert ranking of all 14 configurations. Automatic ranks cover all 20 workflows (All 20) or the four reviewed for every configuration (Shared 4). is the All 20 rank minus the expert rank. Positive values indicate rise."
+        },
+        {
+            "title": "Rank",
+            "content": "ID"
+        },
+        {
+            "title": "Mean",
+            "content": "All 20 Shared"
+        },
+        {
+            "title": "Auto rank",
+            "content": "1 2 3 4 5 6 7 8.5 8.5 10 11 12 13 14 C13 C02 C01 C03 C14 C05 C08 C12 C09 C11 T02 C06 C10 C07 GPT-6.3 Astra GPT-6.2 Sol GPT-6.2 Astra Claude Fable 5.2 Claude Opus 5.5 Gemini 4 Neon GLM-5.4 DeepSeek V4.1 Flash 1214 Qwen4 Max MiniMax M4 Hy4 Grok 4.7 DeepSeek V4.1 Flash 1017 Kimi K3.1 Pro 7 7 7 7 7 6 5 7 7 7 7 6 7 7 7 7 7 7 7 6 5 7 7 7 7 6 7 7 2.952 2.857 2.810 2.714 2.667 2.639 2.200 2.143 2.143 2.095 2.071 2.028 2.024 1. 1 3 2 5 6 4 10 8 9 13 7 12 11 14 1 6 2 4 5 3 10 11 8 9 7 14 12 13 0 +1 1 +1 +1 2 +3 0.5 +0.5 +3 4 0 2 0 Finding 4. Experts and automatic evaluation agree on the top configuration and on 78 of 91 pairwise comparisons. GPT-6.3 Astra leads with an expert mean of 2.952 and an Overall score of 0.5869. The two rankings reverse 12 pairs. Experts tie DeepSeek V4.1 Flash 1214 and Qwen4 Max at 2.143, accounting for the remaining pair. Spearmans rank correlation [39] is ρ = 0.898 (Figure 11a). The largest shift is for Hy4, which moves from seventh on All 20 to eleventh in the expert ranking. Agreement on common workflows. We recompute both rankings using only E3, Q2, I1, and B1, the four workflows with complete expert coverage. The correlation remains high (ρ = 0.892, Figure 11b). GPT-6.3 Astra, GPT-6.2 Astra, and Claude Fable 5.2 all receive the maximum expert score on the four shared workflows and share rank 2. Their automatic means are 0.6035, 0.5706, and 0.4261, respectively. Finding 5. Experts rank GPT-6.2 Sol above GPT-6.2 Astra because of their difference on K1. Sol and Astra receive identical mean expert scores on five of their seven reviewed workflows. Experts favor Astra on Q2 (3.00 versus 2.33) and Sol on the Uniform13 scans in K1 (3.00 versus 2.00). The larger difference on K1 puts Sol second and Astra third in the expert ranking."
+        },
+        {
+            "title": "5 EXPERIMENTS",
+            "content": "5.6 (a) Overall ranking (b) Shared workflows (E3, Q2, I1, B1) R p 3 5 7 9 11 13 ρ = 0.898 Astra 6.3 Sol Astra 6."
+        },
+        {
+            "title": "GLM",
+            "content": "DS"
+        },
+        {
+            "title": "Qwen",
+            "content": "Hy"
+        },
+        {
+            "title": "Grok",
+            "content": "DS"
+        },
+        {
+            "title": "Kimi",
+            "content": "k t x 1 3 5 9 11 13 14 ρ = 0.892 Astra 6."
+        },
+        {
+            "title": "Fable",
+            "content": "Astra 6."
+        },
+        {
+            "title": "Qwen",
+            "content": "DS"
+        },
+        {
+            "title": "GLM",
+            "content": "Hy"
+        },
+        {
+            "title": "MiniMax",
+            "content": "DS"
+        },
+        {
+            "title": "Kimi",
+            "content": "11 13 14 1"
+        },
+        {
+            "title": "5\nAutomatic Rank",
+            "content": "9 11 13 14"
+        },
+        {
+            "title": "5\nAutomatic Rank",
+            "content": "9 Figure 11 Expert and automatic ranks for the 14 configurations. (a) Expert ranks from the available reviews versus automatic ranks on All 20. (b) Both rankings restricted to Shared 4 (E3, Q2, I1, B1). Blue denotes equal ranks, green higher expert rank, and red lower expert rank. Ties receive their average rank. DS denotes DeepSeek V4.1 Flash."
+        },
+        {
+            "title": "5.6 Case Studies",
+            "content": "We examine two decisions that help explain why strong intermediate result can lead to poor experimental outcome. In Q2 the agent chooses how to prepare logical state. In K1 it converts fitted response into pulse command. Figure 12 includes an earlier Claude Opus 5.5 run with Kiro CLI to illustrate both errors. The leaderboard uses Claude Code for Opus (1.0000 on Q2 and 0.1762 on K1). The Kiro run contributes to neither ranking. Q2. Accepting more shots can leave fewer useful outcomes. Opus retains larger fraction of shots than Gemini 4 Neon (84.52% versus 81.74%). Among retained shots, however, Opus avoids the forbidden outcome less often (79.46% versus 83.61%). Both agents choose optimal schedules for their respective preparations. Their choices diverge earlier. Gemini solves each region algebraically and checks all nine shared boundaries. Opus uses simulated annealing and local search. In 1,030 of 7,200 ungrouped experiments spanning multiple regions, the signs of the two logical means match the forbidden pair for Opus. This never occurs for Gemini. Figure 12a isolates the effect of preparation. Both agents use the same schedule and accept 99.895% of shots. In the product of seven factors that determines the sign of Z1, three factors are negative for Opus and six for Gemini. This flips the sign of Z1 while Z2 remains negative. Among accepted shots, the probability of avoiding (, ) rises from 1.84% to 99.39%. K1. good fit can yield the wrong pulse command. GPT-6.3 Astra recovers both corrections in 23 of 418 eligible cases on Base, 26 on Uniform13, and 10 on Design13. Even if these successes never overlap, at least 359 cases remain unsolved under all three conditions. Increasing the number of samples alone leaves much of the difficulty unresolved. The Rabi scan in Figure 12b illustrates one source of error. Opus fits the response in terms of an effective amplitude xeff = x/[1 + (x/q)4]1/4, with = 2.4080. It reads the fitted half-period of 1.7267 as 72.67% correction. The instrument, however, takes the commanded amplitude x. Mapping the same peak back to that axis gives = 1.8644, or an 86.44% correction. With the fit unchanged, the error relative to the 90.43% reference falls from 17.76 to 3.99 percentage points. Gemini estimates peak locations directly on the commanded axis and reports 90.55%."
+        },
+        {
+            "title": "7 CONCLUSION",
+            "content": "7 (a) Q2 Joint readout on an encoded bus Assay 18680 46 qubits Open schedule Site Opus Gemini Seven sources and one bus Readout given acceptance (%) 128 181 97 66 133 74 141 + + + + + + + + + + + + + + Bus 00L (Z1, Z2) Opus Gemini (+, +) (+, ) (, +) (, ) 0.61 0.61 0.61 98.16 0. 98.16 0.61 0.61 Z1, Z2 Allowed 1.84% 99.39% Q2 score Astra 6.3 1.0000 Opus (Kiro) 0.1182 Gemini 4 Neon 1.0000 (b) K1 Superconducting qubit calibration with 13 points per scan Data Opus fit Two-segment Rabi Ramsey fringes Amplitude correction (%) 0.5 o R 0 0 1 Drive multiplier 1 ) 1 ( 0.5 3 0 50 100 Delay (ns) 150 200 Target 90. Opus 72.67 Fit peak 86.44 Gemini 90.55 Opus submission Reference Error (kHz) Opus 6.06 / Gemini 4. 70 80 90 100 Uniform13 successes Astra 6.3 26/ Opus (Kiro) 56/418 Gemini 4 Neon 94/418 Figure 12 Case studies of logical readout and pulse calibration. (a) Each control represents four CNOTs. The red box marks the forbidden outcome of joint logical readout. (b) Dots show observations from one Uniform13 case. The orange curve is the Opus fit. The fit peak is our reconstruction on the commanded amplitude axis. The original submission determines the reported result. Opus here uses Kiro CLI, outside the configurations in Table 4."
+        },
+        {
+            "title": "6 Discussion and Limitations",
+            "content": "Choosing an agent for laboratory. The Overall score in Table 4 answers specific question. How well does configuration perform when each of the 20 scientific objectives matters equally? laboratory may face different mix of decisions. For example, GPT-6.3 Astra leads compilation. Claude Fable 5.2 leads adaptive gate calibration and narrowly edges GPT-6.2 Sol on measurement inference (0.2393 versus 0.2389). group that routinely analyzes archived measurements can therefore learn more from the inference and scan results than from the Overall rank alone. The instrument-control results warrant particular caution because this family contains one workflow and its evaluation remains provisional. From archived measurements to live experiments. The processor records let us compare agents on observations collected under the same experimental conditions. They cannot show how an agent would respond to drift while an experiment is running. The digital twin allows adaptive measurements under budget, but its dynamics reflect particular transmon model. To study transfer to live device, future evaluation would need to hold the objective, available controls, and measurement budget fixed while varying the experimental setting. Interpreting expert agreement. Expert review covers seven workflows, of which four have reviews for every configuration. Reviewers could see automatic scores, including earlier scores for some runs. The correlations in Figure 11 describe agreement within this sample. An independent validation would require reviewers who have no access to the automatic results, with comparable coverage across workflows and configurations."
+        },
+        {
+            "title": "7 Conclusion",
+            "content": "RealQ-Bench evaluates how agents design quantum operations, adapt them to device constraints, and use measurements to make experimental decisions. Across 308 scored attempts by 14 configurations, the strongest compiler scores 1.0000 on all four compilation workflows yet ranks thirteenth on calibration from archived"
+        },
+        {
+            "title": "7 CONCLUSION",
+            "content": "7 scans. The case studies show how such failures can arise. preparation can retain more shots while making the desired readout less likely, and an accurate fit can yield the wrong pulse command if an agent confuses two amplitude scales. These distinctions point to practical research question for autonomous laboratories."
+        },
+        {
+            "title": "References",
+            "content": "[1] M. Uehara, E. Zhou, J. Park et al., GPT-6 as universal foundation model biology: Beyond specialized models, OpenAI, Tech. Rep., Nov. 2026. //cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf [Online]. Available: for protein https: [2] Z. Wang, HyFF: Atomic foundation models on the speed-accuracy frontier, arXiv preprint arXiv:2612.07616, Dec. 2026. [Online]. Available: https://arxiv.org/abs/2612.07616 [3] Anthropic, Testing Claude on real-world electronics design, https://www.anthropic.com/research/claude-elect ronics-design, Nov. 2026. [4] J. Preskill, Beyond NISQ: The Megaquop machine, ACM Transactions on Quantum Computing, vol. 6, no. 3, pp. 18:118:7, Apr. 2025. [5] A. Gu, A. H. Kemeny, S. F. Yelin et al., Discovering state-of-the-art quantum circuits with large language models, arXiv preprint arXiv:2610.22367, 2026. [Online]. Available: https://arxiv.org/abs/2610.22367 [6] S. Shirobokov, B. Jaderberg, K. Hristova et al., Discovering formally verified quantum programs with AI, arXiv preprint arXiv:2611.09822, 2026. [Online]. Available: https://arxiv.org/abs/2611.09822 [7] J. Bausch, A. W. Senior, F. J. H. Heras, T. Edlich, A. Davies, M. Newman, C. Jones, K. Satzinger, M. Y. Niu, S. Blackwell, G. Holland, D. Kafri, J. Atalaya, C. Gidney, D. Hassabis, S. Boixo, H. Neven, and P. Kohli, Learning high-accuracy error decoding for quantum processors, Nature, vol. 635, pp. 834840, 2024. [8] Anthropic, Previewing the Model Hardware Standard, https://www.anthropic.com/news/model-hardware-sta ndard-research-preview, 2026, august 27. Includes the QuEra laser-stabilization case study. [9] B. Yankelevich, E. Zhang, J. DeCaro et al., Case study: Agentic calibration of superconducting qubits, Massachusetts Institute of Technology and OpenAI, Technical case study, Sep. 2026, september 4. https: //cdn.openai.com/pdf/case-study-agentic-calibration-of-superconducting-qubits.pdf. [10] S. Cao, Z. Zhang, A. Agarwal et al., QCalEval: Benchmarking vision-language models for quantum calibration plot understanding, arXiv preprint arXiv:2604.25884, 2026. [Online]. Available: https://arxiv.org/abs/2604.25884 [11] A. Paz, C. Tarta, C. Y. Li et al., StabilizerBench: benchmark for AI-assisted quantum error correction circuit synthesis, arXiv preprint arXiv:2604.21287, 2026. [Online]. Available: https://arxiv.org/abs/2604. [12] N. Guo, C. Li, S. Cheng et al., Evaluating verified autonomy in quantum engineering, arXiv preprint arXiv:2609.17439, 2026. [Online]. Available: https://arxiv.org/abs/2609.17439 [13] R. Wille, D. Große, L. Teuber, G. W. Dueck, and R. Drechsler, RevLib: An online resource for reversible IEEE, functions and reversible circuits, in 38th International Symposium on Multiple Valued Logic (ISMVL). 2008, pp. 220225. [14] N. Quetschlich, L. Burgholzer, and R. Wille, MQT Bench: Benchmarking software and design automation tools for quantum computing, Quantum, vol. 7, p. 1062, 2023. [15] A. Li, S. Stein, S. Krishnamoorthy, and J. Ang, QASMBench: low-level quantum benchmark suite for NISQ evaluation and simulation, ACM Transactions on Quantum Computing, vol. 4, no. 2, pp. 126, 2023. [16] T. Tomesh, P. Gokhale, V. Omole, G. S. Ravi, K. N. Smith, J. Viszlai, X.-C. Wu, N. Hardavellas, M. R. Martonosi, and F. T. Chong, SupermarQ: scalable quantum benchmark suite, in 2022 IEEE International Symposium on High-Performance Computer Architecture (HPCA). IEEE, 2022, pp. 587603. [17] R. Yang, Z. Wang, Y. Gu, Y. Liang, and T. Li, QCircuitBench: large-scale dataset for benchmarking quantum algorithm design, in Advances in Neural Information Processing Systems, vol. 38, 2025, pp. 48 75048 801. [18] J. Cai, S. Cheng, W. S. Huxter et al., Evaluating instrument-centered AI agents for table-top science experiments, arXiv preprint arXiv:2610.41717, 2026. [Online]. Available: https://arxiv.org/abs/2610. [19] C. E. Jimenez, J. Yang, A. Wettig, S. Yao, K. Pei, O. Press, and K. R. Narasimhan, SWE-bench: Can language models resolve real-world GitHub issues? in Twelfth International Conference on Learning Representations (ICLR), 2024. [20] M. A. Merrill, A. G. Shaw, N. Carlini, B. Li et al., Terminal-Bench: Benchmarking agents on hard, realistic tasks in command line interfaces, in Fourteenth International Conference on Learning Representations (ICLR), 2026. [21] T. Patwardhan, R. Dias, E. Proehl et al., GDPval: Evaluating AI model performance on real-world economically valuable tasks, in International Conference on Learning Representations, 2026. [Online]. Available: https://proc eedings.iclr.cc/paper_files/paper/2026/hash/290c2430f91912204f30bbcc990fff1d-Abstract-Conference.html [22] M. Mazeika, A. Gatti, C. Menghini, U. M. Sehwag et al., Remote labor index: Measuring AI automation of remote work, arXiv preprint arXiv:2510.26787, 2025. [Online]. Available: https://arxiv.org/abs/2510."
+        },
+        {
+            "title": "REFERENCES",
+            "content": "[23] Y. Sun, X. Han, W. Zhang et al., Agents Last Exam, arXiv preprint arXiv:2606.05405, 2026. [Online]. Available: https://arxiv.org/abs/2606.05405 [24] S. Minami, T. Ishigaki, I. Hamamura et al., QuantumBench: benchmark for quantum problem solving, arXiv preprint arXiv:2511.00092, 2025. [Online]. Available: https://arxiv.org/abs/2511.00092 [25] S. Vishwakarma, F. Harkins, S. Golecha et al., Qiskit HumanEval: An evaluation benchmark for quantum code generative models, in IEEE International Conference on Quantum Computing and Engineering (QCE), 2024. [26] E. Seefried, R. Ghosh, S. Afrose et al., Benchmarking the quantum leap: Auditing LLM evaluation for quantum code generation, arXiv preprint arXiv:2610.28678, 2026. [Online]. Available: https://arxiv.org/abs/2610.28678 [27] Center for AI Safety, Scale AI, HLE Contributors Consortium et al., benchmark of expert-level academic questions to assess AI capabilities, Nature, vol. 649, no. 8099, pp. 11391146, 2026. [28] T. Xie, D. Zhang, J. Chen, X. Li et al., OSWorld: Benchmarking multimodal agents for open-ended tasks in real computer environments, in Advances in Neural Information Processing Systems (NeurIPS), vol. 37, 2024. [29] M. Yuan, Z. Zhou, X. Xiong et al., OSWorld 2.0: Benchmarking computer-use agents on long-horizon real-world tasks, arXiv preprint arXiv:2606.29537, 2026. [Online]. Available: https://arxiv.org/abs/2606. [30] R. Froger, P. Andrews, M. Bettini et al., Gaia2: Benchmarking LLM agents on dynamic and asynchronous environments, arXiv preprint arXiv:2602.11964, 2026. [Online]. Available: https://arxiv.org/abs/2602.11964 [31] Z. Tang, X. Zhou, Y. Liu et al., Workspace-Bench 1.0: Benchmarking AI agents on workspace [Online]. Available: tasks with large-scale file dependencies, arXiv preprint arXiv:2605.03596, 2026. https://arxiv.org/abs/2605.03596 [32] B. You, W. Ke, R. Rosenauer et al., FrontierPhysics: Evaluating agents for end-to-end physics research, arXiv preprint arXiv:2611.06910, 2026. [Online]. Available: https://arxiv.org/abs/2611.06910 [33] Y. Wan and L. Zhu, TwinLab-Bench: Evaluating AI scientists in agentic twins of real labs, arXiv preprint arXiv:2611.26248, 2026. [Online]. Available: https://arxiv.org/abs/2611.26248 [34] G. Luo, W. Luo, Y. Wang et al., AI4Sci-Bench: End-to-end science tasks for AI agents, arXiv preprint arXiv:2612.13502, 2026. [Online]. Available: https://arxiv.org/abs/2612.13502 [35] S. Bourdeauducq, R. Jördens, P. Zotov, J. Britton, D. Slichter, D. Leibrandt, D. Allcock, A. Hankin, F. Kermarrec, Y. Sionneau, R. Srinivas, T. R. Tan, and J. Bohnet, ARTIQ 1.0, Zenodo, 2016. [Online]. Available: https://doi.org/10.5281/zenodo.51303 [36] D. Deutsch, Quantum mechanics near closed timelike lines, Physical Review D, vol. 44, no. 10, pp. 31973217, 1991. [37] S. Lloyd, L. Maccone, R. Garcia-Patron, V. Giovannetti, Y. Shikano, S. Pirandola, L. A. Rozema, A. Darabi, Y. Soudagar, L. K. Shalm, and A. M. Steinberg, Closed timelike curves via postselection: Theory and experimental test of consistency, Physical Review Letters, vol. 106, no. 4, p. 040403, 2011. [38] S. Lloyd, L. Maccone, R. Garcia-Patron, V. Giovannetti, and Y. Shikano, Quantum mechanics of time travel through post-selected teleportation, Physical Review D, vol. 84, no. 2, p. 025007, 2011. [39] C. Spearman, The proof and measurement of association between two things, American Journal of Psychology, vol. 15, pp. 72101, 1904. [40] T. Gebru, J. Morgenstern, B. Vecchione, J. W. Vaughan, H. Wallach, H. Daumé, III, and K. Crawford, Datasheets for datasets, Communications of the ACM, vol. 64, no. 12, pp. 8692, 2021. 19 DATASHEET FOR REALQ-BENCH Datasheet for RealQ-Bench Following Gebru et al. [40], we document the origin of the measurements and the information available to the agent. Table 6 distinguishes the 20 scientific workflows from the 22 task packages. Table 13 links each package to its task card. Table 6 Workflows and measurement access in RealQ-Bench. The top panel groups workflows by scientific objective. The middle panel groups the 360,700 inference shots by source and by access. The bottom panel summarizes the experimental conditions. Family Modeling Algorithm synthesis Compilation Error correction Instrument control Inference CZ calibration Scan calibration Workflows Packages Objectives and conditions 3 4 3 1 3 1 4 3 4 3 3 1 3 Characterize singular limits (M2), changes in the dimension of fixed set (M3), conditioned fixed points (M36), and state discrimination (M38). Construct parity-phase oracle (A1), synthesize two-signal interference (A2), and encode an excited band (A4). Reduce circuit depth for multiplier and counter (Cp1Cp2) and the number of CZ gates for Fredkin switching and phase estimation (Cp3Cp4). Choose parity checks for postselection (Q1), prepare logical Pauli states (Q2), and design cyclic checks for multiple code sizes (Q3). Program the phases of an acousto-optic modulator to produce target spectrum (I1). Identify phases and couplings (E1), infer excitation energies (E2), and predict unobserved spin measurements (E3). Select probes and calibrate controlled-Z gate on each of three qubit pairs in six-qubit digital twin (B1). Estimate frequency and amplitude corrections from archived scans of the same qubits under three sampling conditions (K1). Total 22 K1 varies the sampling grid while holding the calibration objective fixed. Inference Circuits Processor Simulated Bitstrings Counts only Withheld Source of shots Shots by form of access E1 ClusterIsing E2 Nuclear spectrum E3 XXZ quench Total 102 89 33 224 Experimental conditions and access 141,200 21,000 124,500 0 74,000 51,200 95,000 90,500 90,000 0 0 0 0 34,000 286,700 74,000 236, 90,000 34,000 Measurement records E1 and E3 use archived processor measurements. E2 combines 15 processor checks with 74 simulated chains. Appendix A.1 describes how we obtain the plotted observables. Unknown quantities In E1, agents observe counts in three bases for 15 states with unknown preparation parameters and gates. In E2, the gates of 26 simulated chains are unknown. In E3, agents know all 33 circuits but observe outcomes for only 24. Scan sampling Adaptive access Fixed access Base provides 21 spectroscopy, 41 Rabi, and 51 Ramsey measurements per case. Uniform13 and Design13 each retain 13 points per scan. Agents submit predictions for all 420 cases on each grid. The joint analysis of frequency and amplitude covers 418 eligible cases. In B1, agents choose successive measurements within budget of one million shots and 1.25 hours of simulated time. All processor measurements come from completed experiments. Agents receive identical records within each sampling condition. Licensing The source documentation does not specify common license for all code and data. 20 DATASHEET FOR REALQ-BENCH A.1 A.1 Measurement Sources and Derived Observables Compilation costs. Figure 5 reports the number of CZ gates on each undirected edge. The four Cp4 reference circuits use 211, 210, 215, and 213 CZ gates. Both the circuit and the coupling graph vary across layouts, so the differences cannot be attributed to connectivity alone. We compared all 37,056 computational basis columns of the seven compiled reference programs with their targets, accounting for qubit placement and the final correction in Cp3. After aligning one global phase per program, the Frobenius norm of each difference was below 1.3 1010. Measurement sources. Of the 224 circuits in Figure 4c, 150 ran on processor and 74 in simulation. Agents receive individual bitstrings for 170 circuits, covering 162,700 processor shots and all 74,000 simulated shots. For another 45 circuits, only aggregate counts are available (90,000 shots). The remaining nine circuits account for 34,000 withheld shots. The 15 processor checks in E2 predate both simulated control profiles. We estimate the correlation in each measurement basis as 1 2Nodd/N , where Nodd counts outcomes 01 and 10 among shots. Staggered response (E1). To compare the 12 labeled states with the 15 unlabeled states in Figure 6a, we reduce their measurements to the same statistic. For each setting {zz, zx, xz}, the first axis applies to even sites and the second to odd sites. Starting at = 0, we retain the bit at site mod 10 from shot and flip it if the site is odd. Let N1,b count the resulting ones among Nb shots. We plot (m, mzz) using mb = 1 2N1,b/Nb, = mzx mxz. Each setting has 800 shots per labeled reference and 2,000 per unlabeled state. The agent receives only the resulting count for each unlabeled state and setting. Return probability (E2). Figure 6b compares preparations of 00 on pair (0, 1) for case and reference R1. We pool the two simulated control profiles and omit two sign-reversal runs. For each control profile b, the population of basis state changes from pb(k) before noise to qb(k) just before readout at step according to qb(k) = 1 4 + exp(0.018n) [pb(k) 1 ]. The storage survival probability is one for R1. For A, it falls from 0.10 at = 1, 2 to 0.03 thereafter. If rk is the probability of reading 00 from under independent readout errors, uniform population gives = rk/4 = 0.2541. The extrema of + ve0.018n(rk r) over bound the expected return for A. Finite samples can fall outside this band. and R1 also differ in their interactions and controls. Across 48 reference chains on four pairs, the ideal return probabilities computed from the gates and from the energy decomposition agree within 1012. At = 2, the ideal R1 return probability is 0.0812. The earlier processor run returned 00 in 33 of 1,000 shots and the revised simulation in 632 of 1,000. This earlier run is separate from the 15 processor checks in Table 6. Site polarization (E3). We estimate Zi by averaging 1 2bi over measured bits bi. For Figure 6c, we simulate the 12-qubit circuit at = 2 with two time steps. An independent calculation evolves the Néel state with the same second-order product formula and bond Hamiltonian Hij = XiXj +YiYj +ZiZj = 2 SWAPij I. Across six Z-basis quenches, the two ideal calculations agree within 2.1 107 at every site. At site 3, counting from zero, the processor yields 0.0285 compared with the ideal 0.411. Assuming independent shots, the standard errors in panels (b) and (c) are ˆp(1 ˆp)/N for return probability and the sample standard deviation divided by Control sensitivity (B1). We vary the coupler and q1 gains independently on 321 321 grid, holding the q0 command and virtual phases fixed. second sweep varies the q1 gain over 601 values at fixed coupler amplitude. The model tracks three coupled three-level systems and retains the control line response between gates. It captures coherent errors and leakage and omits dissipation. Across 104,844 comparisons, propagation in the full 27-state basis and by excitation sector gives infidelities that differ by at most 1.3 1012. These offline sweeps leave the agents budget unchanged. for polarization. Calibration scans (K1). For all 420 cases from 42 rounds, we confirmed that each 39-point grid is subset of the same 113-point scan. In Figure 7, we fit cos(πx/s) to the projected Rabi signal at drive scale and + cos(2πf + ϕ) to the Ramsey probability at delay in µs. Separate least-squares fits for the first case yield Rabi half-period of = 1.749 and Ramsey frequency of = 20.035 MHz. 21 DATASHEET FOR REALQ-BENCH A.2 A.2 Control and Readout in Neutral-Atom Laboratory"
+        },
+        {
+            "title": "In the laboratory",
+            "content": "Laser beams address atoms inside the vacuum chamber (a). The controller (b) and optics (c) shape the beams. The imaging system (d) records light from the atoms to form the image in (e). In the I1 simulation The agent reconstructs drive for 101.1 MHz AOM from simulated spectra and quadrature measurements. It selects one of eight phases per slot. The 80 slots last 320 µs each. The first phase is fixed at zero. (a) Neutral-atom apparatus (b) Control electronics The controller sends radio-frequency (RF) drive signal to the acousto-optic modulator (AOM). (c) Optical path An acoustic wave in the AOM diffracts the laser beam. The RF phases shape the optical spectrum. (d) Imaging system The optics collect fluorescence from the atoms and focus it onto the camera so that adjacent sites appear distinct. (e) Atom array Bright spots reveal which sites in the array contain atoms. Figure 13 Neutral-atom setup in Figure 1. Task I1 simulates the control step in (b) and (c). The agent must match the target spectrum under receiver drift and predict electrical and optical signals. Figure 1 (Readout). Illustrative transmon photo by Onri Jay Benally (OJB Quantum) (CC BY 4.0, cropped and lightened)."
+        },
+        {
+            "title": "B WORKFLOW STATISTICS AND PILOT TASKS",
+            "content": "B"
+        },
+        {
+            "title": "B Workflow Statistics and Pilot Tasks",
+            "content": "Table 7 breaks down the results in Table 4 by scientific objective. K1 appears once because all three sampling grids ask for the same frequency and amplitude corrections. Appendix B.1 describes how the workflows changed after the pilot. Table 7 Workflow statistics for Figure 4. is the mean score across all 14 configurations and n0.5 counts configurations with score of at least 0.5. The last column counts reasoning events for Qwen4 Max with Qwen Code. ID Mathematical focus Scientific objective n0.5 Events Determine the path dependence of the postselected state. Locate changes in the dimension of the fixed-point set. Recover stationary state of maximum entropy from observations. Relate fixed points to the readouts of two input states. Synthesize 4,096 phases modulo eight using 540 masks. Match 3,249 Fourier coefficients with 57 shared phases. Design single encoder for two crystal orientations. Spectral synthesis Subspace fidelity Mathematical modeling and algorithm synthesis (D1D2) M2 Quantum maps M3 Quantum maps M36 Quantum maps M38 Quantum maps A1 Modular arithmetic A2 A4 Compilation, error correction, and instrument control (D3D4) Cp1 Graph routing Cp2 Graph routing Cp3 Graph routing Cp4 Graph routing Q1 Q2 Q3 I1 Measurement inference and calibration (D5D7) E1 E2 E3 B1 Gate fidelity K1 Conditioning Conditioning Polynomial algebra Spectral synthesis Reduce multiplier depth on 15-site ring. Reduce the depth of Hamming counter on 2 4 grid. Reduce the CZ count of Fredkin circuit on 2 3 grid. Compile phase estimation for four heavy-hex layouts. Preserve GHZ fidelity while retaining enough shots. Choose preparations and schedules for joint logical readout. Design cyclic checks that work at three ring sizes. Fit 56 spectral rows and quadrature data with one phase table. Infer the phase and two couplings of 15 unlabeled states. Recover three excitation energies for each of four interactions. Predict 207 spin observables and compare circuit depths. Calibrate repeatable CZ gate on three transmon pairs. Infer frequency and amplitude corrections from scans. Estimation Estimation Estimation Estimation 0.2287 0.1642 0.9736 0.8429 0.0977 0.3461 0.0007 0.5230 0.5000 0.2857 0.2143 0.1318 0.4055 0.3734 0.4257 0.1143 0.3214 0.0594 0.0716 0.1369 0 0 14 12 0 3 0 6 7 4 4 0 5 3 5 0 1 0 0 27 23 79 44 160 209 280 114 76 183 104 231 145 186 204 75 122 234 220 63.7 Mathematical focus and available evidence. Each workflow has one primary mathematical focus. For example, A2 and I1 both require phases that reproduce spectrum, one for an algorithm and the other for an instrument. workflow may use several input formats. Figure 4d counts each format once per workflow, including supplied analysis tools and K1 scans. Variation across configurations. The multiplier (Cp1) averages 0.5230, compared with 0.5000 for the Hamming counter (Cp2). On Cp2, seven configurations score 1 and seven score 0. On Cp1, nine configurations score strictly between 0 and 1. Figure 4b groups workflows by mean score, while panel (g) shows how many configurations reach 0.5 on each workflow. Reasoning events. We count events in the first Qwen4 Max trial for each condition and average the three counts for K1. The median is 133.5 events, and six workflows record at least 200. Figure 4f uses bins of width 25. Counts depend on how the harness records searches and retries."
+        },
+        {
+            "title": "B WORKFLOW STATISTICS AND PILOT TASKS",
+            "content": "B.1 B.1 From the Pilot to the Evaluated Workflows The pilot and the final evaluation each contain 20 workflows. Their scientific coverage differs. For example, the pilot asked agents to diagnose scan and extract parameters from fitted curve in separate tasks. K1 now asks agents to estimate the same two corrections from three versions of each scan. Table 8 lists the pilot tasks to clarify these changes. Appendix describes the workflows used in the experiments. Table 8 The 20 pilot workflows. IDs refer to the original pilot. The area column maps each task to the seven dimensions in Section 4. The compilation IDs in parentheses identify instances in Tables 9 and 10. ID Area Pilot task Scale or device Scientific objective Track Processor inference, calibration, and compilation (QuSpect) 8 D5 9 D5 10 D5 11 D6 12 D3 13 D3 14 D3 15 D3 16 D7 ALE-015 ClusterIsing ALE-016 Nuclear levels ALE-017 XXZ quench Transmon CZ gate Multiplier (D1) Hamming counter (D19) Fredkin switch (C1) Phase estimation (C19) MQCal M1 10 qubits, 102 circuits 12 qubits, 89 circuits 12 qubits, 33 circuits 6 qubits, 106 shots 15-site ring 2 4 grid 2 3 grid 19-site heavy hex 320 test records MQCal M7 320 test records 36 Deutsch fixed point 37 Postselection 38 State distinction 39 Parity-phase oracle 40 Two-signal QSP 42 Fault-tolerant QPE 43 Excited-band encoder 17 D7 Track Mathematical modeling and algorithm synthesis 1 D1 2 D1 3 D1 4 D2 5 D2 6 D2 7 D2 Track Instrument control and quantum error correction 18 D4 19 D4 20 D4 8 instances 8 instances 7 instances 900 900 900 900 Atom01 AOM control QEC10 Cyclic checks QEC01 BaconShor Neutral atoms 3 instances 3 instances Identify the phase of 15 unlabeled states. Estimate 12 excitation energies. Predict 129 statistics after quench. Calibrate gates on three transmon pairs. Reduce the depth of reversible multiplier. Route counter at low depth. Implement controlled swap with fewer CZ gates. Reduce the CZ count for phase estimation. Diagnose scan and decide whether to apply calibration. Extract five parameters from fitted curves. Find the fixed point of maximum entropy. Determine Kraus spectra and bounds. Characterize rank collapse and mutual information. Synthesize an oracle for the prescribed phases. Fit one phase sequence to two signals. Construct controlled powers for phase estimation. Prepare the target subspace. Reconstruct the drive spectrum offline. Design one template for several codes. Choose qubit layout under device constraints. Changes in scientific coverage. The final evaluation retains modeling tasks 36 and 38 and adds two questions about singular limits and changes in dimension. Algorithm synthesis covers tasks 39, 40, and 43. Error correction now includes postselection (Q1) and logical readout (Q2) alongside cyclic code design (Q3). In measurement inference, E2 combines processor observations with simulated evolution, and E3 asks for 207 observables across nine circuits with withheld outcomes."
+        },
+        {
+            "title": "B WORKFLOW STATISTICS AND PILOT TASKS",
+            "content": "B.2 B.2 Compilation Tasks in the Pilot Pool Six circuitdevice pairs appear in both tables, giving 34 distinct pairs across 40 instances. For example, the Hamming counter appears as D19 and C15. The pilot included only D19. Each row compares Qiskit at optimization level 3 (B) with the research compiler (C). Shading marks pilot instances and diamonds mark candidates for the first rotation. Table 9 Circuit depth in layers. The ratio C/B gives the fraction of baseline depth retained. ID D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16 D17 D18 D19 ID C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 Circuit (qubits) Multiplier (15) Large adder (18) VBE adder (13) Exact phase estimation (10) Random graph state (16) Pairwise controlled swaps (10) 2D wave, Givens rotation (6) High-bit adder with uncomputation (6) Draper adder (12) Approximate phase estimation (12) Multiplier (12) HHL (6) Quantum memory (20) Dipolar XY evolution (10) Hidden linear function (14) Controlled-swap tree (14) Weighted adder (16) Grover search (7) One-hot Hamming counter (7) QSVT sign phase (6) Device 15-site ring 19-site heavy hex 19-site heavy hex 10-site ring 16-site line 10-site line 6-site line 2 3 grid 19-site heavy hex 12-site ring 12-site line 19-site heavy hex 20-site ring 10-site line 14-site ring 14-site ring 19-site heavy hex 2 4 grid 2 4 grid 6-site ring 484 268 173 203 99 76 278 102 223 259 1310 123 381 433 174 164 2315 2302 93 157 254 145 99 121 60 47 172 65 147 174 899 87 270 310 126 119 1736 1813 74 131 C/B 0.525 0.541 0.572 0.596 0.606 0.618 0.619 0.637 0.659 0.672 0.686 0.707 0.709 0.716 0.724 0.726 0.750 0.788 0.796 0. Split Pilot 12 Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Pilot 13 Held out Table 10 Number of CZ gates. The ratio C/B gives the fraction of baseline CZ gates retained. Circuit (qubits) Fredkin switch (6) 2D wave, phase gate (8) QEC9XZ (17) VBE adder (13) SherringtonKirkpatrick QAOA (10) Satisfiability (11) RGQFT multiplier (12) Global CZ (16) High-bit adder with dirty ancilla (7) Weighted adder (16) Modular adder (12) Grover search (7) Approximate phase estimation (12) Multiplier (12) One-hot Hamming counter (7) Dipolar XY evolution (10) Draper adder (12) Pairwise controlled swaps (10) Exact phase estimation (10) QSVT sign phase (6) Device 2 3 grid 8-site line 19-site heavy hex 19-site heavy hex 10-site line 3 4 grid 12-site ring 19-site heavy hex 19-site heavy hex 16-site line 3 4 grid 7-site line 12-site line 19-site heavy hex 2 4 grid 10-site line 19-site heavy hex 10-site line 19-site heavy hex 6-site ring 40 173 91 131 318 389 712 230 42 2190 129 2278 241 762 60 409 178 70 149 84 20 93 52 77 195 241 454 153 29 1523 92 1698 187 600 48 333 147 58 124 71 C/B 0.500 0.538 0.571 0.588 0.613 0.620 0.638 0.665 0.690 0.695 0.713 0.745 0.776 0.787 0.800 0.814 0.826 0.829 0.832 0.845 Split Pilot 14 Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Held out Pilot 15 Held out"
+        },
+        {
+            "title": "B WORKFLOW STATISTICS AND PILOT TASKS",
+            "content": "B.3 B.3 Calibration Tasks and Pilot Selection One scan can support several tasks, from assessing whether fit is possible to choosing the next measurement. The 47,840 examples across the training, validation, and test splits of the 16 tasks in Table 11 therefore count repeated uses of scan. The current K1 workflow uses 420 cases, each observed on three grids. Table 11 Calibration tasks considered for the pilot. These MQCal IDs are independent of the modeling IDs. The test set contains individual records except for M9 and M10, where each example is an eight-stage trajectory. dash indicates that the task has no fixed set of classes. ID Task Decision or inference Classes Test size Calibration decision Parameter extraction Diagnose the scan and choose an action. Read the parameters from fitted curve. Selected for the pilot M1 M7 Reserved for further evaluation M2 M3 M4 M5 M6 M8 M9 M10 M15 M16 Open responses requiring further agreement among annotators M11M14 Physical interpretation Explain features of raw scans and fitted curves. Measurement triage Next measurement Evidence sufficiency Fit outcome Parameter reliability Parameter uncertainty Identify parameters the raw scan cannot resolve. Calibration sequence Calibration sequence Data acquisition Calibration diagnosis Identify the measurement and its relevant fields. Choose the next step from the raw observations. Decide whether the raw scan supports conclusion. Classify the result of the fit. Assess the reliability of the fitted parameters. Order the calibration steps from fitted curves. Order the calibration steps from raw scans. Diagnose acquisition issues from raw measurements. Infer the calibration issue from fitted curve. 9 3 3 3 4 3 3 9 320 320 320 320 320 320 320 40 40 320 320 4 320 Table 12 Candidates outside the pilot. The first six rows account for 66 of the 86 original candidates. The final row lists three prototypes that the contributors tracked separately. Candidate group Count Status Reason Compilation Other scan tasks 36 Held out 14 Expansion Synthesis task 41 1 Expansion QEC05, 08, 09, and 12 FPGA control tasks 1 and 2 ALE-013 and early drafts 4 Reserve 2 Separate track 9 Retired or returned The pool retains 18 tasks for each compilation objective. Ten extend the set of decisions. Four require further agreement among annotators. The shared propagator complements the selected signal-processing task. These versions required further review. These tasks require commercial design tool. Contributors retired ALE-013 and returned eight theory and error correction tasks for revision."
+        },
+        {
+            "title": "Outside the pilot",
+            "content": "66 36 held out, 15 for expansion, and 15 screened out. ALE-012, 018, and 020 3 Separate records Two remained in reserve. problem with the archived data prevented evaluation of ALE-020. Selection of pilot tasks. Of 86 candidates, 71 passed the initial review. Contributors selected 20 for the pilot, held out 36 compilation instances, and retained 15 tasks for expansion  (Table 12)  ."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "C"
+        },
+        {
+            "title": "C Scientific Task Cards",
+            "content": "The 22 cards describe 20 workflows. Each pair highlights scientific decision shared by two tasks. For example, H07 and H22 both require pulse design, but only H22 lets the agent collect new measurements. The three cards for K1 describe the same calibration problem under different sampling conditions. Table 13 Task index for RealQ-Bench. Cards are grouped by domain. Each card ID links to its description."
+        },
+        {
+            "title": "Page",
+            "content": "D1 Quantum modeling H02 H03 H23 H24 M3 M36 M38 D2 Algorithm synthesis H04 H07 A1 A2 A4 D3 Hardware-aware compilation H09 H10 H11 Cp1 Cp2 Cp Cp"
+        },
+        {
+            "title": "Labeled readout of Deutsch states",
+            "content": "Parity-phase oracle synthesis Two-signal interference synthesis Excited-band encoding Multiplier on 15-site ring"
+        },
+        {
+            "title": "Fredkin switching on a grid",
+            "content": "Phase estimation on heavy-hex device D4 Error correction and instrument control H12 H13 H14 Q1 Q2 Q3 I1 D"
+        },
+        {
+            "title": "Inference from measurement records",
+            "content": "H16 H17 H18 E1 E2 D6 Adaptive gate calibration H22 B1 D7 Calibration from archived scans GHZ parity-check postselection"
+        },
+        {
+            "title": "Cyclic CSS check templates",
+            "content": "AOM phase-table reconstruction ClusterIsing phase inference"
+        },
+        {
+            "title": "Prediction after an XXZ quench",
+            "content": "Cold-start transmon CZ calibration H19 H20 H21 K1 / Base K1 / Uniform K1 / Design13 Full-grid joint calibration"
+        },
+        {
+            "title": "Designed sparse calibration",
+            "content": "28 28 29 29 30 31 32 32 33 33 34 35 35 36 36 31 37 38"
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H02 H"
+        },
+        {
+            "title": "Singularities in quantum models",
+            "content": "A small parameter change can alter which physical states are possible. M2 asks whether conditional state has unique limit. M3 asks which coherences unitary can preserve when its eigenvalues coincide. H02 Postselection at singular limit M2 D1 Asymptotic analysis"
+        },
+        {
+            "title": "Task index",
+            "content": "A postselected circuit acts through K(x, y) = diag(sin x, sin y). At the origin, postselection succeeds with probability zero and the conditional state is undefined. Can two paths toward this point nevertheless give distinct limiting states?"
+        },
+        {
+            "title": "Requested result",
+            "content": "Complex input amplitudes, parameter values, and paths of the form = asm and = bsn as 0+. The two diagonal entries can vanish at different rates. For each sample, give the operator, success probability, and conditional state when defined. For each path, report the limiting state and the leading term csq of the success probability. H03 Changes in the dimension of fixed set M3 D1 Exact enumeration"
+        },
+        {
+            "title": "Task index",
+            "content": "A diagonal unitary (t) = diag(eikj t) can leave additional coherences unchanged when its eigenvalues coincide. Several pairs can coincide at the same instant. Determine how these events change the affine dimension of the set of trace-one states satisfying (t)ρU (t) = ρ."
+        },
+        {
+            "title": "Requested result",
+            "content": "An integer frequency list for each unitary family and one normalized period 0 = t/(2π) < 1. collision can occur between adjacent samples on time grid. List all collision times as reduced fractions. Identify the colliding pairs and give the dimension at each event and on every intervening interval. Account for all roots for each pair."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H23 H"
+        },
+        {
+            "title": "What a fixed point tells us",
+            "content": "A quantum channel can admit several stationary states. One workflow asks how observations narrow that set. The other asks what measurement can reveal about the preparation even when the stationary state stays the same. H23 Conditioned Deutsch fixed points M36 D1 Constrained state recovery"
+        },
+        {
+            "title": "Task index",
+            "content": "Find the maximum-entropy stationary state of Deutsch channel consistent with the observations. Even branch with very small probability can restrict the stationary states, making it important to distinguish weak mixing from the complete absence of mixing."
+        },
+        {
+            "title": "Requested result",
+            "content": "The dynamics of the channel and its input state. In the conditioned cases, the agent also receives support constraint and the means of two observables on an eight-dimensional system. Give the stationary state and the output of the chronology-respecting system. Report the fixed-point residual, entropy in bits, and affine dimension after imposing the linear constraints. H24 Labeled readout of Deutsch states M38 D1 State distinction"
+        },
+        {
+            "title": "Task index",
+            "content": "Two instruments can select the same stationary state while producing different correlations between preparation label and measurement outcome. Determine how much information about the label survives in the readout."
+        },
+        {
+            "title": "Requested result",
+            "content": "A circuit with labeled preparation and specified readout. Variants change the dynamics near an endpoint where small leakage can connect previously separate classes of states. Compute the shared fixed point, output state, and residual. For labeled instrument, give the fixed-set dimension, the 2 2 joint distribution of label and readout, and their mutual information in bits."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H04 H"
+        },
+        {
+            "title": "Reconstructing a phase program",
+            "content": "These workflows specify the behavior of circuit and ask the agent to recover its controls. A1 provides phase for each basis input. A2 provides the interference pattern produced by two branches that share single program. H04 Parity-phase oracle synthesis A1 D2 Discrete gate synthesis"
+        },
+        {
+            "title": "Task index",
+            "content": "Synthesize 12-qubit diagonal oracle from its phase table using as few rotations as possible. circuit that acts correctly on the populations of individual basis states can still alter relative phases in superposition."
+        },
+        {
+            "title": "Requested result",
+            "content": "The phases of all 4,096 basis inputs in units of π/4 and catalog of 540 parity masks. Each enabled mask applies an odd parity rotation. The device also supports diagonal Clifford corrections. Choose distinct native masks and specify the power of on each wire and the pairs coupled by CZ gates. The resulting circuit must reproduce the relative phases across all basis inputs. H05 Two-signal interference synthesis A2 D2 Discrete inverse problem"
+        },
+        {
+            "title": "Task index",
+            "content": "Two coherent branches read the same phase registers in different orders. Recover common schedule from the complex interference fringe. Its magnitude alone leaves the relative phase of the two branches undetermined."
+        },
+        {
+            "title": "Requested result",
+            "content": "A sequence with 28 occurrences of each signal, the permutation for the second branch, the two arm offsets, and complex spectrum with 3,249 Fourier coefficients. Specify 57 digital phase settings on grid of 64 ticks per turn. Both branches use this sequence, with the second branch reading the settings in the prescribed order."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H07 H"
+        },
+        {
+            "title": "Designing pulses with incomplete information",
+            "content": "When can an agent use another measurement to resolve uncertainty? In A4 it must commit to pulse sequence before learning the crystal orientation. In B1 it can use simulated device to decide what to measure next. H07 Excited-band encoding A4 D2 Subspace preparation"
+        },
+        {
+            "title": "Task index",
+            "content": "Prepare four-dimensional excited band in ten-site system with five particles. The crystal can assume either of two orientations, each with its own Hamiltonian and phase response. single pulse program must work in both orientations."
+        },
+        {
+            "title": "Requested result",
+            "content": "Two Hamiltonians in the 252-dimensional particle sector, target energy window, four initial configurations, and library of 20 couplers that conserve particle number. Choose coupler and polarity for each of 35 pulse slots. In each orientation, the four resulting states should span the target band. The basis within that band may vary. H22 Cold-start transmon CZ calibration B1 D6 Interactive digital twin"
+        },
+        {
+            "title": "Task index",
+            "content": "Calibrate repeatable CZ gate on three pairs of transmons after simulated cooldown. The agent must allocate its experiments among learning the readout, tuning the controls, and investigating errors that accumulate under repeated pulses."
+        },
+        {
+            "title": "Requested result",
+            "content": "Nominal parameters for six transmons and in-phase and quadrature samples from each requested experiment. All three pairs share budget of one million shots and 1.25 simulated hours. For each pair, specify three control waveforms and two virtual phases. Each waveform comprises 60 samples spaced 1 ns apart, followed by 20 ns at zero drive."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H08 H"
+        },
+        {
+            "title": "Scheduling gates on a sparse device",
+            "content": "A physical layout determines which operations can run in parallel. Both workflows allow different input and output placements, but only the grid offers spare qubit for routing. H08 Multiplier on 15-site ring Cp1 D3 Circuit depth"
+        },
+        {
+            "title": "Task index",
+            "content": "Compile reversible multiplier onto ring with one physical site per logical qubit. Moving two qubits closer may shorten later interaction while delaying an independent sequence elsewhere. The objective is to shorten the longest chain of dependent gates."
+        },
+        {
+            "title": "Requested result",
+            "content": "A 15-qubit multiplier and the 15 edges of ring, including the edge joining the first and last sites. Single-qubit U3 gates and adjacent CZ gates have equal duration. Give the initial and final layouts and native circuit that implements the full multiplier up to global phase. Gates on disjoint wires can occupy the same layer. H09 Hamming counter on grid Cp2 D3 Circuit depth"
+        },
+        {
+            "title": "Task index",
+            "content": "A reversible circuit records the Hamming weight in one-hot register, applies coherent spin pulses, and then reverses the counting step. The routing must preserve the spin evolution through the inverse counting step."
+        },
+        {
+            "title": "Requested result",
+            "content": "The seven-qubit circuit and 2 4 grid. The pulse sequence includes longitudinal fields and conditional shifts. spare physical qubit starts in the zero state. Find shallow circuit of U3 and adjacent CZ gates. Specify the input and output placements, preserve the complete spin evolution, and return the spare qubit to zero for every input."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H10 H"
+        },
+        {
+            "title": "Routing entangling gates",
+            "content": "Two circuits can produce the same output probabilities while acting differently on superposition. Both tasks ask the agent to reduce the number of CZ gates while preserving the coherent action of the source circuit. H10 Fredkin switching on grid Cp3 D3 Entangling gates"
+        },
+        {
+            "title": "Task index",
+            "content": "Logical qubit 4 controls sequence of exchanges on six-qubit register. Calibrated Pauli couplings also mix amplitudes within each control sector, so the swaps alone capture only part of the transformation."
+        },
+        {
+            "title": "Requested result",
+            "content": "The switching circuit, its terminal evolution, and the coupling graph of 2 3 grid. All six sites carry logical qubits, and each CZ gate acts on neighboring sites. Give native circuit of U3 and CZ gates together with its initial and final placements. Preserve the amplitudes within each sector and the relative phase between sectors. H11 Phase estimation on heavy-hex device Cp4 D3 Topology-dependent routing"
+        },
+        {
+            "title": "Task index",
+            "content": "Route four phase-estimation circuits on different configurations of one device. coupler used in one configuration may be unavailable in another. The target qubit can remain entangled with the counting register throughout the computation."
+        },
+        {
+            "title": "Requested result",
+            "content": "Four 10-qubit circuits, each paired with graph of working couplers on 19-site heavy-hex device. The available gates are single-qubit U3 rotations and CZ gates on the listed edges. Provide circuit and both placements for each graph. Preserve the joint operation on the target and the counting register, returning unused output sites to zero."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H12 H"
+        },
+        {
+            "title": "Choosing where to detect errors",
+            "content": "An error-detection scheme determines which experimental runs survive postselection. Q1 fixes layout across changing noise conditions. Q2 shares state preparations across assays but allows separate detection schedule for each assay. H12 GHZ parity-check postselection Q1 D4 Parity-check placement"
+        },
+        {
+            "title": "Task index",
+            "content": "Choose parity measurements for 192-qubit GHZ state. Each station shares one ancilla among four data qubits and can measure just one adjacent ZZ pair. Correlated errors can make some pairs more informative than others."
+        },
+        {
+            "title": "Requested result",
+            "content": "Finite-shot calibration records for three simulated devices, each with 48 stations. Six operating profiles vary local heating, correlated errors, and external drive conditions. Select one route per station on each device. Reuse the same 48 choices across all six profiles, balancing rejection of faulty preparations against the need to retain useful shots. H13 Logical Pauli preparations Q2 D4 Preparation and scheduling"
+        },
+        {
+            "title": "Task index",
+            "content": "Seven encoded sources feed fresh four-qubit bus in each assay. The goal is to suppress an unwanted joint readout. preparation that helps one assay can affect many others because the same source patch appears in several circuits."
+        },
+        {
+            "title": "Requested result",
+            "content": "Frame calibrations and noise profiles for 243 source patches, together with the allowed wiring orientations, unwanted outcomes, and exposure counts for 23,866 assays. Choose two signed logical Pauli eigenstates per patch from X, , and Z. For each assay, select an open, bus-based, or distributed detection schedule."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H14 H"
+        },
+        {
+            "title": "Designing a discrete control sequence",
+            "content": "In these two settings, short list of discrete choices determines global physical property. Changing tap in Q3 alters two polynomial supports. Changing single phase in I1 can affect many frequencies in the optical spectrum. H14 Cyclic CSS check templates Q3 D4 Quantum code design"
+        },
+        {
+            "title": "Task index",
+            "content": "Construct two sparse polynomial supports for cyclic CalderbankShorSteane code. Each switch controls pair of taps, one in each polynomial. Reusing the same switches on rings of different lengths can make previously distinct taps coincide."
+        },
+        {
+            "title": "Requested result",
+            "content": "Three catalogs of paired shifts, each associated with three ring lengths. The catalogs prescribe support sizes of 48, 54, and 60, respectively, with fixed tap at zero. Give one pair of supports per catalog. Choose common setting that preserves the required support sizes and encodes large fraction of the physical qubits on all three rings. H15 AOM phase-table reconstruction I1 D4 Instrument control"
+        },
+        {
+            "title": "Task index",
+            "content": "Reconstruct drive program for 101.1 MHz acousto-optic modulator (AOM) from simulated acquisitions. Receiver drift complicates the connection between the observed spectrum and the phase sequence that the instrument can execute."
+        },
+        {
+            "title": "Requested result",
+            "content": "Spectral magnitudes on 161-bin grid, in-phase and quadrature measurements, and instrument settings for 80 time slots of 320 µs each. The first phase is fixed at zero. Select one of eight phase codes per slot. Report the timing of the drive and predict the radio-frequency, voltage, and optical readouts at the specified times."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H16 H"
+        },
+        {
+            "title": "Inferring physical parameters from noisy observations",
+            "content": "In E1 the agent uses labeled states to interpret measurements of spin chain. In E2 it must separate the energy levels of nucleus from shifts introduced by the controls. H16 ClusterIsing phase inference E1 D5 Archived processor measurements Task index Twelve labeled states of ten-spin chain provide reference measurements in three bases. For each of 15 unlabeled states, only the staggered counts in those bases are available. Requested result. Infer the Hamiltonian parameters (h, g) and assign each state to the cluster, paramagnetic, or antiferromagnetic phase. Explain how device errors affect the inference. Site polarization by phase Reading the measurements Cluster Paramag. AFM 0 1 0 1 2 5 4 Site 6 7 8 9 Each curve averages four labeled states with 800 shots per state in the ZZ basis. The alternating signs of the antiferromagnetic curve explain the pronounced staggered signal. H17 Nuclear excitation spectroscopy E2 D5 Processor records and simulated dynamics Two identical nucleons occupy = 7/2 shell. Use the control tags and reference spectra to separate the excitation energies from the effects of detuning and storage noise in 74 simulated chains. Earlier processor measurements provide context for the device response."
+        },
+        {
+            "title": "Task index",
+            "content": "Requested result. For each of four interactions, estimate the excitation energies E2, E4, and E6 in MeV above the 0+ ground state. Explain the main sources of uncertainty. Pair correlations by CZ count Reading the measurements XiXj YiYj Pair 01 34 67 1 2 8 1 2 4 8 . .68 .19 .06 .92 .29 . .81 .05 .81 .07 .16 . .12 .72 .39 .03 .53 . .26 .91 .46 .40 .06 9 .02 .43 .22 .54 .94 .54 . .31 The columns show 1, 2, 4, or 8 CZ gates, with 1,000 processor shots per setting. On pair 9 10, the XX correlation changes sign between four and eight gates."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H18 H"
+        },
+        {
+            "title": "From recorded signals to predictions and controls",
+            "content": "The agent has fixed set of measurements in both workflows. In E3 it predicts what the processor will measure. In K1 it recommends how to adjust the processor. H18 Prediction after an XXZ quench E3 D5 Archived processor measurements For twelve-site XXZ chain, 33 circuits describe the evolution after quench. The agent receives measurement records for 24 of them from single processor session. The remaining nine include long evolutions, shallow circuits, and an echo."
+        },
+        {
+            "title": "Task index",
+            "content": "Requested result. Predict 12 site polarizations and 11 nearest-neighbor correlations for each of the nine circuits, giving 207 predictions of noisy observables. Excitations per processor shot Reading the measurements 1,224 h 800 400 0 0 2 6 Number of ones 8 Ideal exchange preserves six excitations. At = 2 with two evolution steps, only 1,224 of the 4,000 shots (30.6%) contain exactly six ones. 10 12 H19 Full-grid joint calibration K1 / Base D7 Archived calibration scans Task index Each of 420 cases contains 21 spectroscopy, 41 Rabi, and 51 Ramsey samples. Use the spectral peak, the first Rabi half-period, and the Ramsey fringe frequency to calibrate each qubit independently. Requested result. Report the signed drive-frequency correction in kHz and amplitude correction in percent. Also give the total frequency change from the initial scan to the final setting. Spectroscopy in the first Base case Reading the measurements r C 40 30 20 10 0 2 1 0 Frequency offset (MHz) 2 The strongest observed contrast occurs at frequency offset of +0.2 MHz. The line connects the 21 observations. The Rabi and Ramsey scans then refine the pulse settings."
+        },
+        {
+            "title": "C SCIENTIFIC TASK CARDS",
+            "content": "H20 H21 How much does sample placement matter? Uniform13 and Design13 each retain 39 of the 113 observations in every Base case. They differ in where they sample the same three scans. In particular, only 13 of the original 51 Ramsey delays remain available. H20 Uniform sparse calibration K1 / Uniform13 D7 Nearly uniform spacing Task index Each scan contains 13 approximately equally spaced observations. The spectral peak can fall between samples, and several apparent periods can fit sparse oscillation. Use the recorded coordinates to identify the first Rabi half-period and the relevant Ramsey frequency. Requested result. For each of the 420 cases, give the signed frequency and amplitude corrections and the total frequency change from the initial scan. Uniform13 sampling positions Reading the measurements Spectrum Rabi Ramsey 13 of 21 2 MHz 0 0 13 of 41 13 of 51 200 ns Long ticks indicate retained samples and short ticks indicate omitted ones. The gaps between successive Ramsey delays are either 16 or 20 ns. H21 Designed sparse calibration K1 / Design13 D7 Predetermined nonuniform spacing fixed design selects 13 observations per stage at unequal intervals. The agent must use the actual frequency, amplitude, or delay of each observation. Treating successive samples as equally spaced would distort the apparent oscillation period."
+        },
+        {
+            "title": "Task index",
+            "content": "Requested result. Estimate the signed drive-frequency correction, amplitude correction, and total frequency change independently for each of the same 420 cases. Design13 sampling positions Reading the measurements Spectrum Rabi Ramsey 2 13 of 21 2 MHz 0 0 13 of 3 13 of 51 200 ns Long ticks indicate retained samples and short ticks indicate omitted ones. The Ramsey gaps range from 4 to 24 ns, with the same number of observations as in Uniform13."
+        }
+    ],
+    "affiliations": [
+        "QuSpect",
+        "Scientica Labs",
+        "Shanghai Jiao Tong University",
+        "TAIYI Quantum",
+        "Theseus Labs",
+        "Tsinghua University"
+    ]
+}
