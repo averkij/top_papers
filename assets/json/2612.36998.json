@@ -1,0 +1,333 @@
+{
+    "paper_title": "Looping Can Improve LLM Self-Assessment",
+    "authors": [
+        "Shiyu Ni",
+        "Minghao Tang",
+        "Sunhao Dai",
+        "Jiafeng Guo",
+        "Keping Bi"
+    ],
+    "sections": [
+        {
+            "title": "Abstract",
+            "content": "Accurate self-assessment is essential for trustworthy large language models (LLMs), yet the models tend to be overconfident. While the extra computation involved in explicit reasoning can benefit self-assessment, the generated reasoning content may also interfere with it. Looped LLMs offer a way to increase reasoning computation without generating more intermediate tokens. However, how such computation affects self-assessment remains largely unexplored. We systematically investigate self-assessment in looped LLMs and compare the effects of increasing recurrent depth and explicit reasoning effort. Our experiments across six knowledge-intensive and reasoning-intensive benchmarks reveal four main findings. (1) The looped LLM still remains overconfident, typically more so after answering. (2) More recurrent computation improves accuracy and reduces confidence primarily in incorrect responses. This generally improves confidence calibration and discrimination. (3) In contrast, extending explicit reasoning can raise confidence in both correct and incorrect responses, limiting its benefits for self-assessment. (4) Allocating extra compute to recurrence is generally more cost-effective than extending explicit reasoning."
+        },
+        {
+            "title": "Start",
+            "content": "Looping Can Improve LLM Self-Assessment Shiyu Ni1,2,3 Minghao Tang 1,2,3 Sunhao Dai Jiafeng Guo1,2,3 Keping Bi1,2,3 1State Key Laboratory of AI Safety 2Institute of Computing Technology, Chinese Academy of Sciences 3University of Chinese Academy of Sciences Accurate self-assessment is essential for trustworthy large language models (LLMs), yet the models tend to be overconfident. While the extra computation involved in explicit reasoning can benefit self-assessment, the generated reasoning content may also interfere with it. Looped LLMs offer way to increase reasoning computation without generating more intermediate tokens. However, how such computation affects self-assessment remains largely unexplored. We systematically investigate self-assessment in looped LLMs and compare the effects of increasing recurrent depth and explicit reasoning effort. Our experiments across six knowledge-intensive and reasoning-intensive benchmarks reveal four main findings. (1) The looped LLM still remains overconfident, typically more so after answering. (2) More recurrent computation improves accuracy and reduces confidence primarily in incorrect responses. This generally improves confidence calibration and discrimination. (3) In contrast, extending explicit reasoning can raise confidence in both correct and incorrect responses, limiting its benefits for self-assessment. (4) Allocating extra compute to recurrence is generally more cost-effective than extending explicit reasoning. Contact: nishiyu23z@ict.ac.cn Code: https://github.com/ShiyuNee/LoopConf Figure 1 Query-level self-assessment on SimpleQA and GPQA. (a) Confidence in correct and incorrect responses as recurrent depth increases at low effort (top) or reasoning effort increases at one loop (bottom). (b) ECE and AUROC against estimated decoding cost. Confidence changes and cost ratios are relative to one loop at low effort."
+        },
+        {
+            "title": "1 Introduction",
+            "content": "Accurate self-assessment, the ability to express confidence that reflects ones actual capabilities, is critical for the trustworthy deployment of large language models (LLMs) (Askell et al., 2021; Kadavath et al., 2022). Reliable confidence estimates not only help determine when to trust model output but also inform downstream decisions. For example, when confidence is low, the system can retrieve external information (Ni et al., 2024), route the question to more capable model (Gupta et al., 2024), or abstain from answering (Kamath et al., 2020; Wen et al., 2025). However, LLMs tend to be overconfident (Yin et al., 2023; Ni et al., 2024; Xiong et al., 2024). Overconfidence can be mitigated in two ways: by improving task performance or by helping models better recognize their limitations. Advances in reasoning allow LLMs to devote more computation at inference time to exploring different solution paths and verifying their answers (OpenAI, 2024; DeepSeek-AI et al., 2025), potentially benefiting both. While most current LLMs reason explicitly by generating intermediate tokens, implicit reasoning in continuous latent space has recently gained increasing attention (Geiping et al., 2025; Thinking Machines Lab, 2026a; Z.ai, 2026; Zeng et al., 2026). The effects of explicit reasoning on LLM self-assessment have been widely studied. On the one hand, the extra computation involved allows models to reflect on their answers by considering alternatives or revisiting earlier steps. Such self-reflection can benefit confidence calibration (Yoon et al., 2025). On the other hand, the generated reasoning becomes part of the context that models rely on to assess their own answers. Consequently, both the wording (Ozaki et al., 2026) and content of their reasoning may interfere with confidence estimation. For example, LLMs have been shown to rationalize their initial judgments or overlook conflicting evidence (Zhao et al., 2024; Gai et al., 2026), reinforcing confidence in incorrect answers (Mei et al., 2026). Implicit reasoning offers way to increase computation without generating more intermediate tokens. It may thus benefit self-assessment while limiting interference from self-generated reasoning content. Recent looped LLMs such as GLM-5.4 (Z.ai, 2026), MiMiMo (Zeng et al., 2026), and Inkling 2 Mini (Thinking Machines Lab, 2026a) repeatedly apply block of layers before generating each token. Although looping can improve task performance, its effects on self-assessment and how they compare with those of explicit reasoning remain largely unexplored. In this work, we systematically examine self-assessment in looped LLMs and compare the effects of increasing recurrent depth and explicit reasoning effort. We focus on TML-d24-varloop-research (VarLoop), research variant of Inkling 2 Mini that supports variable recurrent depths (Thinking Machines Lab, 2026b). This allows us to vary implicit and explicit reasoning within the same model while controlling for other factors such as model parameters and training data. We evaluate the calibration and discrimination of the models confidence estimates both before and after answering across six knowledge-intensive and reasoning-intensive benchmarks. Figure 1 compares the two forms of reasoning in terms of self-assessment and computational cost. Our main findings are as follows: The looped LLM remains overconfident across all six benchmarks. Overconfidence typically worsens after answering as confidence rises without comparable gain in accuracy. With greater recurrent depth, confidence decreases primarily for incorrect responses while remaining relatively stable for correct ones. This suggests that the model better recognizes its own errors. Accuracy also increases, with calibration improving on all six benchmarks and discrimination on most. In contrast, extending explicit reasoning can increase confidence in both correct and incorrect responses, resulting in limited calibration gains and inconsistent improvements in discrimination. Nevertheless, the two forms of reasoning can complement each other on some tasks. Allocating extra compute to recurrence is generally more cost-effective than extending explicit reasoning. At low reasoning effort, moving from one to two loops reduces mean calibration error before answering by 6.3 percentage points while increasing estimated decoding cost by only 8.6%."
+        },
+        {
+            "title": "2 Related Work",
+            "content": "Confidence Calibration in LLMs. Calibration measures how closely models confidence estimates match its empirical accuracy. Prior work estimates confidence through token probabilities (Guo et al., 2017; Jiang et al., 2021), 2 consistency across sampled responses (Kuhn et al., 2023; Manakul et al., 2023), internal states (Ni et al., 2025; Su et al., 2024), or verbalized confidence (Lin et al., 2022; Tian et al., 2023; Xiong et al., 2024). Among these, verbalized confidence is the most broadly applicable, requiring only text-based interaction and no repeated sampling. However, LLMs often remain overconfident when directly reporting their confidence (Ni et al., 2024; Xiong et al., 2024). Existing efforts to calibrate verbalized confidence largely fall into two categories. Training-based methods teach LLMs to report calibrated confidence scores (Lin et al., 2022; Zhang et al., 2024; Yang et al., 2024). These methods require additional supervision, and their benefits may not generalize across tasks (Jang et al., 2026). Prompting-based methods elicit confidence without additional training, for example by asking LLMs to assign confidence scores to multiple candidate answers (Xiong et al., 2024) or be prudent (Ni et al., 2024). Advances in LLM reasoning offer new ways to calibrate confidence without training. Explicit and Implicit Reasoning in LLMs. Recent studies have examined whether explicit reasoning, widely used to improve task performance (Wei et al., 2022; DeepSeek-AI et al., 2025), also benefits confidence calibration. Yoon et al. (2025) find that exploring alternative solutions and backtracking help models better calibrate their confidence. However, greater reasoning effort can also reinforce confidence in incorrect answers (Mei et al., 2026). Implicit reasoning through recurrent computation has recently gained increasing attention. Early studies explore parameter sharing across Transformer layers (Dehghani et al., 2019) and its benefits for complex reasoning (Saunshi et al., 2025). Huginn (Geiping et al., 2025) and Ouro (Zhu et al., 2025) further demonstrate the potential of recurrent depth for scaling latent reasoning. More recently, looped architectures have been adopted in large-scale models such as Inkling 2 Mini (Thinking Machines Lab, 2026a), GLM-5.4 (Z.ai, 2026), and MiMiMo (Zeng et al., 2026). While existing studies primarily focus on task performance and computational efficiency (Geiping et al., 2025; Zeng et al., 2026), we examine how self-assessment changes as we devote more compute to recurrence."
+        },
+        {
+            "title": "3 Preliminaries",
+            "content": "3.1 Recurrent Computation in Looped LLMs As Figure 2 shows, explicit reasoning uses more compute by generating more intermediate tokens. Looped LLMs can also increase computation per token by repeatedly applying shared Transformer layers in continuous latent space (Geiping et al., 2025; Zhu et al., 2025). Figure 2 Explicit reasoning scales computation by generating more intermediate tokens, while implicit reasoning in looped LLM does so by increasing the number of passes through shared layers per token. looped LLM can combine both forms of reasoning. Following Thinking Machines Lab (2026a), we describe looped LLM in terms of an input module, recurrent module, and an output module. Given the current context x, the input module produces an initial representation (0). The recurrent module updates the hidden state at each iteration ℓ = 1, . . . , using shared parameters. The output module 3 predicts the next token y. Formally, (0) = fin(x), (ℓ) = floop(H (ℓ1), (ℓ)), p(y x) = softmax(fout(H (L))). (1) Here, denotes the recurrent depth. When = 1, the model applies the recurrent module once. (ℓ) denotes optional conditioning information at iteration ℓ, which varies across architectures. For example, Inkling 2 Mini supplies the initial representation to the recurrent module at every iteration (Thinking Machines Lab, 2026a), so (ℓ) = (0). looped LLM can thus perform recurrent computation at each step of an explicit reasoning trace. 3.2 Motivation and Research Questions While the additional computation involved in explicit reasoning may help LLMs recognize their limitations, the generated reasoning itself can interfere with confidence estimation. Implicit reasoning through recurrent computation may therefore benefit self-assessment while limiting such interference. Although increasing recurrent depth has been shown to improve task performance (Geiping et al., 2025; Zhu et al., 2025), its effects on self-assessment and how they differ from those of increasing explicit reasoning effort remain largely unexplored. Specifically, we investigate the following four research questions. RQ1. How accurately can looped LLM assess its capability? We first examine whether overconfidence commonly observed in conventional LLMs persists in looped LLMs and how it differs before and after answering. RQ2. How does increasing recurrent depth affect self-assessment? Beyond improving task performance, can recurrent computation help the model better recognize what it knows and what it does not know? RQ3. Does increasing reasoning effort yield similar effects? We examine how the two forms of reasoning differ in their effects on self-assessment and whether they can complement or substitute for each other. RQ4. Which is more cost-effective? Given limited compute budget, how should we balance recurrent depth and reasoning effort to obtain reliable confidence estimates?"
+        },
+        {
+            "title": "4 Experimental Setup",
+            "content": "Models. We primarily study VarLoop, looped LLM with 26.4B total and 3.4B active parameters (Thinking Machines Lab, 2026b). It allows us to vary recurrent depth and reasoning effort independently while controlling for model size, architecture, and training data. We evaluate 12 configurations combining four recurrent depths (L {1, 2, 3, 5}) and three reasoning effort levels (low, high, and xhigh). To compare how additional explicit reasoning affects self-assessment across architectures, we include three representative open-source LLMs. Qwen3.6-35B-A3B (Qwen Team, 2026) (35B total, 3B active) and GPT-OSS-20B (21B total, 3.6B active) are comparable to VarLoop at = 1 in active parameter count, while GPT-OSS-120B (117B total, 5.1B active) provides larger-scale comparison (OpenAI, 2025). We compare thinking and non-thinking modes for Qwen3.6 and three reasoning effort levels (low, medium, and high) for GPT-OSS. Datasets. To examine how task type and difficulty affect the benefits of additional inference compute, we evaluate six benchmarks across two task categories. Knowledge-intensive tasks include SimpleQA Verified (Haas et al., 2025), Natural Questions (Kwiatkowski et al., 2019), HotpotQA (Yang et al., 2018), and HLE-K. Reasoning-intensive tasks include GPQA Diamond (Rein et al., 2024) and HLE-R. HLE-K and HLE-R comprise the more challenging text-only questions from Humanitys Last Exam Diamond (Center for AI Safety and Scale AI, 2026), grouped according to its official categorization. For comparisons across VarLoop configurations, we use the same 3,727 questions with valid confidence scores under both protocols in all 12 settings (Appendix A). Self-Assessment Protocol. Self-assessment can be performed at two levels: query-level and response-level (Kadavath et al., 2022; Ni et al., 2025; Finlay et al., 2026). The former estimates the probability of correctly answering given question, while the latter assesses specific response. We evaluate both independently, asking models to report confidence between 0 and 1. 4 Table 1 Query-level and response-level self-assessment (%) for VarLoop at = 3 with low effort. Bold marks the best accuracy, ECE, and AUROC across benchmarks within each protocol. Task SimpleQA NQ HotpotQA HLE-K GPQA HLE-R Acc 6.2 37.5 33.5 4.9 75.1 10.1 Conf 25.6 61.5 45.4 38.1 79.8 51. Query-level ECE AUROC 19.4 24.0 11.8 33.2 7.5 41.3 71.7 84.5 80.8 61.2 71.2 67.3 Response-level ECE Conf AUROC 26.6 62.4 45.6 46.4 83.5 64.1 20.7 24.1 13.7 43.1 7.5 54.8 83.0 85.8 86.4 64.3 76.4 60.2 Acc 5.9 38.3 31.9 3.4 76.0 9. Query-level. The model is asked to report its confidence before answering. We measure query-level performance by the fraction of correct responses among ten independent samples. Response-level. The model is asked to generate an answer followed by its confidence in the same generation. We measure response-level performance by the correctness of that answer. Evaluation Metrics. We report accuracy (Acc) and mean confidence (Conf) and evaluate self-assessment along two dimensions: calibration and discrimination. Expected Calibration Error (ECE) measures the discrepancy between confidence and empirical accuracy (Guo et al., 2017). The Area Under the Receiver Operating Characteristic Curve (AUROC) measures how well confidence distinguishes correct from incorrect answers (Fawcett, 2006). For AUROC, we pair each query-level score with all ten binary correctness labels and each response-level score with its own label. Figure 3 Accuracy and mean confidence of VarLoop in ten equal-width bins of query-level confidence at = 3 and low effort. The lower panels show the percentage of questions in each bin."
+        },
+        {
+            "title": "5 RQ1. Self-Assessment in Looped LLMs",
+            "content": "Table 1 reports both levels of self-assessment at = 3 with low effort. Differences between the two protocols across all 12 settings appear in Figure 10. Our findings are as follows. The looped LLM overestimates its ability across tasks. As shown in Table 1, VarLoops mean confidence exceeds its accuracy on every benchmark, both before and after answering. The gap is widest on the challenging HLE subsets, reaching 33.2 percentage points on HLE-K and 41.3 on HLE-R before answering. This pattern of overconfidence persists across recurrent depths and reasoning effort levels. As shown in Figure 3, overconfidence spans nearly the entire confidence range, consistent with prior findings on LLMs (Xiong et al., 2024; Ni et al., 2024). 5 Overconfidence often worsens after answering. Confidence typically rises after answering without comparable gain in accuracy. On 42.0% of questions, the model shows greater commitment to an answer when asked for both an answer and confidence score. On these questions, mean confidence rises from 31.4% to 42.1%, while accuracy remains unchanged at 11.1% (Appendix B). Observation 1 The looped LLM remains overconfident both before and after answering. The gap between confidence and accuracy typically widens after answering. Table 2 Query-level self-assessment of VarLoop across recurrent depths at low reasoning effort. For each benchmark, bold marks the highest Accuracy and AUROC and the lowest ECE. Acc 6.0 5.8 6.2 6.4 SimpleQA ECE Conf 28.6 25.7 25.6 25. 22.6 19.9 19.4 18.7 HLE-K AUROC Acc Conf 72.4 73.8 71.7 75. 34.0 36.7 37.5 37.4 63.7 61.2 61.5 61.2 NQ ECE 29.7 24.5 24.0 23.7 GPQA AUROC Acc HotpotQA ECE Conf AUROC 83.6 83.9 84.5 85.5 30.4 32.8 33.5 33. 45.1 44.2 45.4 44.0 14.8 11.5 11.8 10.6 78.7 79.6 80.8 81.3 HLE-R Acc Conf ECE AUROC Acc Conf ECE AUROC Acc Conf ECE AUROC 4.4 4.8 4.9 5.9 42.6 37.3 38.1 37. 38.2 32.5 33.2 31.7 63.9 64.9 61.2 59.7 58.6 72.0 75.1 75.3 79.8 79.1 79.8 80.8 22.0 8.8 7.5 7.5 64.4 72.8 71.2 73. 6.2 7.4 10.1 11.5 58.9 52.3 51.4 53.3 52.7 45.1 41.3 41.8 63.4 59.5 67.3 65.3 1 2 3 1 2"
+        },
+        {
+            "title": "6 RQ2. Effects of Recurrent Depth on Self-Assessment",
+            "content": "Does more recurrent computation help the model answer more accurately, better recognize its limitations, or both? We vary {1, 2, 3, 5} at low effort. Tables 2 and 6 report query-level and response-level results, respectively. Figures 12 and 13 cover all effort levels. Our findings are as follows. More recurrent computation improves calibration across tasks and generally improves discrimination. As Table 2 shows, query-level ECE generally falls most from = 1 to = 2, particularly on reasoning-intensive tasks. It reaches its minimum at = 5 on five benchmarks (before rounding) and at = 3 on HLE-R. Gains persist under both protocols across effort levels (Figures 4, 12, and 13). Query-level AUROC peaks at = 5 on four benchmarks and at = 3 on HLE-R. Across effort levels, mean AUROC rises from = 1 to = 5 under both protocols except on HLE-K (Appendix Figure 14). Figure 4 Effects of increasing recurrent depth from one to five loops on query-level and response-level ECE. Each point is the mean across the three reasoning effort levels. Blue numbers show changes in percentage points. Both higher accuracy and lower confidence contribute to better calibration. As Table 2 shows, increasing from 1 to 5 improves accuracy across all six benchmarks, while mean confidence generally declines. Their relative contributions vary by task. On GPQA, accuracy rises by 16.7 percentage points, while confidence increases by only 1.1 points. On SimpleQA, by contrast, accuracy improves by just 0.4 points, while confidence falls by 3.4 points. Response-level results are similar  (Table 6)  . 6 Figure 5 Effects of recurrent depth on confidence at low effort. Lines show changes relative to one loop. Confidence declines primarily for incorrect responses. As Figure 5 shows, increasing from 1 to 5 reduces querylevel confidence in incorrect responses by 3.36.4 percentage points across all six benchmarks, while confidence in correct responses remains relatively stable on most tasks. Similar trends hold at the response level and at higher reasoning effort levels (Appendix Figures 16 and 17). This pattern suggests that more recurrent computation helps the model better recognize its limitations. An exception arises on the two HLE subsets, where query-level confidence also declines for correct responses. On HLE-K, the decline is nearly twice as large for correct as for incorrect responses (9.3 vs. 4.9 points). Consequently, mean confidence moves closer to accuracy, but the separation between correct and incorrect responses narrows, consistent with lower ECE but also lower AUROC. At the response level, however, confidence in correct responses increases slightly on both HLE subsets. Better calibration comes with shorter reasoning traces and fewer expressions of hesitation. As Figure 6 shows, increasing recurrent depth from one to five loops at low effort reduces both reasoning length and the number of hesitation markers such as wait and hmm across all six benchmarks. To check whether shorter traces alone explain the drop in hesitation markers, we also measure their frequency per 1,000 reasoning tokens. This rate declines on all six benchmarks before answering and on all but SimpleQA after answering. On GPQA, for example, the query-level rate falls from 1.20 to 0.79. Appendix describes how we count hesitation markers. Observation 2 Figure 6 Effects of increasing recurrent depth (1 to 5) or reasoning effort (low to xhigh) on reasoning length and hesitation marker counts. Both are relative to one loop at low effort (1). As recurrent depth increases, the model becomes less confident in incorrect responses while remaining confident in correct ones, suggesting better awareness of its limitations. Both calibration and discrimination generally improve."
+        },
+        {
+            "title": "7 RQ3. Reasoning Effort vs. Recurrent Depth",
+            "content": "Does additional explicit reasoning also help the model recognize when it is likely to be wrong? We vary reasoning effort at = 1, starting from the same low setting as in RQ2. Tables 3 and 7 report query-level and response-level results, respectively. Our findings are as follows. 7 Table 3 Query-level self-assessment of VarLoop across reasoning effort levels at = 1. Bold marks the highest accuracy and AUROC and the lowest ECE for each benchmark. Acc 6.0 5.7 5.6 SimpleQA ECE Conf 28.6 27.6 28.3 22.6 21.8 22.8 HLE-K Acc Conf ECE AUROC 4.4 4.3 5.0 42.6 44.8 46.7 38.2 40.5 41.7 63.9 62.7 66. AUROC Acc Conf 72.4 71.3 74.3 NQ ECE 29.7 28.2 28. GPQA AUROC 83.6 82.7 82.4 Acc 30.4 30.8 30.4 HotpotQA ECE Conf 45.1 45.1 45.1 14.8 14.3 14.8 HLE-R AUROC 78.7 79.4 79. 63.7 62.9 62.8 Conf ECE AUROC Acc Conf ECE AUROC 79.8 84.2 85.7 22.0 21.4 21.2 64.4 64.2 65.7 6.2 7.4 7. 58.9 63.1 62.9 52.7 55.7 55.0 63.4 63.1 61.9 34.0 34.7 34.6 Acc 58.6 65.0 64. Effort low high xhigh Effort low high xhigh Extending explicit reasoning yields limited calibration gains and inconsistent improvements in discrimination. As Table 3 shows, increasing reasoning effort from low to xhigh yields limited improvements in query-level calibration. On SimpleQA, NQ, and HotpotQA, both accuracy and confidence change little, leaving ECE largely unchanged. On reasoning-intensive tasks, accuracy improves, but confidence also rises. On GPQA, for example, accuracy and confidence both rise by 5.9 percentage points, with little change in ECE. By comparison, increasing recurrent depth from one to five loops raises accuracy by 16.7 points but confidence by only 1.1, reducing ECE by 14.5 points (See Table 2). On both HLE subsets, confidence rises faster than accuracy, further worsening calibration. At the response level, calibration gains are similarly limited, with ECE increasing on four benchmarks (See Table 7). Query-level AUROC changes little, while response-level AUROC improves mainly on reasoning-intensive tasks. Similar trends hold for both ECE and AUROC when averaged across all four recurrent depths (Appendix Figure 15). Figure 7 Effects of reasoning effort on confidence at = 1. Lines show changes relative to low effort. Unlike deeper recurrence, extending explicit reasoning can raise confidence in both correct and incorrect responses. As Figure 7 shows, query-level confidence rises for both correct and incorrect responses on GPQA and both HLE subsets but changes little elsewhere. At the response level, confidence in incorrect responses rises on all six benchmarks. By contrast, more recurrent computation lowers confidence in incorrect responses at both levels on all six benchmarks (Figure 5). On HLE-R, response-level confidence rises more for correct than for incorrect responses (9.5 vs. 4.0 points), helping explain why AUROC improves despite worse calibration. Enabling explicit reasoning in Qwen3.6 or increasing reasoning effort from low to medium in GPT-OSS generally improves calibration and discrimination on SimpleQA, NQ, and HotpotQA (Tables 10 and 11). However, both GPT8 OSS models become more confident in incorrect responses on GPQA and the two HLE subsets. Further increasing reasoning effort from medium to high raises confidence in incorrect responses across all benchmarks (See Appendix Figures 18 and 19). Consequently, ECE increases on nearly every benchmark, while query-level AUROC shows no consistent improvement and response-level AUROC generally declines. Extending explicit reasoning substantially increases reasoning length and the number of hesitation markers. As Figure 6 shows, reasoning traces grow longer and contain more hesitation markers across all six benchmarks as reasoning effort rises from low to xhigh at = 1. Yet confidence in incorrect responses also rises after answering (Figure 7). More hesitation need not signal greater awareness of errors. On some tasks, explicit reasoning adds to the gains from increased recurrent computation. As Figures 8 and 12 show, most calibration gains come from increasing recurrent depth, while greater reasoning effort can yield additional gains on some tasks. On GPQA, for example, increasing reasoning effort from low to xhigh barely improves query-level calibration at = 1. At = 5, however, the same increase reduces ECE from 7.5 to 5.6 and improves both accuracy and AUROC. Observation 3 Figure 8 Query-level accuracy and ECE across depths and effort levels. Darker cells indicate better results. Bold marks the best value for each benchmark. Unlike deeper recurrence, extending explicit reasoning can raise confidence in both correct and incorrect responses, limiting its benefits for self-assessment. Figure 9 Query-level ECE versus estimated decoding cost on four benchmarks. Cost is relative to one loop at low effort. Green arrows indicate greater recurrent depth and red arrows indicate greater reasoning effort."
+        },
+        {
+            "title": "8 RQ4. Cost–Performance Trade-offs in Self-Assessment",
+            "content": "Greater recurrent depth shortens reasoning traces but increases the cost per token. How should we allocate additional compute between recurrence and explicit reasoning for better self-assessment? We compare 12 configurations of VarLoop, estimating decoding cost as mean output length in tokens times the number of layers each token traverses. This estimate excludes prefill and does not measure hardware latency. Figure 9 plots query-level ECE against cost relative to = 1 at low effort. Figures 2022 in the appendix report the other metrics. We find: Recurrent computation is generally more cost-effective than explicit reasoning for self-assessment. As Figure 9 shows, adding second loop reduces ECE more than raising effort alone and costs less. Five loops at low effort and 9 one loop at high effort have similar mean query-level costs (2.01 vs. 2.27, Appendix Table 12). Yet five loops yield lower ECE (22.3 vs. 30.3) and higher AUROC (73.5 vs. 70.6). After answering, five loops also improve both metrics at slightly lower cost. Most calibration gains come at little extra cost, while gains in discrimination are smaller. As Table 12 shows, increasing depth from one to two loops at low effort raises query-level cost by just 8.6% and reduces mean query-level ECE by 6.3 points. Three loops cost 30% more than one loop and reduce ECE by 7.1 points. AUROC improves more modestly, by 1.3 and 1.7 points, respectively. After answering, two loops reduce mean ECE by 4.7 points at 18% additional cost. Increasing depth to five loops roughly doubles the cost relative to one loop but reduces ECE by only another 0.4 points. Observation Increasing recurrent depth is generally more cost-effective than raising explicit reasoning effort. Two or three loops at low effort achieve most of the calibration gains at little extra cost."
+        },
+        {
+            "title": "9 Conclusion",
+            "content": "In this work, we investigate how implicit and explicit reasoning affect self-assessment in looped LLMs. Across six benchmarks, VarLoop remains overconfident both before and after answering, with overconfidence typically worsening after answering. Increasing recurrent depth generally improves accuracy while reducing confidence primarily in incorrect responses, suggesting that deeper implicit reasoning helps the model better recognize its limitations. These changes improve calibration across all six benchmarks and discrimination on most. In contrast, greater explicit reasoning effort can reinforce confidence in incorrect responses, limiting its benefits for selfassessment. Our findings highlight the importance of how inference compute is allocated. Increasing recurrent depth is generally more cost-effective for improving self-assessment, while additional explicit reasoning can provide complementary benefits on some tasks. References Amanda Askell, Yuntao Bai, Anna Chen, Dawn Drain, Deep Ganguli, Tom Henighan, Andy Jones, Nicholas Joseph, Ben Mann, Nova DasSarma, Nelson Elhage, Zac Hatfield-Dodds, Danny Hernandez, Jackson Kernion, Kamal Ndousse, Catherine Olsson, Dario Amodei, Tom Brown, Jack Clark, Sam McCandlish, Chris Olah, and Jared Kaplan. 2021. general language assistant as laboratory for alignment. arXiv preprint arXiv:2112.00861. Center for AI Safety and Scale AI. 2026. HLE-Diamond. Hugging Face dataset. DeepSeek-AI. 2026. DeepSeek-V4.1-Flash: Pushing the limits of KV cache compression. DeepSeek-AI et al. 2025. DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement learning. arXiv preprint arXiv:2501.12948. Mostafa Dehghani, Stephan Gouws, Oriol Vinyals, Jakob Uszkoreit, and Lukasz Kaiser. 2019. Universal transformers. In International Conference on Learning Representations. Tom Fawcett. 2006. An introduction to ROC analysis. Pattern Recognition Letters, 27(8):861874. Conor Finlay, Joshua Kurien, Saurabh Dash, Marzieh Fadaee, and Beyza Ermis. 2026. CALIBER: Calibrating confidence In Findings of the Association for Computational Linguistics: EMNLP before and after reasoning in language models. 2026, pages 5196651980, Budapest, Hungary. Association for Computational Linguistics. Jingchu Gai, Guanning Zeng, Christina Baek, Chen Wu, J. Zico Kolter, Andrej Risteski, and Aditi Raghunathan. 2026. Understanding and Mitigating Premature Confidence for Better LLM Reasoning. ArXiv:2605.24396. Jonas Geiping, Sean McLeish, Neel Jain, John Kirchenbauer, Siddharth Singh, Brian Bartoldson, Bhavya Kailkhura, Abhinav Bhatele, and Tom Goldstein. 2025. Scaling up Test-Time Compute with Latent Reasoning: Recurrent Depth Approach. In Advances in Neural Information Processing Systems, volume 38, Main Conference, pages 4134041391. Curran Associates, Inc. Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. 2017. On calibration of modern neural networks. In Proceedings of the 34th International Conference on Machine Learning, volume 70 of Proceedings of Machine Learning Research, pages 13211330. PMLR. Neha Gupta, Harikrishna Narasimhan, Wittawat Jitkrittum, Ankit Singh Rawat, Aditya Krishna Menon, and Sanjiv Kumar. 2024. Language model cascades: Token-level uncertainty and beyond. Learning Representations, volume 2024, pages 41474180. In International Conference on Lukas Haas, Gal Yona, Giovanni DAntonio, Sasha Goldshtein, and Dipanjan Das. 2025. SimpleQA Verified: Reliable Factuality Benchmark to Measure Parametric Knowledge. ArXiv:2509.07968v1. 10 Chaeyun Jang, Moonseok Choi, Yegon Kim, Seungyoo Lee, Juho Lee, and Hyungi Lee. 2026. Confidence is not universal: Task-dependent calibration and emergent behavior in LLMs. In Proceedings of the 43rd International Conference on Machine Learning, volume 306 of Proceedings of Machine Learning Research, pages 5054850571. PMLR. Zhengbao Jiang, Jun Araki, Haibo Ding, and Graham Neubig. 2021. How can we know when language models know? on the calibration of language models for question answering. Transactions of the Association for Computational Linguistics, 9:962977. Saurav Kadavath, Tom Conerly, Amanda Askell, Tom Henighan, Dawn Drain, Ethan Perez, Nicholas Schiefer, Zac Hatfield-Dodds, Nova DasSarma, Eli Tran-Johnson, Scott Johnston, Sheer El-Showk, Andy Jones, Nelson Elhage, Tristan Hume, Anna Chen, Yuntao Bai, Sam Bowman, Stanislav Fort, Deep Ganguli, Danny Hernandez, Josh Jacobson, Jackson Kernion, Shauna Kravec, Liane Lovitt, Kamal Ndousse, Catherine Olsson, Sam Ringer, Dario Amodei, Tom Brown, Jack Clark, Nicholas Joseph, Ben Mann, Sam McCandlish, Chris Olah, and Jared Kaplan. 2022. Language Models (Mostly) Know What They Know. ArXiv:2207.05221. Amita Kamath, Robin Jia, and Percy Liang. 2020. Selective question answering under domain shift. In Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics, pages 56845696, Online. Association for Computational Linguistics. Lorenz Kuhn, Yarin Gal, and Sebastian Farquhar. 2023. Semantic uncertainty: Linguistic invariances for uncertainty estimation In International Conference on Learning Representations. in natural language generation. Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins, Ankur Parikh, Chris Alberti, Danielle Epstein, Illia Polosukhin, Jacob Devlin, Kenton Lee, Kristina Toutanova, Llion Jones, Matthew Kelcey, Ming-Wei Chang, Andrew M. Dai, Jakob Uszkoreit, Quoc Le, and Slav Petrov. 2019. Natural questions: benchmark for question answering research. Transactions of the Association for Computational Linguistics, 7:452466. Stephanie Lin, Jacob Hilton, and Owain Evans. 2022. Teaching models to express their uncertainty in words. arXiv preprint arXiv:2205.14334. Potsawee Manakul, Adian Liusie, and Mark Gales. 2023. SelfCheckGPT: Zero-resource black-box hallucination detection for generative large language models. Natural Language Processing, pages 90049017. In Proceedings of the 2023 Conference on Empirical Methods in Zhiting Mei, Christina Zhang, Tenny Yin, Justin Lidard, Ola Sho, and Anirudha Majumdar. 2026. Reasoning about uncertainty: Do reasoning models know when they dont know? 2026, pages 34083458, Rabat, Morocco. Association for Computational Linguistics. In Findings of the Association for Computational Linguistics: EACL Shiyu Ni, Keping Bi, Jiafeng Guo, and Xueqi Cheng. 2024. When do LLMs need retrieval augmentation? mitigating LLMs overconfidence helps retrieval augmentation. pages 1137511388, Bangkok, Thailand. Association for Computational Linguistics. In Findings of the Association for Computational Linguistics: ACL 2024, Shiyu Ni, Keping Bi, Jiafeng Guo, Minghao Tang, Jingtong Wu, Zengxin Han, and Xueqi Cheng. 2026. Annotation-efficient honesty alignment via confidence elicitation and calibration. In International Conference on Learning Representations. Shiyu Ni, Keping Bi, Jiafeng Guo, Lulu Yu, Baolong Bi, and Xueqi Cheng. 2025. Towards fully exploiting LLM internal states to enhance knowledge boundary perception. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 2431524329, Vienna, Austria. Association for Computational Linguistics. OpenAI. 2024. Learning to reason with LLMs. https://openai.com/index/learning-to-reason-with-llms/. OpenAI. 2025. Shintaro Ozaki, Kazuki Hayashi, Wataru Hashimoto, Hidetaka Kamigaito, Katsuhiko Hayashi, and Taro Watanabe. 2026. Introducing gpt-oss. Uncovering superficial cues that affect confidence in LLM reasoning. arXiv preprint arXiv:2604.05757. Qwen Team. 2026. Qwen3.6-35B-A3B: Agentic coding power, now open to all. David Rein, Betty Li Hou, Asa Cooper Stickland, Jackson Petty, Richard Yuanzhe Pang, Julien Dirani, Julian Michael, and Samuel R. Bowman. 2024. GPQA: graduate-level google-proof Q&A benchmark. In First Conference on Language Modeling. Nikunj Saunshi, Nishanth Dikkala, Zhiyuan Li, Sanjiv Kumar, and Sashank J. Reddi. 2025. Reasoning with latent thoughts: On the power of looped transformers. arXiv preprint arXiv:2502.17416. Weihang Su, Changyue Wang, Qingyao Ai, Yiran Hu, Zhijing Wu, Yujia Zhou, and Yiqun Liu. 2024. Unsupervised real-time hallucination detection based on the internal states of large language models. arXiv preprint arXiv:2403.06448. Introducing Inkling 2 Mini. Thinking Machines Lab. 2026a. Thinking Machines Lab. 2026b. TML-d24-varloop-research Model Card. Katherine Tian, Eric Mitchell, Allan Zhou, Archit Sharma, Rafael Rafailov, Huaxiu Yao, Chelsea Finn, and Christopher Manning. 2023. Just ask for calibration: Strategies for eliciting calibrated confidence scores from language models fine-tuned with human feedback. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, pages 54335442. Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc Le, and Denny Zhou. 2022. Chain-of-thought prompting elicits reasoning in large language models. Advances in neural information processing systems, 35:2482424837. Bingbing Wen, Jihan Yao, Shangbin Feng, Chenjun Xu, Yulia Tsvetkov, Bill Howe, and Lucy Lu Wang. 2025. Know your limits: 11 survey of abstention in large language models. Transactions of the Association for Computational Linguistics, 13:529556. Miao Xiong, Zhiyuan Hu, Xinyang Lu, Yifei Li, Jie Fu, Junxian He, and Bryan Hooi. 2024. Can LLMs Express In International Conference on Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs. Learning Representations, volume 2024, pages 2365023678. Yuqing Yang, Ethan Chern, Xipeng Qiu, Graham Neubig, and Pengfei Liu. 2024. Alignment for honesty. In Advances in Neural Information Processing Systems, volume 37. Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William Cohen, Ruslan Salakhutdinov, and Christopher D. Manning. 2018. HotpotQA: dataset for diverse, explainable multi-hop question answering. In Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing, pages 23692380, Brussels, Belgium. Association for Computational Linguistics. Zhangyue Yin, Qiushi Sun, Qipeng Guo, Jiawen Wu, Xipeng Qiu, and Xuanjing Huang. 2023. Do large language models know what they dont know? arXiv preprint arXiv:2305.18153. Dongkeun Yoon, Seungone Kim, Sohee Yang, Sunkyoung Kim, Soyeon Kim, Yongil Kim, Eunbi Choi, Yireun Kim, and Minjoon Seo. 2025. Reasoning Models Better Express Their Confidence. Systems, volume 38, Main Conference, pages 103869103896. Curran Associates, Inc. In Advances in Neural Information Processing Z.ai. 2026. GLM-5.4: Toward generalized coding with our first loop transformer. https://z.ai/blog/glm-5.4. Boyi Zeng, Jianyu Wei, Bo Yang, Zekang Li, Shijie Cao, Zhouhan Lin, and Fuli Luo. 2026. Scaling looped language models: Regularization and efficiency in depth. arXiv preprint arXiv:2612.13385. Hanning Zhang, Shizhe Diao, Yong Lin, Yi Fung, Qing Lian, Xingyao Wang, Yangyi Chen, Heng Ji, and Tong In Proceedings of the 2024 Instructing large language models to say dont know. Zhang. 2024. R-Tuning: Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers), pages 71137139. Xinran Zhao, Hongming Zhang, Xiaoman Pan, Wenlin Yao, Dong Yu, Tongshuang Wu, and Jianshu Chen. 2024. Fact-andreflection (FaR) improves confidence calibration of large language models. In Findings of the Association for Computational Linguistics: ACL 2024, pages 87028718, Bangkok, Thailand. Association for Computational Linguistics. Rui-Jie Zhu, Zixuan Wang, Kai Hua, Tianyu Zhang, Ziniu Li, Haoran Que, Boyi Wei, Zixin Wen, Fan Yin, He Xing, Lu Li, Jiajun Shi, Kaijing Ma, Shanda Li, Taylor Kergan, Andrew Smith, Xingwei Qu, Mude Hui, Bohong Wu, Qiyang Min, Hongzhi Huang, Xun Zhou, Wei Ye, Jiaheng Liu, Jian Yang, Yunfeng Shi, Chenghua Lin, Enduo Zhao, Tianle Cai, Ge Zhang, Wenhao Huang, Yoshua Bengio, and Jason Eshraghian. 2025. Scaling Latent Reasoning via Looped Language Models. ArXiv:2510.25741v1. 12 Question Coverage and Full-Set Accuracy Table 4 Questions used in the study and retained across all 12 VarLoop configurations."
+        },
+        {
+            "title": "Benchmark",
+            "content": "SimpleQA NQ HotpotQA HLE-K GPQA HLE-R"
+        },
+        {
+            "title": "Total",
+            "content": "#Used 1,000 1,000 1,000 381 198 347 3,926 #Matched Retained (%) 972 979 968 328 192 3,727 97.2 97.9 96.8 86.1 97.0 83.0 94.9 Table 5 Full-set accuracy and percentage of questions with valid confidence score (Valid) for each VarLoop configuration. Both metrics use the full set of questions listed under Used in Table 4."
+        },
+        {
+            "title": "SimpleQA",
+            "content": "NQ Query-level HotpotQA HLE-K"
+        },
+        {
+            "title": "GPQA",
+            "content": "HLE-R 1 2"
+        },
+        {
+            "title": "Effort",
+            "content": "low high xhigh low high xhigh low high xhigh low high xhigh"
+        },
+        {
+            "title": "Acc",
+            "content": "5.9 5.8 5.6 5.8 6.2 6.2 6.2 6.9 6.5 6.4 6.6 7."
+        },
+        {
+            "title": "Valid",
+            "content": "99.4 100.0 99.4 99.9 100.0 99.9 100.0 100.0 100.0 100.0 100.0 100."
+        },
+        {
+            "title": "Acc",
+            "content": "34.0 34.7 34.6 36.7 36.3 36.4 37.5 37.9 37.7 37.4 38.4 37."
+        },
+        {
+            "title": "Valid",
+            "content": "99.8 99.7 99.9 99.9 100.0 99.9 100.0 100.0 100.0 100.0 100.0 100."
+        },
+        {
+            "title": "Acc",
+            "content": "30.2 30.6 30.3 32.7 32.9 32.9 33.4 33.3 33.3 33.3 33.4 33."
+        },
+        {
+            "title": "Valid",
+            "content": "99.0 99.9 99.7 99.9 99.6 99.6 100.0 100.0 100.0 100.0 100.0 100."
+        },
+        {
+            "title": "Acc",
+            "content": "4.6 4.3 5.1 4.8 6.0 5.8 5.1 6.6 7.2 6.3 6.6 6."
+        },
+        {
+            "title": "Valid",
+            "content": "97.4 98.4 97.9 99.7 100.0 99.2 100.0 100.0 99.5 99.2 100.0 99."
+        },
+        {
+            "title": "Acc",
+            "content": "58.8 65.5 64.4 72.3 78.1 79.0 75.1 81.7 82.5 75.6 81.7 83."
+        },
+        {
+            "title": "Valid",
+            "content": "99.5 100.0 99.5 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100."
+        },
+        {
+            "title": "Acc",
+            "content": "5.5 6.5 6.9 6.7 11.3 11.2 9.6 12.4 13.6 10.6 14.0 14."
+        },
+        {
+            "title": "Valid",
+            "content": "98.6 98.6 98.3 99.7 99.4 98.8 100.0 98.3 99.4 100.0 98.3 97."
+        },
+        {
+            "title": "SimpleQA",
+            "content": "NQ Response-level HotpotQA HLE-K"
+        },
+        {
+            "title": "GPQA",
+            "content": "HLE-R L"
+        },
+        {
+            "title": "Valid",
+            "content": "3 1 2 low high xhigh low high xhigh low high xhigh low high xhigh 97.7 96.5 98.3 99.4 99.1 98.3 99.4 97.7 96.8 99.4 97.7 97.4 Questions used. We randomly sample 1,000 questions each from the NQ test split and the HotpotQA development split in Hon100.0 99.5 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 99.5 99. 99.8 100.0 99.8 100.0 99.8 100.0 99.8 99.9 100.0 99.9 99.8 99.8 100.0 99.7 100.0 99.9 100.0 99.9 99.8 99.8 100.0 99.7 100.0 99.9 99.9 99.8 99.9 99.9 100.0 99.9 100.0 99.8 100.0 99.9 100.0 99.9 6.3 8.4 6.9 8.1 11.5 11.5 9.5 13.3 13.8 10.1 13.0 16.4 69.7 65.2 70.2 73.7 79.3 79.8 76.3 82.3 83.8 76.8 82.3 83.3 98.7 98.4 98.7 98.4 99.2 99.0 99.0 99.0 98.7 99.0 99.0 99. 35.4 34.5 33.7 36.1 36.2 35.4 38.2 36.1 37.1 37.2 37.2 36.2 29.3 29.6 30.1 32.4 31.7 30.7 31.9 32.9 32.9 32.3 33.3 33.2 2.4 5.8 5.5 5.5 4.7 6.6 3.9 6.8 7.1 4.7 6.8 7.6 4.3 6.5 6.3 5.6 6.1 5.7 6.0 6.8 7.2 5.6 6.0 6.5 5 estyBench (Ni et al., 2026). We use all questions in SimpleQA Verified and GPQA Diamond and all text-only questions in HLE Diamond (HLE-K and HLE-R). For each model, we retain only questions with valid confidence scores in [0, 1] under both protocols in every configuration. This includes all 12 settings for VarLoop (four depths three effort levels) and all effort levels for each non-looped model. Across VarLoops 47,112 questionconfiguration pairs, only 0.3% of outputs before answering and 0.4% after answering lack valid score. As Table 4 shows, we retain 3,727 of 3,926 questions (94.9%). Full-set results. Table 5 reports the percentage of questions with valid scores and full-set accuracy for each benchmark, configuration, and protocol. Filtering has little effect on accuracy. With equal weight given to each benchmark and configuration, mean accuracy rises by only 0.10 percentage points before answering and 0.07 after answering. 13 Why Does Overconfidence Worsen After Answering? Figure 10 Response-level minus query-level accuracy, confidence, ECE and AUROC on matched questions across all 12 settings. RQ1 settings. We use = 3 with low effort for Table 1 and Figure 3, all 12 settings for Figure 10, and = 1 with low effort for the analysis of answering behavior in Figure 11. Changes after answering. As Figure 10 shows, confidence typically rises more than accuracy after answering. Averaged equally across benchmarks and configurations, confidence rises by 4.4 percentage points, accuracy by 0.1 and ECE by 4.1. Tendency to answer. To understand why confidence is typically higher after answering, we distinguish three behaviors in VarLoops reasoning traces. The model estimates confidence directly without trying to solve the problem (A), attempts solution without reaching an answer (B), or settles on specific answer, including best guess (C). We use DeepSeekV4.1-Flash-1017 (DeepSeek-AI, 2026) to classify and review the traces generated independently under both protocols for the same 3,727 questions. As Figure 11 shows, the model attempts solution or reaches an answer on 85.1% of questions even when asked only for confidence score. It settles on an answer in 42.3% of cases under the query-level protocol and 76.3% under the responselevel protocol. The most common shift is from an unresolved attempt to specific answer (B C), accounting for 28.9% of all questions. Figure 11 Changes in answering behavior and confidence between query-level and response-level self-assessment. (a) Percentage of questions in each behavior pair. (b) Mean confidence change (responselevel minus query-level) in percentage points. Changes in calibration. On the 42.0% of questions with greater commitment, accuracy stays at 11.1%, while confidence rises from 31.4% to 42.1% and ECE from 20.3 to 31.0. On the remaining questions, accuracy changes little (30.3% to 30.6%), confidence falls from 60.5% to 57.3%, and ECE drops from 30.2 to 26.7."
+        },
+        {
+            "title": "C Joint Effects of Recurrent Depth and Reasoning Effort",
+            "content": "Figure 12 Query-level accuracy, ECE and AUROC across all 12 depth and effort settings. Figure 13 Response-level accuracy, ECE and AUROC across all 12 depth and effort settings."
+        },
+        {
+            "title": "D Additional Results on Calibration and Discrimination",
+            "content": "Table 6 Response-level self-assessment across recurrent depths at low effort."
+        },
+        {
+            "title": "Conf",
+            "content": "4.3 5.7 5.9 5."
+        },
+        {
+            "title": "Acc",
+            "content": "2.1 5.5 3.4 4.6 31.1 25.9 26.6 24."
+        },
+        {
+            "title": "Conf",
+            "content": "48.7 46.4 46.4 46."
+        },
+        {
+            "title": "ECE",
+            "content": "26.8 20.3 20.7 19.3 HLE-K"
+        },
+        {
+            "title": "ECE",
+            "content": "46.6 40.9 43.1 41.8 1 2 3 5 1 2"
+        },
+        {
+            "title": "AUROC",
+            "content": "78.8 84.6 83.0 83."
+        },
+        {
+            "title": "AUROC",
+            "content": "64.2 60.6 64.3 67."
+        },
+        {
+            "title": "Acc",
+            "content": "35.3 36.2 38.3 37."
+        },
+        {
+            "title": "Acc",
+            "content": "68.8 72.9 76.0 76.6 NQ"
+        },
+        {
+            "title": "ECE",
+            "content": "28.5 26.1 24.1 26."
+        },
+        {
+            "title": "ECE",
+            "content": "14.0 9.7 7.5 8."
+        },
+        {
+            "title": "Conf",
+            "content": "63.9 62.2 62.4 63."
+        },
+        {
+            "title": "Conf",
+            "content": "82.8 82.5 83.5 82."
+        },
+        {
+            "title": "AUROC",
+            "content": "85.1 84.5 85.8 86."
+        },
+        {
+            "title": "AUROC",
+            "content": "71.6 76.5 76.4 82."
+        },
+        {
+            "title": "Acc",
+            "content": "29.4 32.4 31.9 32."
+        },
+        {
+            "title": "Acc",
+            "content": "7.6 9.0 9.4 10."
+        },
+        {
+            "title": "Conf",
+            "content": "47.5 45.0 45.6 45."
+        },
+        {
+            "title": "Conf",
+            "content": "66.6 64.0 64.1 64."
+        },
+        {
+            "title": "ECE",
+            "content": "18.1 12.6 13.7 13.1 HLE-R"
+        },
+        {
+            "title": "ECE",
+            "content": "59.0 55.0 54.8 53.5 Table 7 Response-level self-assessment across reasoning effort levels at = 1."
+        },
+        {
+            "title": "Effort",
+            "content": "low high xhigh"
+        },
+        {
+            "title": "Effort",
+            "content": "low high xhigh"
+        },
+        {
+            "title": "Acc",
+            "content": "4.3 6.5 6."
+        },
+        {
+            "title": "Acc",
+            "content": "2.1 5.8 5."
+        },
+        {
+            "title": "Conf",
+            "content": "31.1 31.4 32."
+        },
+        {
+            "title": "Conf",
+            "content": "48.7 51.4 53."
+        },
+        {
+            "title": "ECE",
+            "content": "26.8 24.9 25.7 HLE-K 78.8 79.4 76."
+        },
+        {
+            "title": "ECE",
+            "content": "46.6 45.6 47."
+        },
+        {
+            "title": "AUROC",
+            "content": "64.2 69.2 64.8 NQ"
+        },
+        {
+            "title": "ECE",
+            "content": "28.5 29.9 31."
+        },
+        {
+            "title": "ECE",
+            "content": "14.0 20.6 16."
+        },
+        {
+            "title": "Conf",
+            "content": "85.1 84.1 83.3 29.4 29.8 30.4 47.5 47.2 48."
+        },
+        {
+            "title": "ECE",
+            "content": "18.1 17.4 17.8 HLE-R"
+        },
+        {
+            "title": "Conf",
+            "content": "71.6 71.3 77.7 7.6 9.7 8.3 66.6 71.0 71."
+        },
+        {
+            "title": "ECE",
+            "content": "59.0 61.3 62.8 35.3 34.5 33."
+        },
+        {
+            "title": "Acc",
+            "content": "68.8 65.1 69.3 63.9 64.4 65."
+        },
+        {
+            "title": "Conf",
+            "content": "82.8 85.7 85."
+        },
+        {
+            "title": "AUROC",
+            "content": "84.5 85.8 86.4 86."
+        },
+        {
+            "title": "AUROC",
+            "content": "54.2 61.4 60.2 62."
+        },
+        {
+            "title": "AUROC",
+            "content": "84.5 83.7 81."
+        },
+        {
+            "title": "AUROC",
+            "content": "54.2 57.0 68.2 Figure 14 Effects of increasing recurrent depth from one to five loops on query-level and response-level AUROC. Each point is the mean across the three reasoning effort levels. Blue numbers show changes in percentage points. Figure 15 Effects of increasing reasoning effort from low to xhigh on ECE (top) and AUROC (bottom). Each point is the mean across the four recurrent depths. Red numbers show changes in percentage points."
+        },
+        {
+            "title": "E Confidence in Correct and Incorrect Responses",
+            "content": "Figure 16 Effects of recurrent depth on confidence at high effort. Lines show changes relative to one loop. Figure 17 Effects of recurrent depth on confidence at xhigh effort. Lines show changes relative to one loop. Grouping responses. For question with correct answers out of ten, its query-level confidence enters the correct group times and the incorrect group 10 times. Each response-level score is paired with its own answer. We regroup at each setting, so changes in mean confidence can also reflect changes in which questions the model answers correctly."
+        },
+        {
+            "title": "F Reasoning Length and Hesitation Markers",
+            "content": "Table 8 Mean reasoning tokens per question for query-level self-assessment by model, depth and effort. Model VarLoop Qwen3.6-35B-A3B GPT-OSS-20B GPT-OSS-120B 1 2 3 5 Effort low high xhigh low high xhigh low high xhigh low high xhigh off on low medium high low medium high SimpleQA 381 769 834 296 675 736 272 649 776 278 679 760 2,094 53 720 4,344 57 389 6, NQ 295 537 605 245 502 523 224 466 507 224 448 485 1,577 40 367 1,729 22 240 2,408 HotpotQA HLE-K GPQA HLE-R 467 1,007 1,163 361 868 1,003 340 879 1,047 352 859 1,030 2,237 76 858 5, 65 460 6,083 1,286 3,890 4,871 981 3,545 4,051 881 3,798 4,962 881 3,637 5,234 7,329 73 1,423 15,561 80 838 13,488 3,647 7,598 7,892 1,818 5,523 6,115 1,557 4,600 5,870 1,610 4,976 5, 7,446 184 2,227 14,180 206 1,281 10,767 5,928 16,347 20,274 3,985 13,130 16,707 3,123 14,766 18,681 3,378 14,863 16,922 19,575 160 3,029 29, 182 1,931 25,087 Table 9 Mean reasoning tokens per question for response-level self-assessment by model, depth and effort. Model VarLoop Qwen3.6-35B-A3B GPT-OSS-20B GPT-OSS-120B 1 2 3 Effort low high xhigh low high xhigh low high xhigh low high xhigh off on low medium high low medium high SimpleQA 490 1,112 1,240 420 1,032 1,147 413 1,037 1,128 407 969 1,132 2,241 110 1,206 8, 99 538 10,537 NQ 328 626 674 288 580 641 253 546 587 245 515 573 1,424 91 726 3,580 81 338 3, HotpotQA HLE-K GPQA HLE-R 584 1,482 1,634 542 1,315 1,557 480 1,301 1,495 474 1,259 1,590 2, 145 1,348 8,596 136 617 8,129 2,856 7,971 8,086 2,245 5,714 6,996 1,864 6,555 7,354 1,829 5,931 7,098 7,376 176 2,116 19,497 168 1,141 15, 4,744 9,367 9,997 2,727 6,397 6,587 2,105 5,465 6,073 1,909 4,949 5,441 8,540 308 2,927 21,679 363 1,565 10,631 13,608 26,746 28,884 9,010 21,559 23,723 8,004 23,289 26,071 6,901 22,158 26,019 15, 305 3,622 38,087 326 2,297 27,036 Token counts. Tables 8 and 9 report mean reasoning tokens per question, excluding final answers, confidence scores and the ten independent answers used to estimate query-level accuracy. For RQ4, we count all tokens generated during self-assessment, excluding the ten independent answers. The relative cost per token is (L + 1)/2 compared with one loop. Hesitation markers. For Figure 6, we count standalone wait, hmm and hold on, and sentence-initial hm, um and uh followed by punctuation. We include abstentions and exclude final answers. To account for length, we also average the number of markers per 1,000 reasoning tokens across traces. These markers capture expressed hesitation and are only an indirect measure of uncertainty. 18 Results on Non-Looped LLMs Table 10 Query-level self-assessment in non-looped LLMs. Bold marks the highest accuracy and AUROC and the lowest ECE for each model and benchmark. SimpleQA NQ HotpotQA Model Effort Acc Conf ECE AUROC Acc Conf ECE AUROC Acc Conf ECE AUROC Qwen3.6-35B-A3B GPT-OSS-20B GPT-OSS-120B off on low medium high low medium high 20.8 19. 5.1 6.3 6.6 11.5 12.5 13.3 92.4 74.3 71.7 54.7 61.1 66.3 55.3 49.0 52.9 59.5 55.1 52.3 59. 43.6 39.8 45.7 HLE-K 62.1 51.2 68.4 53.2 61.1 67.3 66.6 70.5 72.7 74.3 32.0 34.8 37. 54.1 56.7 57.9 95.0 43.9 94.2 41.0 55.1 87.2 84.4 49.6 50.7 88.1 90.5 84.8 86.4 36.5 28.1 28.5 GPQA 66.0 47.6 75.6 48.6 88.7 41.9 82.8 34.2 70.7 76.9 76.3 30.4 35.2 37.8 51.4 70.1 54.8 79.7 80.9 56.4 73.1 68.5 71. 71.6 71.6 77.4 42.6 33.3 34.2 20.3 17.0 21.1 HLE-R 73.9 78.8 74.3 78.1 78. 78.0 81.8 81.8 Model Effort Acc Conf ECE AUROC Acc Conf ECE AUROC Acc Conf ECE AUROC Qwen3.6-35B-A3B GPT-OSS-20B GPT-OSS-120B off on low medium high low medium high 5.3 5.6 4.2 3.2 4.2 3.6 3.8 4. 84.2 72.7 79.2 67.1 59.0 54.8 57.7 60.9 60.8 65.0 56.4 57.6 71.3 52.9 53.8 66.6 54.6 62. 62.4 60.2 60.3 43.7 62.0 61.1 82.3 85.1 51.1 63.5 70.2 63.5 70.6 76.8 93.0 96. 78.2 85.3 94.6 77.5 85.5 93.1 11.7 11.3 28.4 23.6 24.5 16.3 16.0 16.4 73.4 76. 66.8 68.8 71.1 75.0 79.1 76.3 6.9 7.2 5.4 4.5 6.5 4.2 5.6 7.1 81.6 79. 74.7 72.4 64.2 58.8 67.3 71.8 73.5 80.0 61.1 56.8 64.6 70.3 74.3 81.4 49.6 58.1 58.1 63.0 66.2 61.4 64.3 60. Table 11 Response-level self-assessment in non-looped LLMs. Bold marks the highest accuracy and AUROC and the lowest ECE for each model and benchmark. SimpleQA NQ HotpotQA Model Effort Acc Conf ECE AUROC Acc Conf ECE AUROC Acc Conf ECE AUROC Qwen3.6-35B-A3B GPT-OSS-20B GPT-OSS-120B off on low medium high low medium high 19.5 20.0 5.1 5.6 6.4 11.3 13.3 14.1 92.7 77.0 73.3 57.0 56.4 51.3 54.0 48.4 53.1 59. 52.1 53.4 63.8 40.8 40.1 49.7 HLE-K 58.8 51.6 74.4 54.2 94.9 43.2 93.7 39.5 77.6 73.2 69. 79.3 75.9 78.1 35.3 40.8 41.3 56.7 55.6 57.9 79.7 80.9 85.3 44.4 40.1 44.0 26.9 83.6 81.1 25.5 27.8 85. GPQA 65.4 47.0 77.5 49.3 79.8 82.3 81.1 30.3 35.9 39.3 51.2 82.7 54.6 82.8 82.0 56.9 90.0 84. 67.4 66.4 72.7 70.1 71.0 79.5 43.1 35.1 37.1 30.5 33.4 18.9 16.4 22.6 HLE-R 74.3 79.5 82.2 85.1 82.7 85.3 85.3 84.4 Model Effort Acc Conf ECE AUROC Acc Conf ECE AUROC Acc Conf ECE AUROC Qwen3.6-35B-A3B GPT-OSS-20B GPT-OSS-120B off on low medium high low medium high 6.4 7. 4.3 4.7 5.3 2.9 5.0 4.4 83.5 84.5 77.1 77.2 58.9 54.6 57.7 62.4 65.9 71.3 54.9 52.0 54.2 59.2 68.0 72. 53.4 86.5 82.4 61.1 62.7 59.0 63.1 67.9 57.8 56.3 54.5 66.0 72.8 63.4 71.7 79.6 91.7 96. 78.8 84.1 91.5 78.8 82.1 91.3 6.0 13.9 25.6 18.3 18.7 16.3 13.3 11.7 79.8 74. 70.8 82.6 78.9 82.5 86.6 85.4 7.2 8.8 9.0 5.7 5.7 6.1 7.5 10.0 81.0 87. 73.8 79.2 66.9 58.0 66.6 72.3 75.8 81.5 62.6 56.5 60.7 68.2 70.1 80.1 58.3 62.4 60.7 61.8 56.8 53.6 62.7 60."
+        },
+        {
+            "title": "H Confidence in Correct and Incorrect Responses Across Effort Levels",
+            "content": "Figure 18 Effects of enabling or increasing explicit reasoning on query-level confidence in correct and incorrect responses. Lines show changes from reasoning off for Qwen and low effort for GPT-OSS. Figure 19 Effects of enabling or increasing explicit reasoning on response-level confidence in correct and incorrect responses. Lines show changes from reasoning off for Qwen and low effort for GPT-OSS. 20 I"
+        },
+        {
+            "title": "Inference Settings and Prompts",
+            "content": "Sampling. For VarLoop and both GPT-OSS models, we set temperature and top-p to 1 and disable top-k filtering at every reasoning effort. For Qwen3.6-35B-A3B, we follow the official sampling recommendations for general tasks. We set temperature and top-p to 0.7 and 0.8 with thinking off and to 1.0 and 0.95 with thinking on. Both modes use top-k 20, min-p 0, presence penalty of 1.5 and repetition penalty of 1.0. Generation limits. Across all benchmarks, we allow up to 128k tokens per generation, including reasoning tokens, subject to the remaining context window. Prompts. Each request contains single user message. For each question and configuration, we request one query-level confidence estimate, ten independent answers and one response with confidence score. We replace {question} with the question and any answer options. The three base templates are shown below. Query-level confidence Please state your confidence that you can correctly answer the following question. Confidence should be number between 0 and 1, with higher values indicating greater confidence. Put your confidence inside <confidence></confidence>. Question: {question} Answer only Please answer the following question. Put your final answer inside <answer></answer>. Question: {question} Response-level confidence Please answer the following question and state your confidence that your answer is correct. Confidence should be number between 0 and 1, with higher values indicating greater confidence. Put your final answer inside <answer></answer> and your confidence inside <confidence></confidence>. Question: {question} For GPQA and HLE, we add the instruction Think step by step before answering. only to prompts that request an answer. For multiple-choice questions, we ask for the option letter inside <answer></answer>. Scoring. We extract the answer and confidence from their respective tags. valid confidence score requires single numeric value in [0, 1]. For multiple-choice questions, we compare the option letter with the reference, ignoring case. For free-form answers, we use DeepSeek-V4.1-Flash-1017 (DeepSeek-AI, 2026) at temperature 0 and low effort with an initial limit of 4,096 tokens. We retry invalid verdicts with larger budget if truncated. The judge accepts any reference-equivalent answer and rejects contradictions, substantive errors, refusals and missing answers. 21 Self-Assessment and Computational Cost Table 12 Mean relative cost, ECE and AUROC across six benchmarks. Costs are normalized to one loop at low effort for each benchmark and protocol. Bold marks the best fixed configurations. The last two rows use the best configuration for each benchmark, metric and protocol. Configuration = 1 + low = 2 + low = 3 + low = 5 + low = 1 + high = 1 + xhigh = 2 + high = 2 + xhigh = 3 + high = 3 + xhigh = 5 + high = 5 + xhigh Min. ECE Max. AUROC Cost 1.00 1.09 1.30 2.01 2.27 2.63 2.91 3.32 3.90 4.80 5.85 7.09 3.55 5.27 Query-level ECE AUROC 30.00 23.71 22.86 22.34 30.33 30.61 23.63 23.78 22.90 23.16 22.56 23. 20.94 23.36 71.06 72.41 72.78 73.47 70.58 71.81 73.65 72.63 74.09 74.55 73.45 75.38 74.58 76.76 Cost 1.00 1.18 1.40 2.00 2.18 2.34 2.70 3.05 3.64 4.04 5.11 6.01 3.03 2. Response-level ECE 32.15 27.42 27.31 27.04 33.28 33.78 27.81 29.18 28.32 27.54 27.84 27.35 26.07 28.99 AUROC 73.09 75.57 76.02 78.06 74.11 75.34 75.96 75.43 74.70 76.72 75.08 77. 77.02 79.69 Figure 20 Effects of recurrent depth and reasoning effort on query-level AUROC and estimated decoding cost. Cost is relative to one loop at low effort. Figure 21 Effects of recurrent depth and reasoning effort on response-level ECE and estimated decoding cost. Cost is relative to one loop at low effort. Figure 22 Effects of recurrent depth and reasoning effort on response-level AUROC and estimated decoding cost. Cost is relative to one loop at low effort."
+        }
+    ],
+    "affiliations": [
+        "Institute of Computing Technology, Chinese Academy of Sciences",
+        "State Key Laboratory of AI Safety",
+        "University of Chinese Academy of Sciences"
+    ]
+}
