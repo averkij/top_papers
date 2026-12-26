@@ -1,0 +1,234 @@
+[
+    {
+        "header": "Abstract",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig01-teaser.png",
+                "caption": "Figure 1:MoRA-World bridges physical simulation and photorealistic video generation.Trained on videos of human and robot manipulation, MoRA-World combines explicit 3D guidance with learned visual priors to render synchronized head and wrist views in response to robot actions. This hybrid neural simulator supports real-time VR teleoperation, policy learning, and closed-loop evaluation.",
+                "position": 229
+            }
+        ]
+    },
+    {
+        "header": "1  Introduction",
+        "images": []
+    },
+    {
+        "header": "2  Related Work",
+        "images": []
+    },
+    {
+        "header": "3  Data",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig03-data-distribution.png",
+                "caption": "Figure 2:MoRA-World data overview.(a) Pretraining mixture (5,175 h across eight human and robot datasets; 8.1M candidate 73-frame windows) by domain, source, and embodiment mobility. (b) Three specialized supervision corpora for view memory, structural guidance, and failure and exploration (may reuse source clips). (c) Unified 20-D camera-frame bimanual action space shared across robot and human embodiments. (d) Four structural-guidance levels from single-view L1 gripper traces to three-view L2–L4 white-box renders, paired with target RGB.",
+                "position": 336
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-revisit-data.png",
+                "caption": "Figure 3:Camera-revisit memory data construction.(a) Visibility-based mining detects high–low–high revisit events from view coverage of the return frame (AgiBotWorld2025 example), requiring low overlap with the initial frame, an away interval longer than the 68-frame recent context window, and strong earlier overlap before the 17-frame target chunk (formal definition and thresholds inSectionB.3). (b) Complementary revisit regimes pair natural mobile robot trajectories (Galaxea) with fixed-center rotations (Matterport3D) and walking-parallax panoramas (Sekai2), each shown alongside its 2D top-down camera trajectory and viewing frustums.",
+                "position": 380
+            }
+        ]
+    },
+    {
+        "header": "4  Model",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-system.png",
+                "caption": "Figure 4:MoRA-World architecture.(a) H3 generatessynchronized head and wrist viewsfrom a single token sequence. Bidirectional training, causal AR adaptation, and distillation with SGF and DMD share the H3 backbone with stage-specific attention masks (Figure22). (b) Each DiT block adds action offsets to the AdaLN timestep modulation for video tokens with valid action transitions. In each attention head, 3D MM-RoPE aligns guidance and target patches (96 dimensions) and Camera PRoPE encodes relative camera geometry (32 dimensions).",
+                "position": 433
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-embodiments.png",
+                "caption": "Figure 5:Cross-embodiment generation.With the same weights, a unified 20-D camera-frame action space, and Camera PRoPE, MoRA-World generates videos of a mobile robot opening a washing machine, a dual-arm robot unfolding a yellow shirt, a previously unseen single-arm robot lifting a green sheet, human hands folding a dark shirt, and a mobile manipulator carrying a toy to a basket.",
+                "position": 500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-guidance-multiview.png",
+                "caption": "Figure 6:Structural guidance and three-view packing.(a) Each guidance patch shares its 3D RoPE coordinates with the corresponding target patch. (b) Synchronized head (18×2018\\times 20) and dual-wrist (9×129\\times 12) views pack onto a T-shaped27×2427\\times 24virtual canvas, dropping 72 unused corner patches to yield 576 active patches (−11.1%-11.1\\%) with view-specific 2D RoPE and Camera PRoPE.",
+                "position": 534
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-memory.png",
+                "caption": "Figure 7:Frustum-coverage view memory on a shoe-cabinet revisit.(a) Ground-truth footage shows the robot reaching for, grasping, and lifting slippers from the floor by a shoe cabinet. (b) After a 153-frame observed prefix with its first chunk permanently cached, generation starts at F0. At F204 (13.6 s), retrieval selects five earlier generated views, led by F13 (12.7 s earlier) with 94.7% mean frustum overlap across three query poses. (c) At 14.0 s, memory off yields an orange corridor, whereas memory on shows the cabinet with no slippers on the floor, consistent with ground truth.",
+                "position": 601
+            }
+        ]
+    },
+    {
+        "header": "5  Streaming Inference and Real-Time Serving",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig07-realtime-longhorizon.png",
+                "caption": "Figure 9:Interactive and long-horizon rollouts.(a) Operator and generated views during the 45 fps VR test. (b) A 3,120-frame rollout from one initial image spans 2 min 10 s.",
+                "position": 747
+            }
+        ]
+    },
+    {
+        "header": "6  Demonstration Synthesis with OMP",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig08-omp-pipeline.png",
+                "caption": "Figure 10:Demonstration synthesis for policy learning.(1–2) The OMP Harness reconstructs the scene and executes a task program in sampled layouts. Failed executions provide feedback for program revision. (3) MoRA-World renders verified trajectories using the demonstration as an appearance reference. (4) The policy trains on the rendered views paired with simulated states and actions.",
+                "position": 792
+            }
+        ]
+    },
+    {
+        "header": "7  Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-maniparena-marked.png",
+                "caption": "Figure 12:Qualitative comparison on ManipArena-100.In Case A, the robot reaches for and grasps a bottle. In Case B, the robot places a fork beside a plate and withdraws its gripper. Yellow dashed boxes highlight regions of interest for visual comparison. In Case A, BWM stops short of the bottle, while Ropedia W0 renders two bottle caps. In Case B, Cosmos3-Nano-Sim-Bimanual alters the shape of the fork, while GE-Sim 2.0 G02 omits it entirely. MoRA-World accurately captures the bottle grasp and preserves the fork’s position relative to the plate after the gripper withdraws.",
+                "position": 1063
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-triworld-blue-cup-head-left.png",
+                "caption": "Figure 13:Three-view generation on TriWorldBench.The right arm should place the cup on the coaster while the left arm remains still. The head view (left) shows the final placement. The left wrist view (right) shows changes to nearby objects. GigaWorld-1 Pro appears to grasp with the left arm and leaves the cup beside the coaster. Red boxes mark errors.",
+                "position": 1181
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-camera-sana-world.png",
+                "caption": "Figure 14:Camera control on SANA-WM-Bench.Both trajectories call for a turn of about90∘90^{\\circ}. With memory enabled, MoRA-World turns from the arched windows toward the bookshelves (left) and from the crosswalk to face along the sidewalk (right). With memory disabled, it turns less in both scenes. Cosmos3-Nano-Sim-Bimanual fails to follow the requested turn in the library and under-rotates in the street scene. Ropedia W0 deviates substantially from the target orientation in both scenes and exhibits pronounced visual distortions in the street scene. Blue rings mark the target yaw and pitch relative to the first frame. Orange dots show the estimated orientation in the last frame shown.",
+                "position": 1336
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-camera-embodied-world.png",
+                "caption": "Figure 15:Camera control on our embodied benchmark.At 12 s, both MoRA-World variants closely match the requested38∘38^{\\circ}change in yaw, turning about39∘39^{\\circ}with memory and37∘37^{\\circ}without it. Cosmos3-Nano-Sim-Bimanual turns only26∘26^{\\circ}, leaving more of the seat in view. Ropedia W0 introduces pronounced visual artifacts that distort the floor and furniture. Blue rings and orange dots show the target and estimated yaw and pitch relative to the first frame.",
+                "position": 1501
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-memory-sana-world.png",
+                "caption": "Figure 16:Memory evaluation on SANA-WM-Bench.(a) A revisit pair showing the initial observation at 5.25 s and the return to nearly the same camera pose at 52.75 s. (b) Frames sampled across the 60 s rollout. With memory enabled, MoRA-World preserves the aisle layout and keeps individual products and the shopping cart recognizable on return. Without memory, the shelves stretch into streaks and product details disappear. Cosmos3-Nano-Sim-Bimanual ends in a close-up of a shelf. Ropedia W0 retains a frontal view of the aisle with little camera motion.",
+                "position": 1617
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-memory-embodied-world.png",
+                "caption": "Figure 17:Memory evaluation on our embodied benchmark.Dashed boxes highlight the washer controls and the area around the bowls. (a) MoRA-World with memory preserves the round dial. Without memory, the dial becomes a horizontal recess. Cosmos3-Nano-Sim-Bimanual shows a smaller, darker knob. (b) At 52 s, MoRA-World with memory recovers the sink and both bowls. Without memory, the sink disappears. Cosmos3-Nano-Sim-Bimanual replaces it with a stovetop. Ropedia W0 loses the original layout in both scenes.",
+                "position": 1623
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x1.png",
+                "caption": "Figure 18:Selected tabletop trials with Real and Real + OMP.Each video link opens the same layout and trial for all three policies on theproject website, which hosts all 90 recordings.",
+                "position": 1633
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x2.png",
+                "caption": "",
+                "position": 1648
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x3.png",
+                "caption": "",
+                "position": 1658
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x4.png",
+                "caption": "",
+                "position": 1668
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x5.png",
+                "caption": "",
+                "position": 1678
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x6.png",
+                "caption": "",
+                "position": 1688
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x7.png",
+                "caption": "Figure 19:Mobile litter collection on the real robot.Each row follows one trial from the starting scene to the outcome. In the tipped-bin setting, the robot must first stand the bin upright before depositing the bottle.",
+                "position": 1706
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x8.png",
+                "caption": "",
+                "position": 1721
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x9.png",
+                "caption": "",
+                "position": 1731
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x10.png",
+                "caption": "",
+                "position": 1741
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/x11.png",
+                "caption": "Figure 20:Real-robot success rates.Each bar summarizes ten trials. The arrows compare Real with OMP in (a) and Base with Base + OMP in (b). Green bars show the Real + OMP results.",
+                "position": 1751
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig10-policy-eval.png",
+                "caption": "Figure 21:Simulated and real-robot success rates.(a) Each point represents one of ten conditions across 87 paired trials. The solid line shows the fitted relationship and the dashed line indicates equal success rates. (b) A successful bottle placement and an off-center release that tips the bottle. (c) Successful and failed bottle grasps in an unseen refrigerator, shown from the head and wrist cameras.",
+                "position": 1780
+            }
+        ]
+    },
+    {
+        "header": "8  Limitations and Future Work",
+        "images": []
+    },
+    {
+        "header": "9  Conclusion",
+        "images": []
+    },
+    {
+        "header": "10  Contributors",
+        "images": []
+    },
+    {
+        "header": "Appendix AImplementation Details",
+        "images": []
+    },
+    {
+        "header": "Appendix BData Details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-data-processing.png",
+                "caption": "Figure 23:Action-decoupled scene captioning.(a) Offline pipeline combining multi-frame VLM captioning, context-aware auditing, and one-pass blind repair. (b) Design ablations for input format, actor exclusion, and single head-view white-box captioning. (c) Pass-1 temporal and action leak repairs across real dual-arm, simulated mobile, and human egocentric episodes.",
+                "position": 2849
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-whitebox-pipeline.png",
+                "caption": "Figure 24:Agent-driven batch white-box construction and quality control.Top: a coding agent models and validates each task once (Steps 1–4) before freezing a deterministic script for parallel multi-GPU scale-up (Step 5). (a) Per-task L2–L4 scene overlay and gripper-state motion FSM (approach, grasp, hold, release). (b) Batch FK/FSM planning, three-view MuJoCo EGL rendering, and automated QC yielding∼\\sim395 h (29k episodes) of white-box supervision.",
+                "position": 2859
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/fig-failure-data.png",
+                "caption": "Figure 25:Simulated failure, perturbed-execution, and exploration taxonomy.(a) Six terminal interaction and boundary failure modes supervising broken contact physics. (b) Four perturbed-execution and recovery behaviors leading to eventual task completion. (c) Contact-free Cartesian sweeps and empty-handSO⁡(3)\\mathrm{SO}(3)exploration across diverse embodiments and rooms. (d) Three-stage post-processing pipeline applying geometry-locked H3 re-rendering and appearance augmentation while preserving contact kinematics.",
+                "position": 3071
+            }
+        ]
+    },
+    {
+        "header": "Appendix COMP Implementation and Evaluation Protocols",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/nonempty-execution.png",
+                "caption": "Figure 26:Litter collection with a non-empty bin.(a) The base policy leaves the bottle on the floor. (b) An OMP demonstration shows the pickup and deposit. (c) The fine-tuned policy deposits the bottle in the non-empty bin. Times are relative to the start of each sequence.",
+                "position": 3133
+            },
+            {
+                "img": "https://arxiv.org/html/2612.40964/2612.40964v1/tipped-execution.png",
+                "caption": "Figure 27:Litter collection with a tipped bin.(a) The base policy reaches toward the rim but leaves the bin on its side. (b) An OMP demonstration shows how to right the bin before collecting the bottle. (c) The fine-tuned policy completes both steps. Times are relative to the start of each sequence.",
+                "position": 3200
+            }
+        ]
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
