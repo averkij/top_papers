@@ -1,0 +1,1487 @@
+[
+    {
+        "header": "Abstract",
+        "images": []
+    },
+    {
+        "header": "1Introduction",
+        "images": []
+    },
+    {
+        "header": "2Related Work",
+        "images": []
+    },
+    {
+        "header": "3Scaling 3D HOI Reconstruction Annotations",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/annotations_2d.jpg",
+                "caption": "Figure 2:(left) Annotation pipeline overview:A VLM[26], SAM 3[7], and Sapiens2[49]detect the interacting human and object, name and segment them, and localize the hands from 2D keypoints. MoGe-2[111]estimates the metric depth and camera intrinsics. NLF[96], WiLoR[92], and SAM 3D[12]then reconstruct the body, hands, and object. The hands are stitched onto the body[128]. The human mesh is rasterized to find its visible vertices and their 2D location to retrieve corresponding estimated depth values from these pixels; a Procrustes fit[98]places the human in the point-map frame next to the object.marks models that use the intrinsics.(right) Object categoriesof the 1.45M object instances that pass all filtering stages in HOIGen1M-3D: categories (inner ring) and object classes (outer ring), sized by instance count.",
+                "position": 529
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/depth.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/input.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/nlf_body.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/wilor_hands.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/object.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/rasterized.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/stitched.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/procrustes_before.png",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/procrustes_after.png",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/final_front.jpg",
+                "caption": "",
+                "position": 547
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/data_pipeline_skate/final_side_yaw55.jpg",
+                "caption": "",
+                "position": 547
+            }
+        ]
+    },
+    {
+        "header": "4Method",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/model_arch/input.jpg",
+                "caption": "Figure 3:Method overview:We use a mixture-of-transformers[61,15]to leverage the human priors of PromptHMR[112]. We freeze its weights (human stream), and learn a parallel transformer to predictobject pose, an interactiondistance field, humanpose residualsandhand poses(interaction stream). The masked joint self-attention prevents PromptHMR tokens from attending tointeraction streamtokens.",
+                "position": 678
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/model_arch/object_points.png",
+                "caption": "",
+                "position": 679
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/model_arch/output.jpg",
+                "caption": "",
+                "position": 682
+            }
+        ]
+    },
+    {
+        "header": "5Experiments",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Table 2:3D HOI reconstruction on Open3DHOI[114].Optim.: per-image test-time optimization.Grayed-out methodsrequire initialization and refine estimates from “CameraHMR + SAM 3D”, except InteractVLM, which uses an ICP-based object pose instead of the SAM 3D pose. LEXIS-Flow∗refines the estimates via SDEdit[73].\nBaselines from LEXIS[2]. Best inbold, second bestunderlined.",
+                "position": 826
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Figure 4:Qualitative results on Open3DHOI:(left)We compare predictions from our modelCrumbleagainst the ground truth and InteractVLM++. We observe better interactions withCrumble, particularly thanks to hand predictions, but some penetrations remain.(right)We provide more results from our method and additionally show the predicted distance field.",
+                "position": 929
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/motorcycle__HICO_train2015_00012899.jpg",
+                "caption": "",
+                "position": 959
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/bottle__HICO_train2015_00002270.jpg",
+                "caption": "",
+                "position": 961
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/chair__cf363cb5502545b7.jpg",
+                "caption": "",
+                "position": 963
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/cat__HICO_train2015_00012766.jpg",
+                "caption": "",
+                "position": 965
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_dog__9263808e2cd4aa49.jpg",
+                "caption": "",
+                "position": 976
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_chair__a414311505a2d8b9.jpg",
+                "caption": "",
+                "position": 976
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_wine_glass__c8dfcf28c09243f7.jpg",
+                "caption": "",
+                "position": 976
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_cup__71df4569781588a7.jpg",
+                "caption": "",
+                "position": 978
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_laptop__COCO_train2014_000000250249.jpg",
+                "caption": "",
+                "position": 978
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_fork__COCO_train2014_000000497915.jpg",
+                "caption": "",
+                "position": 978
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_bicycle__HICO_train2015_00013282.jpg",
+                "caption": "",
+                "position": 980
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_car__HICO_train2015_00011553.jpg",
+                "caption": "",
+                "position": 980
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_remote__HICO_train2015_00003051.jpg",
+                "caption": "",
+                "position": 980
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_tennis_racket__COCO_val2014_000000502776.jpg",
+                "caption": "",
+                "position": 982
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_chair__e51577377ed7d62e.jpg",
+                "caption": "",
+                "position": 982
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/qual_rows/card_hammer__hammer.jpg",
+                "caption": "",
+                "position": 982
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Table 3:3D HOI reconstruction on BEHAVE[5].Baselines from HOI-TG[113], Huoet al.[37], LEXIS[2], StackFLOW[36], and ScoreHOI[56]; for methods reported in several of them, we use the best reported result.Optim.: per-image test-time optimization;BEHAVE: trained on the BEHAVE training set (Huoet al.: 2D supervision only);HOIGen1M-3D: pretrained on our pseudo-labeled data.",
+                "position": 988
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Table 4:Binary human contact estimationon the DAMON[108]and 3DIR[126]test sets.\nTop: dedicated contact estimators with their reported results (InteractVLM uses its corrected numbers[19]).\nBottom: the same 2-layer MLP probe, trained on frozen features of each backbone on the training set of each dataset.\nContact F1, Precision, and Recall in %; Geo. d.: geodesic distance error (cm).",
+                "position": 1103
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Table 5:Ablations on Open3DHOI[114].We ablate the consistency lossℒcons\\mathcal{L}_{\\mathrm{cons}}and the distance head.\nBoth variants are trained without the penetration loss and compared to the control experiment w/oℒpen\\mathcal{L}_{\\mathrm{pen}}.\nWithoutℒcons\\mathcal{L}_{\\mathrm{cons}}, the distance token is still trained but no longer tied to the predicted geometry; without the distance head, there is no distance token and hence noℒcons\\mathcal{L}_{\\mathrm{cons}}.",
+                "position": 1233
+            }
+        ]
+    },
+    {
+        "header": "6Conclusion",
+        "images": []
+    },
+    {
+        "header": "Acknowledgments",
+        "images": []
+    },
+    {
+        "header": "LLM Usage Statement",
+        "images": []
+    },
+    {
+        "header": "References",
+        "images": []
+    },
+    {
+        "header": "Contents",
+        "images": []
+    },
+    {
+        "header": "Appendix AHOIGen1M-3D Dataset Details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_open3dhoi_0_bench.jpg",
+                "caption": "Figure A.1:Closest remaining pairs after the removal.For every evaluation dataset, the three evaluation images (red) with the most similar HOIGen1M-3D image under SSCD[91](one per HOIGen1M-3D clip), next to that image, with their similarity. None shows the same footage.",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_open3dhoi_0_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_open3dhoi_1_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_open3dhoi_1_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_open3dhoi_2_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_open3dhoi_2_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_damon_0_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_damon_0_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_damon_1_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_damon_1_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_damon_2_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_damon_2_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_3dir_0_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_3dir_0_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_3dir_1_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_3dir_2_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_3dir_2_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_behave_0_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_behave_0_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_behave_1_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_behave_1_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_behave_2_bench.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/B_behave_2_ours.jpg",
+                "caption": "",
+                "position": 2904
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A0_bench.jpg",
+                "caption": "Figure A.2:Evaluation images that share footage with HOIGen1M-3D.Each evaluation image (red) is followed by the HOIGen1M-3D clips we removed for it, with their SSCD similarity[91], most similar first; the dashed clip comes from the same upload but shows a different shot, and we removed it as a precaution. Rows with two evaluation images are split by a wavy line.",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A0_0.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A0_1.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A0_2.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A0_3.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_bench.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_0.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_1.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_2.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_3.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_4.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A1_5.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A2_bench.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A2_0.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A3_bench.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A3_0.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A3_1.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A3_2.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A4_bench.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A5_bench.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A5_0.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A5_1.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A6_bench.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A6_0.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A6_1.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_overlap_pairs/A6_2.jpg",
+                "caption": "",
+                "position": 2907
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/vlm_child_removed.jpg",
+                "caption": "Figure A.5:Removed (top) and kept (bottom) pairsfor the main criteria ofTab.A.3, with the value of the criterion below each image. Green: human mask; blue: object mask; red: projected human mesh; orange: projected object mesh; dots: confident Sapiens2[49]torso keypoints.",
+                "position": 3342
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/depth_gap_removed.jpg",
+                "caption": "",
+                "position": 3360
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/keypoints_removed.jpg",
+                "caption": "",
+                "position": 3361
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/human_mesh_removed.jpg",
+                "caption": "",
+                "position": 3362
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/height_removed.jpg",
+                "caption": "",
+                "position": 3363
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/object_iou_removed.jpg",
+                "caption": "",
+                "position": 3364
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/distance_removed.jpg",
+                "caption": "",
+                "position": 3365
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/vlm_kept.jpg",
+                "caption": "",
+                "position": 3380
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/depth_gap_kept.jpg",
+                "caption": "",
+                "position": 3381
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/keypoints_kept.jpg",
+                "caption": "",
+                "position": 3382
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/human_mesh_kept.jpg",
+                "caption": "",
+                "position": 3383
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/height_kept.jpg",
+                "caption": "",
+                "position": 3384
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/object_iou_kept.jpg",
+                "caption": "",
+                "position": 3385
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_filtering/distance_kept.jpg",
+                "caption": "",
+                "position": 3386
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Table A.4:Pseudo-label qualityon BEHAVE[5]and Open3DHOI[114]. Chamfer distances in cm, without learning; CDh(gray) is the same in all pseudo-label rows, since the protocol aligns the human to the ground truth; the highlighted row is the pipeline of HOIGen1M-3D. The last row isCrumble, trained on these pseudo-labels.",
+                "position": 3413
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/037.jpg",
+                "caption": "Figure A.6:Failure cases of the pseudo-labeling pipeline, grouped by the component that causes them (Sec.A.7). Each panel shows the input, the pseudo-label from the camera, and the pseudo-label from a second view. In the first three rows, the second view also shows the MoGe-2 points inside the human and object masks, which indicate where the estimated depth places the two.",
+                "position": 3475
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/116.jpg",
+                "caption": "",
+                "position": 3484
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/039.jpg",
+                "caption": "",
+                "position": 3491
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/110.jpg",
+                "caption": "",
+                "position": 3493
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/e4_55.jpg",
+                "caption": "",
+                "position": 3500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/080.jpg",
+                "caption": "",
+                "position": 3502
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/164.jpg",
+                "caption": "",
+                "position": 3509
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_labelfail/040.jpg",
+                "caption": "",
+                "position": 3512
+            }
+        ]
+    },
+    {
+        "header": "Appendix BCrumbleMethod Implementation Details",
+        "images": []
+    },
+    {
+        "header": "Appendix CEvaluation Details",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_study/intro.jpg",
+                "caption": "Figure A.9:Perceptual study interface.Top: the instructions shown before the study. Bottom: a comparison, with the two turntable videos (A, B), the photo with the masks, and the three answers.",
+                "position": 4021
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_study/trial.jpg",
+                "caption": "",
+                "position": 4023
+            }
+        ]
+    },
+    {
+        "header": "Appendix DAdditional Quantitative Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Table A.7:Loss ablationon Open3DHOI. Rows marked with∗are fromTab.5of the main paper and repeated here for completeness. An indented row removes its component in addition to those of the row above it.\nWithout the distance head, there is no distance field, hence neitherℒdist\\mathcal{L}_{\\mathrm{dist}}norℒcons\\mathcal{L}_{\\mathrm{cons}}is used.",
+                "position": 4128
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Figure A.11:Failure cases ofCrumbleon Open3DHOI test images. Each panel shows the input and the prediction from two views.",
+                "position": 4385
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/backhoe__building_61.jpg",
+                "caption": "",
+                "position": 4409
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/motorcycle__HICO_train2015_00006665.jpg",
+                "caption": "",
+                "position": 4409
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/bed__2385281.jpg",
+                "caption": "",
+                "position": 4409
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/cell_phone__COCO_train2014_000000297632.jpg",
+                "caption": "",
+                "position": 4412
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/bicycle__HICO_train2015_00012641.jpg",
+                "caption": "",
+                "position": 4412
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/tennis_racket__2378982.jpg",
+                "caption": "",
+                "position": 4412
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/bench__2360541.jpg",
+                "caption": "",
+                "position": 4415
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/skateboard__COCO_train2014_000000072910.jpg",
+                "caption": "",
+                "position": 4415
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_fail/surfboard__2361974.jpg",
+                "caption": "",
+                "position": 4415
+            }
+        ]
+    },
+    {
+        "header": "Appendix EQualitative Results",
+        "images": [
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_train2014_000000276006_1.jpg",
+                "caption": "Figure A.13:Errors in the Open3DHOI ground truth.Each example shows the image and the ground-truth human and object from the camera and from a second viewpoint. Wrong or imprecise masks: the human (blue) or object (green) mask covers another instance than the one reconstructed or, for the examples marked with, misses part of the target (or the entirety of it) and/or includes background. Flat objects: the object mesh has almost no thickness,e.g., a horse 11 cm thick. Narrow benches: the bench is much shorter than in the image. Bad or no human: the human mesh does not match the person. Bad object pose: the object is placed or rotated incorrectly relative to the human.",
+                "position": 4493
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_val2014_000000448181_1.jpg",
+                "caption": "",
+                "position": 4500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_train2014_000000034356_1.jpg",
+                "caption": "",
+                "position": 4500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_train2014_000000181330_6.jpg",
+                "caption": "",
+                "position": 4500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_train2014_000000153909_1.jpg",
+                "caption": "",
+                "position": 4500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2339751.jpg",
+                "caption": "",
+                "position": 4500
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2378086.jpg",
+                "caption": "",
+                "position": 4501
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_train2014_000000437452.jpg",
+                "caption": "",
+                "position": 4502
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2347485.jpg",
+                "caption": "",
+                "position": 4503
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_train2014_000000418074.jpg",
+                "caption": "",
+                "position": 4510
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2370551.jpg",
+                "caption": "",
+                "position": 4510
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/HICO_train2015_00000066.jpg",
+                "caption": "",
+                "position": 4510
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/HICO_train2015_00000582.jpg",
+                "caption": "",
+                "position": 4516
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2348061.jpg",
+                "caption": "",
+                "position": 4516
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/HICO_train2015_00006776.jpg",
+                "caption": "",
+                "position": 4516
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/COCO_val2014_000000381607.jpg",
+                "caption": "",
+                "position": 4516
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/3e6366ce0035bfec.jpg",
+                "caption": "",
+                "position": 4516
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2353906.jpg",
+                "caption": "",
+                "position": 4516
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2355362.jpg",
+                "caption": "",
+                "position": 4525
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2322270.jpg",
+                "caption": "",
+                "position": 4525
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/HICO_train2015_00012205.jpg",
+                "caption": "",
+                "position": 4525
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/HICO_train2015_00005720.jpg",
+                "caption": "",
+                "position": 4534
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/b2789a524e8f6d7e.jpg",
+                "caption": "",
+                "position": 4534
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d_gt/2398401.jpg",
+                "caption": "",
+                "position": 4534
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Figure A.14:More results on Open3DHOI.Crumbleon Open3DHOI test images that are not inFig.4.",
+                "position": 4544
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/motorcycle__HICO_train2015_00001721.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/motorcycle__HICO_train2015_00000739.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/bottle__5a303177e42fbbc8.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/bottle__44337e786ee260b9.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/bottle__16ca5bbbf61ee63f.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/bottle__371e62f94c92ec46.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/laptop__COCO_train2014_000000465247.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/dog__73cffa5a46e441f3.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/dog__COCO_val2014_000000508949.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/dog__5f42401d6f1d2308.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__84df200352ec5caa.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__COCO_val2014_000000154254_0.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__HICO_train2015_00005159.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__8e8f9587261b467f.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__6ed2851eb5173205.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__a55c8de60b692e6b.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__836feb142bfdcc0b.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/chair__b7c9d4707c485f8a.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/cup__37ac93a70ce2282c.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/elephant__1159819.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/elephant__2392333.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/skateboard__HICO_train2015_00003084.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/skateboard__2336525.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/snowboard__2329717.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/handbag__3f87180006cf0e68.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/handbag__4f64de5aab1a42c5.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/lion__lion.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/remote__HICO_train2015_00011798.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/power_drill__assembling_174.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/pen__pen.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/guitar__guitar.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/horse__HICO_train2015_00011814.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/horse__HICO_train2015_00009643.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/umbrella__HICO_train2015_00003074.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/umbrella__HICO_train2015_00003618.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_o3d/umbrella__HICO_train2015_00008233.jpg",
+                "caption": "",
+                "position": 4570
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00005703.jpg",
+                "caption": "Figure A.15:In-the-wild multi-person scenes.Crumbleon HICO-DET[9]test images, which are neither in HOIGen1M-3D nor in any benchmark we evaluate on.\nEvery human-object pair is reconstructed independently and the pairs are merged into one scene (Sec.B.7); humans are colored by the predicted human-object distance field.\nFor better visibility, the camera view is raised by 10∘about the scene center.",
+                "position": 4581
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00004882.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00000329.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00008824.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00000627.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00008876.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00001023.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00008987.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00006829.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00000382.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00006912.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00002022.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00001218.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00008446.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00002923.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_wild/HICO_test2015_00004065.jpg",
+                "caption": "",
+                "position": 4601
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg01.jpg",
+                "caption": "Figure A.16:Results on HOIGen1M-3D validation images.Crumbleon validation images of HOIGen1M-3D whose source videos have no clip in the training split.\nEvery human-object pair is reconstructed independently and the pairs are merged into one scene (Sec.B.7); humans are colored by the predicted human-object distance field.\nFor some close-up and seated scenes, the renders are cropped below the knees for better visibility.",
+                "position": 4614
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg02.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg03.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg04.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg05.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg06.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg07.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg08.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg09.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg10.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg11.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg12.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg13.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg14.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg15.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg16.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg17.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_hoigen/hg18.jpg",
+                "caption": "",
+                "position": 4634
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Figure A.17:Results on BEHAVE.Crumblefine-tuned on BEHAVE (Tab.3), one test sequence frame per object. For the ground truth, each human vertex is colored by its distance to the closest point of the object; forCrumble, by the predicted human-object distance field (Sec.4.2), on the same color scale.",
+                "position": 4647
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_backpack_back.jpg",
+                "caption": "",
+                "position": 4669
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_basketball.jpg",
+                "caption": "",
+                "position": 4669
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub05_boxlarge.jpg",
+                "caption": "",
+                "position": 4670
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_boxlong.jpg",
+                "caption": "",
+                "position": 4670
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_boxmedium.jpg",
+                "caption": "",
+                "position": 4671
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_boxsmall.jpg",
+                "caption": "",
+                "position": 4671
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_boxtiny.jpg",
+                "caption": "",
+                "position": 4672
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_chairblack_sit.jpg",
+                "caption": "",
+                "position": 4672
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_chairwood_hand.jpg",
+                "caption": "",
+                "position": 4673
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_keyboard_typing.jpg",
+                "caption": "",
+                "position": 4673
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_monitor_move.jpg",
+                "caption": "",
+                "position": 4674
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_plasticcontainer_lift.jpg",
+                "caption": "",
+                "position": 4674
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_stool_move.jpg",
+                "caption": "",
+                "position": 4675
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_suitcase_lift.jpg",
+                "caption": "",
+                "position": 4675
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_tablesmall_move.jpg",
+                "caption": "",
+                "position": 4676
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub03_tablesquare_sit.jpg",
+                "caption": "",
+                "position": 4676
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub05_toolbox.jpg",
+                "caption": "",
+                "position": 4677
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub04_trashbin.jpg",
+                "caption": "",
+                "position": 4677
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub05_yogaball.jpg",
+                "caption": "",
+                "position": 4678
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_behave/Date03_Sub05_yogamat.jpg",
+                "caption": "",
+                "position": 4678
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/crumble_icon_ref.png",
+                "caption": "Figure A.18:Dense contact estimation on DAMON (left) and 3DIR (right).Contacts predicted by the probe on the features ofCrumble(Sec.C.5), shown alongside the ground truth on the SMPL template in T-pose. We show front and back views, or side and bottom views where appropriate.",
+                "position": 4689
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00012396.jpg",
+                "caption": "",
+                "position": 4718
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Backpack_carry_4354.jpg",
+                "caption": "",
+                "position": 4718
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00013269.jpg",
+                "caption": "",
+                "position": 4719
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Bed_lay_5174.jpg",
+                "caption": "",
+                "position": 4719
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_vcoco_000000525684.jpg",
+                "caption": "",
+                "position": 4720
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Bicycle_ride_1736.jpg",
+                "caption": "",
+                "position": 4720
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00013020.jpg",
+                "caption": "",
+                "position": 4721
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Chair_sit_1210.jpg",
+                "caption": "",
+                "position": 4721
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00012167.jpg",
+                "caption": "",
+                "position": 4722
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Guitar_play_1077.jpg",
+                "caption": "",
+                "position": 4722
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00012874.jpg",
+                "caption": "",
+                "position": 4723
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Motorcycle_ride_604.jpg",
+                "caption": "",
+                "position": 4723
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00012472.jpg",
+                "caption": "",
+                "position": 4724
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Surfboard_carry_2750.jpg",
+                "caption": "",
+                "position": 4724
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_vcoco_000000570225.jpg",
+                "caption": "",
+                "position": 4725
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Earphone_listen_81.jpg",
+                "caption": "",
+                "position": 4725
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00012193.jpg",
+                "caption": "",
+                "position": 4726
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Skateboard_support_3827.jpg",
+                "caption": "",
+                "position": 4726
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/damon_hake_train2015_HICO_train2015_00013629.jpg",
+                "caption": "",
+                "position": 4727
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_contacts/3dir_Tennisracket_grasp_406.jpg",
+                "caption": "",
+                "position": 4727
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/04.jpg",
+                "caption": "Figure A.19:Pseudo-labels of HOIGen1M-3D: input, pseudo-label from the camera, and pseudo-label from second view.",
+                "position": 4737
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/09.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/05.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/12.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/18.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/14.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/19.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/15.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/20.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/21.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/26.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/24.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/30.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/32.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/33.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/38.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/40.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/41.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/46.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/42.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/48.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/51.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/52.jpg",
+                "caption": "",
+                "position": 4739
+            },
+            {
+                "img": "https://arxiv.org/html/2612.44439/2612.44439v1/fig/supp_dataset/50.jpg",
+                "caption": "",
+                "position": 4739
+            }
+        ]
+    },
+    {
+        "header": "Instructions for reporting errors",
+        "images": []
+    }
+]
